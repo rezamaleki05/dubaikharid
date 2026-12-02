@@ -1,0 +1,14 @@
+{
+  "migrationCountBefore": 31,
+  "migrationCountAfter": 31,
+  "failedMigrationsBefore": 0,
+  "failedMigrationsAfter": 0,
+  "transactionReadOnly": true,
+  "clientTlsEncryptedAndAuthorized": true,
+  "checkedTableCountsAndFingerprintsUnchanged": true,
+  "settingsUnchanged": true,
+  "productAndLaptopDataUnchanged": true,
+  "orderAndPaymentDataUnchanged": true,
+  "telegramPublicationTablesUnchanged": true,
+  "rawProductionFingerprints": "Retained locally; excluded from public repository"
+}

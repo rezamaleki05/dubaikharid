@@ -1,0 +1,268 @@
+[
+  {
+    "path": "/",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop"
+    ],
+    "noindex": false,
+    "title": [
+      "خرید مستقیم از دبی و امارات | دبی خرید"
+    ],
+    "h1": [
+      "خرید مستقیم از دبی<br/><span class=\"Hero-module__ZARIfG__highlight\">و ارسال به ایران</span>"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/buy-from-dubai",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/buy-from-dubai"
+    ],
+    "noindex": false,
+    "title": [
+      "راهنمای سفارش از سایت‌های امارات و محاسبه هزینه | دبی خرید"
+    ],
+    "h1": [
+      "راهنمای سفارش از سایت‌های امارات"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/sports-shoes",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/sports-shoes"
+    ],
+    "noindex": false,
+    "title": [
+      "خرید کفش و کتونی از دبی | انتخاب مدل و سایز | دبی خرید"
+    ],
+    "h1": [
+      "خرید کفش و کتونی از دبی"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/brands",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/brands"
+    ],
+    "noindex": false,
+    "title": [
+      "برندها و فروشگاه‌های معتبر دبی | دبی خرید"
+    ],
+    "h1": [
+      "دسترسی به بهترین<br/>برندهای دنیا در <span style=\"color:#f87820\">دبی</span>"
+    ],
+    "body": null,
+    "guide_link": true,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/api/health",
+    "status": 200,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": "{\"status\":\"ok\"}",
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/api/health/ready",
+    "status": 200,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": "{\"status\":\"ready\"}",
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": "User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /admin/\nDisallow: /api/\nDisallow: /profile\nDisallow: /profile/\nDisallow: /payment\nDisallow: /cart\nDisallow: /login\nDisallow: /tracking\nDisallow: /wishlist\n\nHost: https://dubaikharid.shop\nSitemap: https://dubaikharid.shop/sitemap.xml\n",
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n<url>\n<loc>https://dubaikharid.shop/guides/temu-ordering</loc>\n<changefreq>monthly</changefreq>\n<priority>0.6</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/guides/uae-store-comparison</loc>\n<changefreq>monthly</changefreq>\n<priority>0.6</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/guides/shoe-sizing</loc>\n<changefreq>monthly</changefreq>\n<priority>0.6</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/guides/stock-laptop-checklist</loc>\n<changefreq>monthly</changefreq>\n<priority>0.6</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/</loc>\n<changefreq>weekly</changefreq>\n<priority>1</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/buy-from-dubai</loc>\n<changefreq>monthly</changefreq>\n<priority>0.95</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/about</loc>\n<changefreq>yearly</changefreq>\n<priority>0.55</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands</loc>\n<changefreq>monthly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/stock-laptops</loc>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/mobile</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/electronics</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/watches</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/sports-shoes</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/bags-accessories</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/beauty-health</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/clothing</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/women</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/men</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/kids</loc>\n<changefreq>weekly</changefreq>\n<priority>0.75</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/stores/noon</loc>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/stores/namshi</loc>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/stores/amazon</loc>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands/nike</loc>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands/aldo</loc>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands/cmuubu7ug000104i3lvmujadw</loc>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands/adidas</loc>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/brands/shein</loc>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/product/cmvdz3xu3000007le3wbmpu5t</loc>\n<lastmod>2026-10-18T23:55:36.840Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/product/cmuudp9y0000604l3ned4ckft</loc>\n<lastmod>2026-10-13T22:54:47.163Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/product/cmuucn84r000304ld8kncox78</loc>\n<lastmod>2026-10-18T23:54:02.128Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/product/cmwjqkhnc000007i4kikomlcu</loc>\n<lastmod>2026-11-16T20:48:48.216Z</lastmod>\n<changefreq>weekly</changefreq>\n<priority>0.7</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/laptops/dell-precision-5530</loc>\n<lastmod>2026-10-18T14:56:52.735Z</lastmod>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/laptops/dell-precision-7510</loc>\n<lastmod>2026-10-19T21:15:56.272Z</lastmod>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/laptops/dell-latitude-5580</loc>\n<lastmod>2026-10-18T15:02:29.883Z</lastmod>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/laptops/dell-precision-5510</loc>\n<lastmod>2026-10-18T15:01:00.139Z</lastmod>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n<url>\n<loc>https://dubaikharid.shop/laptops/hp-zbook-15-g3</loc>\n<lastmod>2026-10-18T15:02:04.923Z</lastmod>\n<changefreq>daily</changefreq>\n<priority>0.8</priority>\n</url>\n</urlset>\n",
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/cart",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop"
+    ],
+    "noindex": true,
+    "title": [
+      "سبد خرید | دبی خرید"
+    ],
+    "h1": [],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/checkout",
+    "status": 404,
+    "canonical": [
+      "https://dubaikharid.shop"
+    ],
+    "noindex": false,
+    "title": [
+      "خرید مستقیم از دبی و امارات | دبی خرید"
+    ],
+    "h1": [
+      "صفحه موردنظر پیدا نشد"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/stock-laptops",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/stock-laptops"
+    ],
+    "noindex": false,
+    "title": [
+      "لپ تاپ استوک | خرید و قیمت لپ تاپ استوک | دبی خرید"
+    ],
+    "h1": [
+      "لپ تاپ استوک | خرید و قیمت لپ تاپ استوک"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/laptop-accessories",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/laptop-accessories"
+    ],
+    "noindex": true,
+    "title": [
+      "قطعات و لوازم لپ تاپ | دبی خرید"
+    ],
+    "h1": [
+      "قطعات و لوازم لپ تاپ"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/admin",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop"
+    ],
+    "noindex": true,
+    "title": [
+      "پنل مدیریت | دبی خرید"
+    ],
+    "h1": [
+      "پنل مدیریت دبی خرید"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/api/admin/products",
+    "status": 401,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/api/products?scope=sportsShoes&category=shoes",
+    "status": 200,
+    "canonical": [],
+    "noindex": false,
+    "title": [],
+    "h1": [],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/product/cmv9k9k7h0002p9nfhmcyshoe",
+    "status": 404,
+    "canonical": [
+      "https://dubaikharid.shop"
+    ],
+    "noindex": true,
+    "title": [
+      "محصول پیدا نشد | دبی خرید"
+    ],
+    "h1": [],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  },
+  {
+    "path": "/laptops/dell-precision-5530",
+    "status": 200,
+    "canonical": [
+      "https://dubaikharid.shop/laptops/dell-precision-5530"
+    ],
+    "noindex": false,
+    "title": [
+      "خرید لپ تاپ استوک Dell Precision 5530 4K Touch | قیمت و مشخصات | دبی خرید"
+    ],
+    "h1": [
+      "لپ تاپ دل پرسیژن 5530 لمسی 4K"
+    ],
+    "body": null,
+    "guide_link": false,
+    "initial_loading": false,
+    "gtag_script": false
+  }
+]

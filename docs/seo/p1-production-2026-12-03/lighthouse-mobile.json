@@ -1,0 +1,54 @@
+{
+  "fetchTime": "2026-12-02T21:13:17.549Z",
+  "url": "https://dubaikharid.shop/sports-shoes",
+  "categories": {
+    "performance": 0.98,
+    "accessibility": 0.91,
+    "best-practices": 1,
+    "seo": 1
+  },
+  "metrics": {
+    "cumulative-layout-shift": 0,
+    "largest-contentful-paint": 2349.6150000000002,
+    "first-contentful-paint": 1299.615,
+    "total-blocking-time": 8
+  },
+  "initialCatalogApiRequests": 0,
+  "googleTagRequests": 0,
+  "googleCollectRequests": 0,
+  "layoutShiftAudit": {
+    "id": "layout-shifts",
+    "title": "Avoid large layout shifts",
+    "description": "These are the largest layout shifts observed on the page. Each table item represents a single layout shift, and shows the element that shifted the most. Below each item are possible root causes that led to the layout shift. Some of these layout shifts may not be included in the CLS metric value due to [windowing](https://web.dev/articles/cls#what_is_cls). [Learn how to improve CLS](https://web.dev/articles/optimize-cls)",
+    "score": null,
+    "scoreDisplayMode": "notApplicable",
+    "metricSavings": {
+      "CLS": 0
+    },
+    "details": {
+      "type": "table",
+      "headings": [
+        {
+          "key": "node",
+          "valueType": "node",
+          "subItemsHeading": {
+            "key": "extra"
+          },
+          "label": "Element"
+        },
+        {
+          "key": "score",
+          "valueType": "numeric",
+          "subItemsHeading": {
+            "key": "cause",
+            "valueType": "text"
+          },
+          "granularity": 0.001,
+          "label": "Layout shift score"
+        }
+      ],
+      "items": []
+    },
+    "guidanceLevel": 2
+  }
+}

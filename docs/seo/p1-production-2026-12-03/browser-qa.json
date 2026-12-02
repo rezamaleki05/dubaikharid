@@ -1,0 +1,41 @@
+{
+  "public": {
+    "gaLoaded": true,
+    "measurementIdUnchanged": true,
+    "pageLocation": "https://dubaikharid.shop/sports-shoes"
+  },
+  "admin": {
+    "observed": "login form; no GA scripts",
+    "authenticatedDashboardTested": false
+  },
+  "preview": {
+    "gaEnabled": false,
+    "gaScripts": []
+  },
+  "campaignValidation": {
+    "analyticsTransmission": "blocked in disposable QA tab before campaign navigation; tab closed afterward",
+    "config": {
+      "send_page_view": false,
+      "page_location": "https://dubaikharid.shop/buy-from-dubai",
+      "page_title": "DubaiKharid | public",
+      "page_referrer": "",
+      "campaign_source": "release-qa",
+      "campaign_medium": "validation",
+      "campaign_name": "p1-check",
+      "campaign_id": "p1-2026"
+    },
+    "queryAndFragmentSent": false,
+    "gaIngestionTested": false
+  },
+  "responsive": {
+    "mobileWidth": 390,
+    "mobileScrollWidth": 382,
+    "desktopWidth": 1440,
+    "desktopScrollWidth": 1432,
+    "visualInspection": "PASS",
+    "brandFilter": "ALDO leaves two matching shoes",
+    "productNavigation": "/product/cmwjqkhnc000007i4kikomlcu; real Product detail and selection controls rendered",
+    "viewportReset": true
+  },
+  "checkout": "Existing automated coverage passed; no live order/payment submission. /checkout is not a route (404 before and after); checkout uses CheckoutModal in /cart."
+}

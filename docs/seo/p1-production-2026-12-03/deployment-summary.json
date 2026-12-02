@@ -1,0 +1,18 @@
+{
+  "id": "dpl_7LUa4WYyrLKaD4kHtHZXxVS3DL8D",
+  "url": "dubaikharid-hpmi48h5l-rezamaleki05s-projects.vercel.app",
+  "readyState": "READY",
+  "target": "production",
+  "createdAt": 1796245937270,
+  "aliasAssigned": true,
+  "gitSource": {
+    "type": "github",
+    "repoId": 1252768002,
+    "ref": "codex/seo-recovery-audit-v1",
+    "sha": "ab8af8f3f7ec427b2ffbb14261e10bfc5d2e9eb3"
+  },
+  "sha": "ab8af8f3f7ec427b2ffbb14261e10bfc5d2e9eb3",
+  "previousSha": "6f5fffddcd5826991efeb53d548acf8b4800485c",
+  "previousDeployment": "dpl_Ca3mgskq48CxDVLptcn94UVGHyyd",
+  "databaseTablesUnchanged": true
+}
