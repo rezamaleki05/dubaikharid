@@ -1,0 +1,67 @@
+visible_report_row
+Index Event name Event count Total users Event count per active user Total revenue Actions
+"Empty Summary Totals cell for Index column Total 803 vs. 1,229 34.66% 108 vs. 52 107.69% 7.50 vs. 23.63 68.25% dh0.00 vs. dh0.00 Empty Summary Totals cell for Actions column"
+1 page_view Inline action menu
+"Nov 4 - Dec 1, 2026 354 (44.08%) 108 (100%) 3.31 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 596 (48.49%) 52 (100%) 11.46 dh0.00 (–)"
+% change -40.6% 107.69% -71.13% 0%
+2 session_start Inline action menu
+"Nov 4 - Dec 1, 2026 140 (17.43%) 108 (100%) 1.31 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 130 (10.58%) 52 (100%) 2.50 dh0.00 (–)"
+% change 7.69% 107.69% -47.66% 0%
+3 first_visit Inline action menu
+"Nov 4 - Dec 1, 2026 106 (13.2%) 105 (97.22%) 1.01 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 45 (3.66%) 44 (84.62%) 1.02 dh0.00 (–)"
+% change 135.56% 138.64% -1.29% 0%
+4 user_engagement Inline action menu
+"Nov 4 - Dec 1, 2026 97 (12.08%) 54 (50%) 1.80 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 208 (16.92%) 32 (61.54%) 6.50 dh0.00 (–)"
+% change -53.37% 68.75% -72.36% 0%
+5 scroll Inline action menu
+"Nov 4 - Dec 1, 2026 70 (8.72%) 50 (46.3%) 1.40 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 133 (10.82%) 27 (51.92%) 4.93 dh0.00 (–)"
+% change -47.37% 85.19% -71.58% 0%
+6 form_start Inline action menu
+"Nov 4 - Dec 1, 2026 15 (1.87%) 10 (9.26%) 1.50 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 31 (2.52%) 8 (15.38%) 3.88 dh0.00 (–)"
+% change -51.61% 25% -61.29% 0%
+7 click Inline action menu
+"Nov 4 - Dec 1, 2026 9 (1.12%) 4 (3.7%) 2.25 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 20 (1.63%) 7 (13.46%) 2.86 dh0.00 (–)"
+% change -55% -42.86% -21.25% 0%
+8 view_search_results Inline action menu
+"Nov 4 - Dec 1, 2026 9 (1.12%) 6 (5.56%) 1.50 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 4 (0.33%) 2 (3.85%) 2.00 dh0.00 (–)"
+% change 125% 200% -25% 0%
+9 view_item Inline action menu
+"Nov 4 - Dec 1, 2026 2 (0.25%) 2 (1.85%) 1.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 38 (3.09%) 6 (11.54%) 6.33 dh0.00 (–)"
+% change -94.74% -66.67% -84.21% 0%
+10 begin_checkout Inline action menu
+"Nov 4 - Dec 1, 2026 1 (0.12%) 1 (0.93%) 1.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 3 (0.24%) 2 (3.85%) 1.50 dh0.00 (–)"
+% change -66.67% -50% -33.33% 0%
+11 add_to_cart Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 3 (0.24%) 2 (3.85%) 1.50 dh0.00 (–)"
+% change -100% -100% -100% 0%
+12 form_submit Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 1 (0.08%) 1 (1.92%) 1.00 dh0.00 (–)"
+% change -100% -100% -100% 0%
+13 lead_created Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 2 (0.16%) 2 (3.85%) 1.00 dh0.00 (–)"
+% change -100% -100% -100% 0%
+14 remove_from_cart Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 4 (0.33%) 2 (3.85%) 2.00 dh0.00 (–)"
+% change -100% -100% -100% 0%
+15 view_cart Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 5 (0.41%) 2 (3.85%) 2.50 dh0.00 (–)"
+% change -100% -100% -100% 0%
+16 whatsapp_click Inline action menu
+"Nov 4 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Oct 7 - Nov 3, 2026 6 (0.49%) 4 (7.69%) 1.50 dh0.00 (–)"
+% change -100% -100% -100% 0%

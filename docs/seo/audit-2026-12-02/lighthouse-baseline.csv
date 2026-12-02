@@ -1,0 +1,13 @@
+test,url,performance,seo,accessibility,best_practices,lcp_ms,fcp_ms,cls,speed_index_ms,server_response_ms,tbt_ms
+lh-accessories-desktop,https://dubaikharid.shop/laptop-accessories,100,92.0,95.0,100,702.924,462.92400000000004,0.0001070727264203469,630.8108542494897,62,0
+lh-accessories-mobile,https://dubaikharid.shop/laptop-accessories,100,92.0,95.0,100,1686.923,1236.923,0,1537.854109998089,123,1
+lh-category-desktop,https://dubaikharid.shop/sports-shoes,92.0,100,91.0,96.0,1376.4949999999997,629.5559999999998,0.1206795903412626,958.275915748759,54,0
+lh-category-mobile,https://dubaikharid.shop/sports-shoes,80.0,100,91.0,96.0,1674.0529999999999,1224.0529999999999,0.4387948410208132,2160.0912880040078,57,3
+lh-guide-desktop,https://dubaikharid.shop/buy-from-dubai,100,100,96.0,96.0,706.878,466.87800000000004,0,637.1360649982453,52,0
+lh-guide-mobile,https://dubaikharid.shop/buy-from-dubai,99.0,100,96.0,96.0,1979.4805000000001,1229.4805000000001,0,1375.7825379949331,52,4.5
+lh-home-desktop,https://dubaikharid.shop/,97.0,100,90.0,96.0,1192.7549999999999,684.655,0.001121828276648246,1013.3423534151696,47,0
+lh-home-mobile,https://dubaikharid.shop/,89.0,100,90.0,96.0,3556.141,1306.141,0.002044337862971096,3621.721598003517,54,25.5
+lh-laptop-desktop,https://dubaikharid.shop/laptops/dell-precision-5530,100,100,97.0,96.0,522.694,442.694,0,614.6355143317455,51,0
+lh-laptop-mobile,https://dubaikharid.shop/laptops/dell-precision-5530,94.0,100,97.0,96.0,3035.56,1235.56,0,1660.3553019965889,51,0
+lh-product-desktop,https://dubaikharid.shop/product/cmvdz3xu3000007le3wbmpu5t,100,100,97.0,96.0,542.5285,462.5285,0,800.575641832484,58,0
+lh-product-mobile,https://dubaikharid.shop/product/cmvdz3xu3000007le3wbmpu5t,96.0,100,97.0,96.0,2724.9404999999997,1224.9405,0,1861.6942259929747,50,0

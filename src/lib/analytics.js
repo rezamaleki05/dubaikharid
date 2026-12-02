@@ -1,4 +1,4 @@
-import { isPublicAnalyticsLocation, analyticsPageContext, analyticsBrowserExcluded } from './analyticsPolicy.js';
+import { isPublicAnalyticsLocation, analyticsPageContext, analyticsBrowserExcluded, analyticsLandingCampaign } from './analyticsPolicy.js';
 
 const GA_MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/;
 // GA4 requires an ISO currency: customer Toman amounts are represented as Rial.
@@ -127,7 +127,7 @@ export function initializePublicAnalytics(gaId) {
     const context = analyticsPageContext(window.location);
     let referrer = '';
     try { referrer = new URL(window.document?.referrer || '').origin; } catch {}
-    send('config', gaId, { send_page_view: false, page_location: window.location.origin + window.location.pathname, page_title: `DubaiKharid | ${context.page_type}`, page_referrer: referrer });
+    send('config', gaId, { send_page_view: false, page_location: window.location.origin + window.location.pathname, page_title: `DubaiKharid | ${context.page_type}`, page_referrer: referrer, ...analyticsLandingCampaign(window.location) });
     initialized = true;
   }
   return true;

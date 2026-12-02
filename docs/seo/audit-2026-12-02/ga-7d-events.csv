@@ -1,0 +1,35 @@
+visible_report_row
+Index Event name Event count Total users Event count per active user Total revenue Actions
+Empty Summary Totals cell for Index column Total 144 vs. 190 24.21% 24 vs. 27 11.11% 6.26 vs. 7.04 11.03% dh0.00 vs. dh0.00 Empty Summary Totals cell for Actions column
+1 page_view Inline action menu
+"Nov 25 - Dec 1, 2026 65 (45.14%) 24 (100%) 2.83 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 83 (43.68%) 27 (100%) 3.07 dh0.00 (–)"
+% change -21.69% -11.11% -8.07% 0%
+2 session_start Inline action menu
+"Nov 25 - Dec 1, 2026 28 (19.44%) 24 (100%) 1.22 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 41 (21.58%) 27 (100%) 1.52 dh0.00 (–)"
+% change -31.71% -11.11% -19.83% 0%
+3 first_visit Inline action menu
+"Nov 25 - Dec 1, 2026 23 (15.97%) 23 (95.83%) 1.00 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 25 (13.16%) 25 (92.59%) 1.00 dh0.00 (–)"
+% change -8% -8% 0% 0%
+4 user_engagement Inline action menu
+"Nov 25 - Dec 1, 2026 13 (9.03%) 9 (37.5%) 1.44 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 19 (10%) 11 (40.74%) 1.73 dh0.00 (–)"
+% change -31.58% -18.18% -16.37% 0%
+5 scroll Inline action menu
+"Nov 25 - Dec 1, 2026 8 (5.56%) 8 (33.33%) 1.00 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 12 (6.32%) 11 (40.74%) 1.09 dh0.00 (–)"
+% change -33.33% -27.27% -8.33% 0%
+6 click Inline action menu
+"Nov 25 - Dec 1, 2026 5 (3.47%) 2 (8.33%) 2.50 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+% change 0% 0% 0% 0%
+7 form_start Inline action menu
+"Nov 25 - Dec 1, 2026 2 (1.39%) 2 (8.33%) 1.00 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 6 (3.16%) 3 (11.11%) 2.00 dh0.00 (–)"
+% change -66.67% -33.33% -50% 0%
+8 view_search_results Inline action menu
+"Nov 25 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Nov 18 - Nov 24, 2026 4 (2.11%) 2 (7.41%) 2.00 dh0.00 (–)"
+% change -100% -100% -100% 0%

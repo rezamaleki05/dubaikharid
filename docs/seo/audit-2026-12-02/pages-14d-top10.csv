@@ -1,0 +1,11 @@
+query_or_url,clicks,previous_clicks,delta_clicks,impressions,previous_impressions,delta_impressions,ctr,previous_ctr,delta_ctr,position,previous_position,delta_position
+https://dubaikharid.shop/brands/aldo,2,0,2,17,25,-8,11.8%,0%,11.8%,9.4,6,3.3
+https://dubaikharid.shop/stores/amazon,2,3,-1,11,49,-38,18.2%,6.1%,12.1%,43.4,32.8,10.6
+https://dubaikharid.shop/guides/shoe-sizing,2,3,-1,8,8,0,25%,37.5%,-12.5%,9.4,3.9,5.5
+https://dubaikharid.shop/,1,16,-15,26,197,-171,3.8%,8.1%,-4.3%,58.9,9.8,49.2
+https://dubaikharid.shop/brands/cmuubu7ug000104i3lvmujadw,1,1,0,24,23,1,4.2%,4.3%,-0.2%,6.8,4.7,2
+https://dubaikharid.shop/stores/noon,1,0,1,11,9,2,9.1%,0%,9.1%,7.6,7.1,0.5
+https://dubaikharid.shop/brands/shein,1,1,0,6,28,-22,16.7%,3.6%,13.1%,23.5,9.4,14.1
+https://dubaikharid.shop/watches,1,3,-2,5,26,-21,20%,11.5%,8.5%,5.2,7.3,-2.1
+https://dubaikharid.shop/sports-shoes,1,4,-3,5,111,-106,20%,3.6%,16.4%,10.4,7.5,2.9
+https://dubaikharid.shop/brands/adidas,1,0,1,3,9,-6,33.3%,0%,33.3%,8.3,7,1.3

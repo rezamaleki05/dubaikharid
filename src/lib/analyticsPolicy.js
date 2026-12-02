@@ -13,6 +13,24 @@ export function analyticsPageContext(location) {
   return { page_path: path, page_type: pageType };
 }
 
+// Keep landing attribution separate from the redacted page URL. Only public
+// campaign identifiers are accepted; search terms and arbitrary query data stay out.
+export function analyticsLandingCampaign(location) {
+  const query = new URLSearchParams(location?.search || '');
+  const fields = { utm_source: 'campaign_source', utm_medium: 'campaign_medium', utm_campaign: 'campaign_name', utm_id: 'campaign_id' };
+  const campaign = {};
+  for (const [key, field] of Object.entries(fields)) {
+    const values = query.getAll(key);
+    if (values.length !== 1) continue;
+    const value = values[0];
+    // Bounded identifiers, not email addresses, URLs, free text or phone numbers.
+    if (!/^[\p{L}\p{N}][\p{L}\p{N}._-]{0,79}$/u.test(value)) continue;
+    if (/\p{Nd}{7}/u.test(value.replace(/[^\p{Nd}]/gu, ''))) continue;
+    campaign[field] = value;
+  }
+  return campaign;
+}
+
 // Install before loading gtag. History is gated before Google's SPA listeners run.
 export function installAnalyticsRouteGuard(win, { enabled, gaId, automated = false }) {
   const sync = (url = win.location.href) => {

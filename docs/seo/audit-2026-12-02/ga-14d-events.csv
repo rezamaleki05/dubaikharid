@@ -1,0 +1,43 @@
+visible_report_row
+Index Event name Event count Total users Event count per active user Total revenue Actions
+Empty Summary Totals cell for Index column Total 334 vs. 469 28.78% 50 vs. 59 15.25% 6.68 vs. 8.09 17.39% dh0.00 vs. dh0.00 Empty Summary Totals cell for Actions column
+1 page_view Inline action menu
+"Nov 18 - Dec 1, 2026 148 (44.31%) 50 (100%) 2.96 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 206 (43.92%) 59 (100%) 3.55 dh0.00 (–)"
+% change -28.16% -15.25% -16.66% 0%
+2 session_start Inline action menu
+"Nov 18 - Dec 1, 2026 69 (20.66%) 50 (100%) 1.38 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 71 (15.14%) 59 (100%) 1.22 dh0.00 (–)"
+% change -2.82% -15.25% 12.73% 0%
+3 first_visit Inline action menu
+"Nov 18 - Dec 1, 2026 48 (14.37%) 48 (96%) 1.00 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 58 (12.37%) 57 (96.61%) 1.02 dh0.00 (–)"
+% change -17.24% -15.79% -1.72% 0%
+4 user_engagement Inline action menu
+"Nov 18 - Dec 1, 2026 32 (9.58%) 20 (40%) 1.60 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 65 (13.86%) 35 (59.32%) 1.86 dh0.00 (–)"
+% change -50.77% -42.86% -13.85% 0%
+5 scroll Inline action menu
+"Nov 18 - Dec 1, 2026 20 (5.99%) 19 (38%) 1.05 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 50 (10.66%) 32 (54.24%) 1.56 dh0.00 (–)"
+% change -60% -40.63% -32.63% 0%
+6 form_start Inline action menu
+"Nov 18 - Dec 1, 2026 8 (2.4%) 5 (10%) 1.60 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 7 (1.49%) 5 (8.47%) 1.40 dh0.00 (–)"
+% change 14.29% 0% 14.29% 0%
+7 click Inline action menu
+"Nov 18 - Dec 1, 2026 5 (1.5%) 2 (4%) 2.50 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 4 (0.85%) 2 (3.39%) 2.00 dh0.00 (–)"
+% change 25% 0% 25% 0%
+8 view_search_results Inline action menu
+"Nov 18 - Dec 1, 2026 4 (1.2%) 2 (4%) 2.00 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 5 (1.07%) 4 (6.78%) 1.25 dh0.00 (–)"
+% change -20% -50% 60% 0%
+9 begin_checkout Inline action menu
+"Nov 18 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 1 (0.21%) 1 (1.69%) 1.00 dh0.00 (–)"
+% change -100% -100% -100% 0%
+10 view_item Inline action menu
+"Nov 18 - Dec 1, 2026 0 (0%) 0 (0%) 0.00 dh0.00 (–)"
+"Nov 4 - Nov 17, 2026 2 (0.43%) 2 (3.39%) 1.00 dh0.00 (–)"
+% change -100% -100% -100% 0%
