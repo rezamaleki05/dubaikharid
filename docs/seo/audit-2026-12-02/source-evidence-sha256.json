@@ -37,5 +37,16 @@
   "gsc-links.txt": "b17364e69a1fac334846d125e8e517eb700b9717383498b6a0a81fcb2fef2900",
   "gsc-current28-queries-full.txt": "82abacfd8a18a05851b36ec12440d814b6d13f509eda6f7b3f3795a0a16f9059",
   "gsc-3months-pages.txt": "5a6508b334d3111c77b23457c7492c4d9db2bef215df459a25fac8caa29a6bf5",
-  "gsc-28d-pages.txt": "a61e0506974ea50b41ab78bc06900aa83d729560816db25f32b01c9a39cd840e"
+  "gsc-28d-pages.txt": "a61e0506974ea50b41ab78bc06900aa83d729560816db25f32b01c9a39cd840e",
+  "ga-ai-landing-pages.txt": "d627fb5b4b8503bec9c3467ea2688652da5296db16528c8fb8fc508af3df6827",
+  "ga-ai-pages.txt": "1bc54628597f77a8ab93449e590bc8713c322535f4cfd525498347041d85427e",
+  "gsc-home-28d-queries.txt": "41bcef5796b593fafafe288100d5e61d2f50ba45dec7a242eab889f24362935b",
+  "gsc-guide-28d-queries.txt": "234b3b52d5968b6d2e231f3b89e918844fcd189728038a4988379195f53c6c8d",
+  "gsc-home-3months-days.txt": "2b2787a5b23082913b4885c87234ef778e7065c01402f15770fa62bc73bd96ed",
+  "gsc-home-inspection.txt": "a1c9d3bc3d4314c4735271eed51a46bfbf81df41091b7eeb2bb154a4ed5bfd69",
+  "gsc-guide-inspection.txt": "59ffe00e73090d8006d8b386b709d44a98158d4f591ede17d7c60d2a3bba7565",
+  "ga-google-pages.txt": "1f2063a3e62779554c146dd799c091e5ed803c09307e37aa255fa1529fa80a73",
+  "ga-direct-pages.txt": "ad3cddcc83e1305f582bf97b19243b2f027b1ef1a39ea31a65788df505dbf6f1",
+  "cls-shoes-mobile-0.trace.json": "6b1a487b401fa9f1a458be93f46b70091329e11d685538343958ca9ca72987b8",
+  "cls-shoes-mobile.json": "997d7a046c2ce13207f424f86a1e58e062bbf76a1e38bcd5e88166472d4e8786"
 }

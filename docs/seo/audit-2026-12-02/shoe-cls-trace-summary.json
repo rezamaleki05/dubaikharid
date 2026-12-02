@@ -1,0 +1,156 @@
+{
+  "url": "https://dubaikharid.shop/sports-shoes",
+  "fetchTime": "2026-12-02T15:56:02.312Z",
+  "cls": 0.4387948410208132,
+  "shift_after_navigation_ms": 2094.274,
+  "layout_shift_event": {
+    "args": {
+      "data": {
+        "cumulative_score": 0.4387948410208132,
+        "frame_max_distance": 725.5,
+        "had_recent_input": false,
+        "impacted_nodes": [
+          {
+            "new_rect": [
+              12,
+              439,
+              388,
+              384
+            ],
+            "node_id": 104,
+            "old_rect": [
+              12,
+              388,
+              388,
+              255
+            ]
+          },
+          {
+            "new_rect": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "node_id": 106,
+            "old_rect": [
+              12,
+              686,
+              388,
+              137
+            ]
+          },
+          {
+            "new_rect": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "node_id": 105,
+            "old_rect": [
+              28,
+              642,
+              356,
+              20
+            ]
+          }
+        ],
+        "is_main_frame": true,
+        "last_input_timestamp": 1505.600000008941,
+        "overall_max_distance": 725.5,
+        "region_rects": [
+          [
+            12,
+            388,
+            388,
+            435
+          ]
+        ],
+        "score": 0.4387948410208132,
+        "weighted_score_delta": 0.4387948410208132
+      },
+      "frame": "9CCD3B4562EC0295FF7AF84D3E5F8236"
+    },
+    "cat": "loading",
+    "name": "LayoutShift",
+    "ph": "I",
+    "pid": 11742,
+    "s": "t",
+    "tid": 861171,
+    "ts": 73156488599,
+    "tts": 1184026
+  },
+  "lighthouse_shift_details": {
+    "type": "table",
+    "headings": [
+      {
+        "key": "node",
+        "valueType": "node",
+        "subItemsHeading": {
+          "key": "extra"
+        },
+        "label": "Element"
+      },
+      {
+        "key": "score",
+        "valueType": "numeric",
+        "subItemsHeading": {
+          "key": "cause",
+          "valueType": "text"
+        },
+        "granularity": 0.001,
+        "label": "Layout shift score"
+      }
+    ],
+    "items": [
+      {
+        "node": {
+          "type": "node",
+          "lhId": "page-1-SECTION",
+          "path": "1,HTML,1,BODY,3,DIV,1,MAIN,1,DIV,1,SECTION",
+          "selector": "div.Men-module__DRnOqG__pageWrapper > main.Men-module__DRnOqG__mainContainer > div.Men-module__DRnOqG__contentLayout > section.Men-module__DRnOqG__gridSection",
+          "boundingRect": {
+            "top": 439,
+            "bottom": 1368,
+            "left": 12,
+            "right": 400,
+            "width": 388,
+            "height": 930
+          },
+          "snippet": "<section class=\"Men-module__DRnOqG__gridSection\">",
+          "nodeLabel": "همه محصولات\nلباس\nشلوار\nکفش\nاکسسوری\nمرتب‌سازی بر اساس...\nجدیدترین‌ها\nقیمت: از کم ب…"
+        },
+        "score": 0.4387948410208132,
+        "subItems": {
+          "type": "subitems",
+          "items": [
+            {
+              "extra": {
+                "type": "node",
+                "lhId": "page-4-IMG",
+                "path": "1,HTML,1,BODY,3,DIV,2,FOOTER,0,DIV,0,DIV,0,DIV,0,DIV,0,DIV,0,IMG",
+                "selector": "div.Footer-module__S6Hkya__footerTopInner > div.Footer-module__S6Hkya__aboutCol > div.Footer-module__S6Hkya__logo > img.Footer-module__S6Hkya__logoImg",
+                "boundingRect": {
+                  "top": 3356,
+                  "bottom": 3408,
+                  "left": 268,
+                  "right": 400,
+                  "width": 132,
+                  "height": 52
+                },
+                "snippet": "<img src=\"/images/logo dubai kharid.png\" alt=\"دبی خرید\" class=\"Footer-module__S6Hkya__logoImg\">",
+                "nodeLabel": "دبی خرید"
+              },
+              "cause": "Media element lacking an explicit size"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "catalog_request_ms": 1636,
+  "catalog_response_ms": 2075,
+  "catalog_body_finished_ms": 2076,
+  "source": "Official Lighthouse --save-assets; full trace retained outside Git"
+}

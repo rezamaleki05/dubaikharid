@@ -153,10 +153,10 @@ Revenue is displayed in the property's reporting currency (dh). Application ecom
 
 | Channel / actual source | Sessions28d/prior | Engagement current/prior | Key events current/prior | Users |
 | --- | --- | --- | --- | --- |
-| Direct `(direct)/(none)` |85 /53 |61.18% /66.04% |0 /3 |Not available in session-source report |
-| Organic Search `google/organic` |54 /59 |66.67% /76.27% |0 /2 |Not available in session-source report |
+| Direct `(direct)/(none)` |85 /53 |61.18% /66.04% |0 /3 |69 /20 active users, source-filtered follow-up |
+| Organic Search `google/organic` |54 /59 |66.67% /76.27% |0 /2 |39 /24 active users, source-filtered follow-up |
 | Referral `accounts.google.com/referral` |0 /6 |no current sessions /83.33% |0 /0 |Not available |
-| Unassigned `chatgpt.com/ai-assistant` |0 /9 |no current sessions /77.78% |0 /0 |Not available |
+| Unassigned `chatgpt.com/ai-assistant` |0 /9 |no current sessions /77.78% |0 /0 |0 /8 active users, source-filtered follow-up |
 | Organic/Paid Social, Paid Search, Email, Cross-network, Other |not present in complete channel/source table |Not available |Not available |Not available |
 
 Organic sessions:−8.47%28d,−57.89%14d,−76.92%7d. Direct share rises41.73→61.15%28d,76.81%14d,89.29%7d. This is an attribution investigation trigger, not proof of AI traffic or bot traffic. Referral self-domain is absent from the complete4-row source report; Google authentication referral is a prior-period hygiene issue. Referral-exclusion/account internal-filter rules **Not verified**; no settings changed.
@@ -165,7 +165,7 @@ Organic sessions:−8.47%28d,−57.89%14d,−76.92%7d. Direct share rises41.73�
 
 | Platform | Current28d identifiable sessions | Prior28d identifiable sessions | Users / views / landing pages | Conversion evidence |
 | --- | --- | --- | --- | --- |
-| ChatGPT `chatgpt.com/ai-assistant` |0 |9 |Not available / Not verified in the available session-source breakdown |0 key events; prior7engagedsessions,77.78%,47s/session,48total events |
+| ChatGPT `chatgpt.com/ai-assistant` |0 |9 |Current:0 active users,0 views; prior:8 active users,19 views. Landing pages: Home4sessions, buying guide5sessions. |0 key events; prior7engagedsessions,77.78%,47s/session,48total events |
 | chat.openai.com |no separate source row |no separate source row |Not available |Not available |
 | Perplexity |no source row |no source row |Not available |Not available |
 | Claude |no source row |no source row |Not available |Not available |
@@ -173,7 +173,7 @@ Organic sessions:−8.47%28d,−57.89%14d,−76.92%7d. Direct share rises41.73�
 | Copilot / Bing Chat |no source row |no source row |Not available |Not available |
 | Grok / You.com / Poe / otherAI |no source row |no source row |Not available |Not available |
 
-**Identifiable AI total:**0current sessions vs9prior, all identified prior sessions ChatGPT. This is not “zero actual AI visitors.” Direct and stripped/hidden referrers **Cannot be reliably attributed**. No AI users/views are guessed from9sessions or48events. No landing-page attribution ranking is claimed without an AI-source segmented page report.
+**Identifiable AI total:**0current sessions vs9prior, all identified prior sessions ChatGPT. This is not “zero actual AI visitors.” Direct and stripped/hidden referrers **Cannot be reliably attributed**. A separate session-source-filtered Landing/Pages report verified prior8 active users and19 views. Prior landings: `/buy-from-dubai`5sessions, Homepage4sessions. Prior page views: Home10, buying guide7, Beauty1, Mobile1. Current cohort has0 sessions,0 active users and0 views. No users are inferred from event counts; source-cohort user counts are not additive across pages.
 
 **Independent Google AI evidence:** GSC Generative AI features Beta, Aug31–Nov30:0clicks,16impressions; Homepage14, shoes1, brands1. No AI Overview/AI Mode/platform split supplied. One personalized Dubai/Persian Google search during this audit showed Homepage cited in the primary-query AI overview and `/sports-shoes` cited in footwear AI overview. This is observed discoverability, not visit/session evidence or universal visibility.
 
@@ -325,7 +325,7 @@ These are transparent internal audit judgments, not Google ranking scores. Four 
 | On-page |7/8 =87.5 | Core title/H1 2, canonical2, metadata2, thin collections1 |
 | Content |5/8 =62.5 | Guide intent2, catalog depth1, trust evidence1, query coverage1 |
 | Performance |6/8 =75 | Desktop2, mobile LCP1, category CLS1, blocking2; INP unknown |
-| Indexing |5/6 =83.3;3checks | Sitemap2, intentional exclusions2, coverage1; URL inspection unknown |
+| Indexing |6/8 =75 | Sitemap2, intentional exclusions2, indexed Homepage2, discovered/unindexed buying guide0 |
 | Internal linking |5/8 =62.5 | Navigation2, contextual links1, breadcrumbs1, client Product paths1 |
 | Analytics, baseline |6/8 =75 | Environment2, SPA/owner config2, attribution0, conversion code/config2 |
 | Authority |Not available / Not verified | GSC external0 does not establish web-wide authority |
@@ -341,7 +341,7 @@ Not implemented: Homepage content/Hero redesign, canonical/noindex rewrites, bla
 
 ## 17. 30-day plan
 
-1. Days1–7: review candidate tests and Preview; authorize Production separately if desired. Complete the AI-source user/page segment, inspect GSC's four discovered URLs and read unwanted-referral/internal-filter settings. Reproduce the shoe CLS trace.
+1. Days1–7: review candidate tests and Preview; authorize Production separately if desired. Review the captured AI-source segment, inspect GSC's four discovered URLs and read unwanted-referral/internal-filter settings. Reproduce the shoe CLS trace.
 2. Weekly: compare GSC7/14/28 windows and Homepage query/page cohorts. Compare Google Organic landing cohorts, Direct share and actual persisted leads using privacy-safe aggregate reconciliation. Do not generate fake activity.
 3. Days8–14: improve existing Amazon, Temu and shoe-fit answers only where evidence supports it. Verify lead-time, costs and authenticity claims with owner.
 4. Days15–30: publish only legitimate stock/accessories. Verify canonical, schema, sitemap and compatibility on the first real offer. Measure after recrawl without promising a ranking increase.
@@ -365,3 +365,92 @@ Page URLs remain query-free; referrer remains origin-only. Campaign fields are s
 Local full suite:722 tests,713 pass,9 environment-dependent skips,0 fail. ESLint:0 errors,48 existing warnings. Prisma validate and generate pass with a non-network placeholder URL. Explicit TypeScript check passes using the repository's mixed JS/TS configuration (`allowJs`, no JS type-checking); the first strict isolated invocation rejected the existing JS `env` import, so it is not claimed as a strict whole-project TS pass. Next production webpack build passes, including its integrated TypeScript stage, against the verified isolated Preview database with default read-only enforcement. No schema or migration file changed.
 
 Read-only follow-up: `/best-sellers`, `/sale`, `/other-products` all200. `/indexnow.txt`200,32-byte hexadecimal key; no submit request issued. Both health endpoints remain200.
+
+## 20. Focused Homepage root-cause closeout
+
+This follow-up supersedes earlier provisional cannibalization/index-inspection limits. It does not replace the dated aggregate snapshots above.
+
+### Confirmed Homepage query comparison
+
+GSC Web, **Nov3–30 vs Oct6–Nov2**, exact page filter `https://dubaikharid.shop/`. The values below are Homepage-only, not sitewide query totals. Full16 reported query rows are in [gsc-home-28d-queries.csv](audit-2026-12-02/gsc-home-28d-queries.csv).
+
+| Query | Clicks current / prior | Impressions current / prior | CTR current / prior | CTR change | Avg position current / prior | Position change |
+| --- | --- | --- | --- | --- | --- | --- |
+| خرید مستقیم از دبی |1 /4 |10 /21 |10% /19% |−9 percentage points |8.8 /7.1 |+1.7, worse |
+| خرید از دبی |2 /3 |83 /64 |2.4% /4.7% |−2.3 percentage points |24.7 /22.3 |+2.5, worse |
+| سفارش از دبی |0 /1 |0 /1 |N/A /100% |Not comparable: no current impressions |N/A /4.0 |Not comparable |
+| خرید از امارات |2 /0 |3 /0 |66.7% /N/A |Not comparable: no prior impressions |14.0 /N/A |Not comparable |
+
+GSC renders0CTR/position for an empty period; those raw fields remain in the CSV. A zero-impression period is **not rank0** and does not support a numerical ranking gain/loss. The apparent100% prior CTR for “سفارش از دبی” is one click out of one impression, not a stable benchmark.
+
+**What actually dropped:** Homepage total clicks29→17 (−41.38%), impressions291→223 (−23.37%), CTR10.0→7.6% and average position10.1→15.5. The primary query lost both impressions and CTR, with a modest average-position decline. The broader “خرید از دبی” gained19impressions but lost one click as CTR nearly halved and position worsened. UAE gained two clicks from a tiny new exposure sample. The four requested queries net8→5clicks. All visible Homepage query rows total9→6clicks, while Homepage totals29→17: most of the aggregate decline cannot be allocated to named queries because GSC suppresses query detail. Do not claim these four terms explain all12lost clicks.
+
+**Shorter-window confirmation, derived from the complete Homepage daily export:** Nov3–16 has16clicks/197impressions (8.12% CTR); Nov17–30 has1click/26impressions (3.85% CTR). This confirms a sharper recent visibility loss than the28-day summary alone. It is not merely an Analytics attribution artifact.
+
+### Cause classification
+
+| Candidate explanation | Evidence | Conclusion |
+| --- | --- | --- |
+| Ranking loss | Homepage aggregate position worsens; same primary/broad queries worsen1.7/2.5positions | Confirmed ranking deterioration in the reported sample; not a complete explanation for all suppressed queries |
+| Impression loss | Homepage291→223 over28d;197→26 over matched14d windows | Confirmed visibility loss; especially severe in the recent fortnight |
+| CTR loss | Homepage10→7.6%; broad query4.7→2.4% despite more impressions | Confirmed additional click-loss mechanism; no experiment isolates whether ranking, snippet or SERP features caused it |
+| Cannibalization by buying guide | Guide0clicks/0impressions in both28-day periods; Google says not indexed | No evidence of guide stealing Homepage search traffic in these windows |
+| Homepage indexing/canonical fault | URL Inspection: indexed, fetch successful, indexing allowed, user canonical apex, Google canonical inspected apex URL | Not supported as a current cause; historical transient faults cannot be ruled out without historical server/index evidence |
+| SERP intent change / AI displacement | Current personalized results mix transactional services and guides; AI overview is present | Possible; no matched historical SERP snapshot proves a change |
+| Competitor gains | Real competitors appear today, but no historical rank-share dataset | Unverified as the cause; presence alone is not measured gain |
+| Single dominant underlying cause | Anonymous query gap, small samples, absent historical SERP/log evidence | Insufficient evidence to name one definitive root cause |
+
+The defensible conclusion is **combined impression/visibility loss and lower CTR, accompanied by ranking deterioration**. There is no demonstrated reason to consolidate the guide into Homepage, change Homepage canonical, rewrite its H1/title broadly or roll back Production.
+
+### Homepage versus `/buy-from-dubai`
+
+The exact guide page filter returned0clicks/0impressions for both periods and no query rows. URL Inspection confirms **“Discovered – currently not indexed”**, sitemap discovery present, last crawlN/A and canonicalN/A in Google's index data. Live HTML separately returns200 with an apex self-canonical and useful server-rendered text. This is a real **P1 discovery/indexing follow-up**, distinct from a Homepage canonical failure.
+
+In the observed window there is no reported query overlap to allocate between Homepage and guide, and no evidence of real cannibalization. That does not promise the two pages can never overlap after the guide is indexed. Preserve their commercial/informational intent split; inspect crawl/discovery and request indexing only in a separately authorized owner workflow. No indexing request was submitted during this audit.
+
+### Decline onset versus actual Production deployments
+
+[Homepage daily export](audit-2026-12-02/gsc-home-daily.csv) shows20/16/23/13impressions on Nov9/10/11/12, then2/3/1 on Nov13/14/15. The first sharp sustained break is therefore visible **around Nov13**, before the current release was deployed Nov15 at12:30Dubai. Weekly totals: Nov2–8=13clicks/135impressions; Nov9–15=5/78; Nov16–22=1/11; Nov23–29=1/14. There is no claim of a formal statistical change-point test.
+
+Vercel's deployment history shows prior Production `abfc974f` created Oct25 at02:33Dubai, followed by current `6f5fffdd` on Nov15. Nov13/14 accessory Git work and failed/ready Preview deployments are not Production releases. Available history has no Production deployment between those two releases. Creation timestamps do not independently prove exact alias-promotion time, but they place the current deployment after the visible onset.
+
+The direct Homepage page/Hero/content/metadata files, shared SEO helper, robots and Analytics files are unchanged between those Production SHAs. Relevant shared changes are three small Header/ProductSlider/Wishlist updates plus sitemap accessory eligibility. All four together are12insertions/5deletions. The broader release adds accessory commerce and migration31; chronology alone does not prove a ranking effect. Analytics attribution code last changed Oct19 before both28-day comparison windows. Current UTM fix is candidate-only and cannot explain historical Production changes.
+
+**Confirmed:** the decline predates Nov15's current deployment. **Likely:** the observed impression/position mix reflects reduced search visibility. **Possible:** external SERP/competition changes, low sample variance, crawl prioritization or an unobserved transient issue. **Unverified:** algorithm update, penalty, competitor traffic gain, and a causal link to any release. There is not enough evidence for rollback or a broad Homepage rewrite.
+
+## 21. AI traffic closeout: why9→0 remains unresolved
+
+The source-filtered reports verify ChatGPT current0sessions/0activeusers/0views versus prior9sessions/8activeusers/19views. Prior landing sessions were buying guide5 and Homepage4. Engagement77.78%, seven engaged sessions,0keyevents and0recorded revenue. Prior views: Homepage10, guide7, Beauty1, Mobile1. These are actual GA cohort numbers, not estimates from total events.
+
+**Confirmed:** GA has no identifiable `chatgpt.com / ai-assistant` session in the current window. **Not confirmed:** that actual AI exposure, citations or human visits globally fell to zero. Direct85sessions remains Direct; none is relabelled AI.
+
+The reason for9→0 is **insufficiently evidenced**. Fewer real ChatGPT referrals, referrer suppression, campaign loss or collection/privacy exclusions are possible. Existing UTM stripping is a confirmed attribution weakness, but that code was already present in both windows, so it is not a newly introduced regression demonstrated to explain this change. Historical raw collection requests and the account's referral-exclusion change history were unavailable. A large Direct increase does not prove the missing9sessions moved there. No retrospective AI allocation or conversion estimate is made.
+
+## 22. Exact shoe-page CLS diagnosis
+
+The official Lighthouse trace reproduced **CLS0.4387948410**. The largest shifting node is:
+
+`section.Men-module__DRnOqG__gridSection`
+
+Source: `src/app/men/page.js` inside `MenContent`, reused by `/sports-shoes`. At the single shift, the grid's visible rectangle changes from `[12,388,388,255]` to `[12,439,388,384]`; it moves down51CSSpx. The loading text and the previously visible guidance heading leave their old visible rectangles as the catalog expands.
+
+**Confirmed trigger:** the initial client catalog request starts at1636ms, finishes its response body at2076ms, and the layout shift occurs at2094ms after navigation—about18ms later. One `usePublicCatalog` state update inserts the ALDO/MichaelKors brand rows into the previously empty `.brandList` above the mobile grid and replaces `.noProducts` (“در حال دریافت محصولات...”) with the real `.grid`. The mobile column layout has no reserved brand/result geometry. The before/after filmstrip shows exactly this transition. Product images are still blank immediately after the shift; their eventual image decoding is not the trigger for this recorded shift.
+
+The Footer logo warning is an independent unsized-image concern below the viewport; it is **not the demonstrated trigger of this0.439 shift**. Do not patch the Footer and claim this issue fixed.
+
+Evidence: [trace summary](audit-2026-12-02/shoe-cls-trace-summary.json), [before](audit-2026-12-02/cls-before.jpg), [after](audit-2026-12-02/cls-after.jpg). Full trace/devtools log retained outside Git. Recommended first visual fix: stabilize the real brand-filter/result loading transition, preferably with a consistent initial catalog/geometry, and validate populated/empty/error/filter states at320–430px before release. No arbitrary tall spacer or broad Homepage redesign was introduced. This diagnosis is not proof that CLS caused the Homepage search decline.
+
+## 23. Final priority queue
+
+| Priority | Action | State / success condition |
+| --- | --- | --- |
+| P0 | No current confirmed outage; preserve healthy host/canonical and monitor health/indexing | No emergency deploy or rollback justified |
+| P1 | Review/test the narrow campaign-attribution candidate | Candidate only; privacy guards intact; Production needs separate approval |
+| P1 | Fix shoe catalog's measured brand/result loading shift | Exact trigger diagnosed; isolated visual patch and populated/empty/error mobile QA required |
+| P1 | Follow up buying guide discovery/indexing |200/self-canonical/SSR present; inspect crawl/discovery, owner-authorized indexing workflow; do not consolidate |
+| P1 | Monitor Homepage query/page/device/country cohorts and compare public-only GA baselines | Distinguish impression/rank/CTR changes; no fabricated cause |
+| P2 | Improve real store/category answers and semantic Product links with regression QA | Based on observed Amazon/shoe/Temu demand and legitimate stock |
+| P2 | Verify owner service guarantees and reconcile real lead totals privately | No fake lead or broad Analytics account change |
+| P3 | Independent authority/backlink research and editorial work | Outreach remains DEFERRED BY OWNER; no outreach or link purchase in this task |
+
+Do not change Homepage H1/title/content wholesale, canonical, empty-category index policy, pricing, real inventory, Telegram, GA measurement ID or Production deployment on the current evidence.
