@@ -1,12 +1,12 @@
 # DubaiKharid — Full SEO audit · 2026-12-02
 
-Audit date: 2 December 2026, Asia/Dubai. Production-safe, evidence-first audit. Initial findings recorded before implementation. See the final verification addendum for actual candidate/Preview outcomes.
+Audit date: 2 December 2026, Asia/Dubai. Production-safe, evidence-first audit. Initial findings recorded before implementation. Focused Homepage findings are in sections20–23; final Preview/safety results are in section24.
 
 ## Executive summary
 
 **Fact:** Google organic sessions fell in the latest 7/14-day windows. This is not a uniform 28-day collapse: GSC Web clicks increased from 32 to 53, while Homepage clicks fell from 29 to 17. GA4 Organic Search sessions fell 59→54 over 28 days, 38→16 over the latest 14-day comparison, and 13→3 over the latest 7-day comparison. Small samples make percentage movements volatile; no forecast is implied.
 
-**Finding:** Homepage visibility weakened while shoes, Amazon, sizing and brand pages gained. Main-query average position is 8.8 over the current GSC 28-day window, not a guaranteed current rank. No confirmed crawl/canonical outage or P0 was found in the sampled live surface. The 14 “crawled, not indexed” examples are assets, not 14 rejected commercial HTML pages.
+**Finding:** Homepage visibility weakened while shoes, Amazon, sizing and brand pages gained. Main-query average position is 8.8 over the current GSC 28-day window, not a guaranteed current rank. No current Homepage crawl/canonical outage or P0 was found. Follow-up URL Inspection found the buying guide discovered but not indexed, a separate P1 discovery issue. The 14 “crawled, not indexed” examples are assets, not 14 rejected commercial HTML pages.
 
 **Finding:** Analytics comparison quality changed: prior-period Admin page views exist, current-period Admin views are zero. Code removes every landing query parameter before GA configuration, including UTM campaign attribution. This is a confirmed attribution risk; its historical contribution to Direct growth is **Not verified**. It cannot explain GSC ranking/impression changes.
 
@@ -215,7 +215,7 @@ The synthetic nonexistent route and `/contact` returned 404. `/contact` was an a
 
 Robots disallows Admin/API/profile/payment/cart/login/tracking/wishlist while allowing required `_next` assets. Sitemap excludes Admin, search, utility, filter and empty accessory routes. No sitemap URL is orphaned within the captured SSR link graph. Incoming counts include header/footer navigation: they are **not** counts of contextual editorial links. Client-only routes, hidden records and pagination beyond the small live catalog limit coverage.
 
-GSC indexing, as of Nov 27: **32 indexed, 31 not indexed**. Reported reasons: noindex 10; redirects 3; crawled, currently not indexed 14; discovered, currently not indexed 4. All 14 crawled examples are JS/CSS/woff2 assets, including old deployment-query resources and old WWW assets. They are not 14 rejected commercial HTML pages. Noindex and redirect exclusions can be correct. Alternate page with proper canonical shows 0. Counts for duplicate without canonical, soft 404, 404, robots-blocked and server-error categories were not individually verified; they are **Not available / Not verified**, not assumed zero. Inspect the four discovered examples before deciding whether they represent real indexing work.
+GSC indexing, as of Nov 27: **32 indexed, 31 not indexed**. Reported reasons: noindex 10; redirects 3; crawled, currently not indexed 14; discovered, currently not indexed 4. All 14 crawled examples are JS/CSS/woff2 assets, including old deployment-query resources and old WWW assets. They are not 14 rejected commercial HTML pages. Noindex and redirect exclusions can be correct. Alternate page with proper canonical shows 0. Counts for duplicate without canonical, soft 404, 404, robots-blocked and server-error categories were not individually verified; they are **Not available / Not verified**, not assumed zero. Follow-up inspected the buying guide and confirmed one real discovered/unindexed HTML page; the remaining examples still require inspection.
 
 GSC sitemap: submitted Oct 31, last read Nov 30, **Success, 36 discovered pages**. Current XML also contains 36 URLs, superseding older 35-URL documentation. Discovered count is not indexed count. Breadcrumb summary shows two valid and zero invalid items; that does not prove processing of every current URL. Both mobile and desktop field CWV reports show **No data**. No indexing request was submitted.
 
@@ -454,3 +454,25 @@ Evidence: [trace summary](audit-2026-12-02/shoe-cls-trace-summary.json), [before
 | P3 | Independent authority/backlink research and editorial work | Outreach remains DEFERRED BY OWNER; no outreach or link purchase in this task |
 
 Do not change Homepage H1/title/content wholesale, canonical, empty-category index policy, pricing, real inventory, Telegram, GA measurement ID or Production deployment on the current evidence.
+
+## 24. Final Preview, safety and handoff
+
+**Reviewed Preview:** https://dubaikharid-ab72qphwg-rezamaleki05s-projects.vercel.app
+
+- Deployment:`dpl_A9aPpPcjv7weA5EeU6EgnhEfBd5w`, READY, non-Production target.
+- Exact reviewed commit:`2c51ceaf98aec3d8fad790aca0961df1cbd71b58`, branch`codex/seo-recovery-audit-v1`. Subsequent closeout documentation does not alter the two runtime files or test behavior.
+- Existing isolated Neon branch was verified separately:31 migrations,2 Products,2 Laptops. Preview connection enforces `default_transaction_read_only=on`; no Preview or Production data writes were needed.
+- Only five new environment entries were created, scoped exclusively to this Preview branch: database/direct URL, two fresh Preview session secrets and `TELEGRAM_ALLOW_SEND=false`. Production environment entries were not changed. No Production database credential was substituted for Preview.
+- The initial branch build failed before its branch-scoped database variables existed; the reviewed build after configuration is READY. This was a Preview-only failure.
+
+Read-only Preview smoke: Home, buying guide, shoe catalog, stock catalog, accessories, Admin login, robots and sitemap all200; health/readiness both200; unauthenticated Admin Products API401; synthetic missing page404. All inspected Preview responses carry noindex headers. Preview robots disallows all and its sitemap is intentionally empty; Production still has36 sitemap URLs. Sample canonical tags remain apex. No GA script is loaded on Preview.
+
+Visual inspection: Homepage390px/mobile and1440px/desktop, buying guide390px/mobile and768px/tablet, shoe catalog320px/narrow mobile. No page-level horizontal overflow was measured in those states. Screenshot review found normal typography/layout; Preview shoe catalog is empty, so it is not claimed as a populated-catalog CLS fix. Production's populated trace remains the CLS evidence. Temporary viewport override was reset. No lead submission, checkout payment, Admin save, upload, Telegram send or fake activity was used.
+
+Local validation: full722tests,713pass,9guarded environment skips,0fail; final focused SEO/analytics suite32pass/1local-HTTP-onlyskip/0fail. ESLint0errors/48existingwarnings; Prisma validate/generate pass; explicit mixed JS/TS check pass; Next production webpack build including integrated TypeScript pass. Existing business-flow tests passed; authenticated Admin CRUD, payment completion and mutating end-to-end order flows were **not exercised** in this read-only task. No claim of a newly completed full transactional browser regression is made.
+
+Final Production verification: alias remains`dpl_Ca3mgskq48CxDVLptcn94UVGHyyd`, READY, SHA`6f5fffddcd5826991efeb53d548acf8b4800485c`. Both health endpoints200. Explicit READ ONLY transaction:neondb,31applied,0failed. Node client transport reports TLS encrypted=true and authorized=true. PostgreSQL's backend `pg_stat_ssl` flag was false on this connection; it is not used to negate the directly verified client transport TLS. Latest migration finished Nov15 at08:27:24UTC/12:27:24Dubai, after the observed Nov13 decline onset. No migration was run by this audit.
+
+`origin/main` independently confirmed unchanged at`9422d4f8ee004da3c5f2b45b34ceb264a8b032a4`. No Production deploy/promotion, code/config/data write, seed, Telegram request, IndexNow submission, Search Console indexing request, Analytics account setting change, outreach or backlink purchase was performed. Tracked audit changes are committed on the isolated branch; pre-existing untracked`generated_images/` remains intact. Temporary connection material is removed after use; credentials and raw account snapshots are not committed.
+
+**Handoff:** audit complete with explicit evidence limits. Candidate UTM attribution fix remains Preview-only. Homepage's recent loss is confirmed, its definitive external/technical root cause is not. First follow-ups are the diagnosed catalog loading CLS, guide discovery/indexing and fresh clean measurement; broad Homepage rewriting and Production rollout remain unjustified without separate review.

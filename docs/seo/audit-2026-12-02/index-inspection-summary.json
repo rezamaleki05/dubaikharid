@@ -1,0 +1,22 @@
+{
+  "captured_date": "2026-12-02",
+  "homepage": {
+    "url": "https://dubaikharid.shop/",
+    "indexed": true,
+    "crawl_allowed": true,
+    "fetch": "Successful",
+    "indexing_allowed": true,
+    "last_crawl_ui": "Nov 27, 2026, 8:55:15 PM; UI timezone not verified",
+    "user_canonical": "https://dubaikharid.shop/",
+    "google_canonical": "Inspected URL"
+  },
+  "buying_guide": {
+    "url": "https://dubaikharid.shop/buy-from-dubai",
+    "indexed": false,
+    "reason": "Discovered - currently not indexed",
+    "sitemap": "https://dubaikharid.shop/sitemap.xml",
+    "last_crawl": null,
+    "google_canonical": null
+  },
+  "indexing_request_sent": false
+}
