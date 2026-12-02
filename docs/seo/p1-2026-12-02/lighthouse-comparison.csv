@@ -1,0 +1,5 @@
+sample,device,url,fetch_time_utc,performance,cls,lcp_ms,fcp_ms,server_response_ms
+before_production,mobile,https://dubaikharid.shop/sports-shoes,2026-12-02T13:09:50.339Z,80.0,0.4387948410208132,1674.0529999999999,1224.0529999999999,57
+before_production,desktop,https://dubaikharid.shop/sports-shoes,2026-12-02T13:10:02.351Z,92.0,0.1206795903412626,1376.4949999999997,629.5559999999998,54
+after_local_populated,mobile,http://localhost:3109/sports-shoes,2026-12-02T17:45:36.396Z,78.0,0,5932.4727,1204.9818,1637
+after_local_populated,desktop,http://localhost:3109/sports-shoes,2026-12-02T17:45:48.231Z,96.0,0,1344.858200000001,323.2388,664

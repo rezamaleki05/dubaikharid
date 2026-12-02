@@ -1,0 +1,105 @@
+[
+  {
+    "path": "/api/health",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f6170692f6865616c7468.txt",
+    "noindex": true,
+    "gaTagPresent": false
+  },
+  {
+    "path": "/api/health/ready",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f6170692f6865616c74682f7265616479.txt",
+    "noindex": true,
+    "gaTagPresent": false
+  },
+  {
+    "path": "/",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/buy-from-dubai",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f6275792d66726f6d2d6475626169.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/buy-from-dubai",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/sports-shoes",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f73706f7274732d73686f6573.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/sports-shoes",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/stock-laptops",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f73746f636b2d6c6170746f7073.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/stock-laptops",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/laptop-accessories",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f6c6170746f702d6163636573736f72696573.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/laptop-accessories",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/admin",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f61646d696e.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaTagPresent": false
+  },
+  {
+    "path": "/api/admin/products",
+    "code": 0,
+    "status": "401",
+    "file": "p1-final-http-2f6170692f61646d696e2f70726f6475637473.txt",
+    "noindex": true,
+    "gaTagPresent": false
+  },
+  {
+    "path": "/robots.txt",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f726f626f74732e747874.txt",
+    "noindex": true,
+    "gaTagPresent": false
+  },
+  {
+    "path": "/sitemap.xml",
+    "code": 0,
+    "status": "200",
+    "file": "p1-final-http-2f736974656d61702e786d6c.txt",
+    "noindex": true,
+    "gaTagPresent": false
+  },
+  {
+    "path": "/audit-nonexistent-20261202",
+    "code": 0,
+    "status": "404",
+    "file": "p1-final-http-2f61756469742d6e6f6e6578697374656e742d3230323631323032.txt",
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaTagPresent": false
+  }
+]

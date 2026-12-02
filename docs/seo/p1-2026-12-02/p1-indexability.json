@@ -1,0 +1,88 @@
+[
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [],
+    "h1_count": 0,
+    "guide_links": 0,
+    "guide_in_sitemap": false,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": false,
+    "ssr_faq": false
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [],
+    "h1_count": 0,
+    "guide_links": 0,
+    "guide_in_sitemap": true,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": false,
+    "ssr_faq": false
+  },
+  {
+    "path": "/buy-from-dubai",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [
+      "https://dubaikharid.shop/buy-from-dubai"
+    ],
+    "h1_count": 1,
+    "guide_links": 6,
+    "guide_in_sitemap": false,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": true,
+    "ssr_faq": true
+  },
+  {
+    "path": "/brands",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [
+      "https://dubaikharid.shop/brands"
+    ],
+    "h1_count": 1,
+    "guide_links": 6,
+    "guide_in_sitemap": false,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": false,
+    "ssr_faq": false
+  },
+  {
+    "path": "/stores/amazon",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [
+      "https://dubaikharid.shop/stores/amazon"
+    ],
+    "h1_count": 1,
+    "guide_links": 9,
+    "guide_in_sitemap": false,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": false,
+    "ssr_faq": false
+  },
+  {
+    "path": "/guides/uae-store-comparison",
+    "status": 200,
+    "x_robots_tag": null,
+    "robots_meta": [],
+    "canonical": [
+      "https://dubaikharid.shop/guides/uae-store-comparison"
+    ],
+    "h1_count": 1,
+    "guide_links": 9,
+    "guide_in_sitemap": false,
+    "guide_robots_blocked": false,
+    "ssr_guide_heading": false,
+    "ssr_faq": false
+  }
+]

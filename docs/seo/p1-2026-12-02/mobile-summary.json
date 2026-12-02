@@ -1,0 +1,94 @@
+{
+  "fetchTime": "2026-12-02T17:45:36.396Z",
+  "url": "http://localhost:3109/sports-shoes",
+  "categories": {
+    "performance": 0.78,
+    "accessibility": 0.91,
+    "best-practices": 1,
+    "seo": 1
+  },
+  "cls": 0,
+  "layout_shifts": {
+    "type": "table",
+    "headings": [
+      {
+        "key": "node",
+        "valueType": "node",
+        "subItemsHeading": {
+          "key": "extra"
+        },
+        "label": "Element"
+      },
+      {
+        "key": "score",
+        "valueType": "numeric",
+        "subItemsHeading": {
+          "key": "cause",
+          "valueType": "text"
+        },
+        "granularity": 0.001,
+        "label": "Layout shift score"
+      }
+    ],
+    "items": []
+  },
+  "lcp_breakdown": {
+    "type": "list",
+    "items": [
+      {
+        "type": "table",
+        "headings": [
+          {
+            "key": "label",
+            "valueType": "text",
+            "label": "Subpart"
+          },
+          {
+            "key": "duration",
+            "valueType": "ms",
+            "label": "Duration"
+          }
+        ],
+        "items": [
+          {
+            "subpart": "timeToFirstByte",
+            "label": "Time to first byte",
+            "duration": 1637.974
+          },
+          {
+            "subpart": "resourceLoadDelay",
+            "label": "Resource load delay",
+            "duration": 7.084
+          },
+          {
+            "subpart": "resourceLoadDuration",
+            "label": "Resource load duration",
+            "duration": 341.429
+          },
+          {
+            "subpart": "elementRenderDelay",
+            "label": "Element render delay",
+            "duration": 15.575
+          }
+        ]
+      },
+      {
+        "type": "node",
+        "lhId": "page-0-IMG",
+        "path": "1,HTML,1,BODY,3,DIV,1,MAIN,1,DIV,1,SECTION,1,DIV,0,DIV,0,DIV,0,IMG",
+        "selector": "div.Men_grid__VYo_A > div.Men_productCard__Z63oG > div.Men_imageWrap__zyCHM > img.Men_productImg__0DB8m",
+        "boundingRect": {
+          "top": 582,
+          "bottom": 745,
+          "left": 224,
+          "right": 387,
+          "width": 163,
+          "height": 163
+        },
+        "snippet": "<img src=\"https://5pdfiowt51ljxje3.public.blob.vercel-storage.com/products/2026/0d55…\" alt=\"صندل تخت زنانه آلدو مدل Jellyicious مشکی\" class=\"Men_productImg__0DB8m\">",
+        "nodeLabel": "صندل تخت زنانه آلدو مدل Jellyicious مشکی"
+      }
+    ]
+  },
+  "initial_catalog_api_requests": 0
+}
