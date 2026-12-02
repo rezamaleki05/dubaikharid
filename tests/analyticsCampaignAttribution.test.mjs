@@ -36,3 +36,18 @@ test('campaign identifiers reject duplicate, oversized, personal and free-text v
   assert.deepEqual(analyticsLandingCampaign(new URL('https://dubaikharid.shop/?utm_campaign=راهنمای-خرید')), { campaign_name: 'راهنمای-خرید' });
   assert.deepEqual(analyticsLandingCampaign({}), {});
 });
+
+test('campaign-tagged Admin, Preview and automated visits never initialize GA', async () => {
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = 'G-TEST123';
+  const analytics = await import('../src/lib/analytics.js?excluded-campaigns');
+  for (const [url, automated] of [
+    ['https://dubaikharid.shop/admin?utm_source=chatgpt.com',false],
+    ['https://audit-preview.vercel.app/?utm_source=chatgpt.com',false],
+    ['https://dubaikharid.shop/?utm_source=chatgpt.com',true],
+  ]) {
+    globalThis.window = { location: new URL(url), navigator: { webdriver: automated }, dataLayer: [] };
+    assert.equal(analytics.initializePublicAnalytics('G-TEST123'), false);
+    assert.equal(window.dataLayer.length, 0);
+  }
+  delete globalThis.window;
+});

@@ -7,12 +7,23 @@ import ContentEvidence from '@/components/seo/ContentEvidence';
 import { shoeEvidence } from '@/lib/organicGrowthContent';
 import { breadcrumbSchema } from '@/lib/seo';
 import styles from '@/components/seo/Guide.module.css';
+import { getPublicCatalog } from '@/lib/publicCatalog';
 
-export default async function SportsShoesPage() {
+export default async function SportsShoesPage({ searchParams }) {
   // Render the search-param catalog and its server-authored guidance at request time.
   await connection();
+  const query = await searchParams;
+  const category = (Array.isArray(query?.sub) ? query.sub[0] : query?.sub) || 'shoes';
+  let payload;
+  try {
+    payload = JSON.parse(JSON.stringify(await getPublicCatalog({ scope: 'sportsShoes', category })));
+  } catch {
+    payload = { data: [], error: 'دریافت محصولات با خطا مواجه شد. لطفاً صفحه را دوباره بارگذاری کنید.' };
+  }
+  // Match usePublicCatalog's first request, including a query-selected tab.
+  const initialCatalog = { key: ['sportsShoes', category, '', '', '', 'newest', false, false, 24, 1].join('|'), payload };
   const crumbs = [{ name: 'صفحه اصلی', path: '/' }, { name: 'کفش و کتونی', path: '/sports-shoes' }];
-  return <FashionCatalog preset="sportsShoes">
+  return <FashionCatalog preset="sportsShoes" initialCatalog={initialCatalog}>
     <JsonLd data={breadcrumbSchema(crumbs)} />
     <Breadcrumbs items={crumbs} />
     <ContentEvidence evidence={shoeEvidence} mobileStacked />

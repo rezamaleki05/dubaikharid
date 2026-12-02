@@ -8,9 +8,18 @@ const EMPTY_DISCOVERY = Object.freeze({ brands: [], stores: [], categories: [] }
 export function usePublicCatalog({
   scope = 'all', category = '', brands = [], store = '', search = '', sort = 'newest',
   sale = false, bestSeller = false, limit = 24, enabled = true,
+  initialCatalog = null,
 } = {}) {
   const [pageState, setPageState] = useState({ filterKey: '', page: 1 });
-  const [result, setResult] = useState({
+  const [result, setResult] = useState(() => initialCatalog ? {
+    key: initialCatalog.key,
+    products: initialCatalog.payload.data || [],
+    laptopModels: [],
+    availableBrands: initialCatalog.payload.filters?.brands || [],
+    discovery: EMPTY_DISCOVERY,
+    pagination: initialCatalog.payload.pagination || EMPTY_PAGINATION,
+    error: initialCatalog.payload.error || '',
+  } : {
     key: '', products: [], laptopModels: [], availableBrands: [], discovery: EMPTY_DISCOVERY,
     pagination: EMPTY_PAGINATION, error: '',
   });
@@ -22,6 +31,9 @@ export function usePublicCatalog({
 
   useEffect(() => {
     if (!enabled) return undefined;
+    // The server snapshot is already painted. Do not replace it with a loading
+    // state or immediately fetch the same catalog again during hydration.
+    if (result.key === requestKey) return undefined;
     const controller = new AbortController();
     const params = new URLSearchParams({ page: String(page), limit: String(limit), scope, sort });
     if (category && category !== 'all') params.set('category', category);
@@ -53,7 +65,7 @@ export function usePublicCatalog({
         });
       });
     return () => controller.abort();
-  }, [bestSeller, brandKey, category, enabled, limit, page, requestKey, sale, scope, search, sort, store]);
+  }, [bestSeller, brandKey, category, enabled, limit, page, requestKey, result.key, sale, scope, search, sort, store]);
 
   if (!enabled) {
     return {

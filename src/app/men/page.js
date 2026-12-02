@@ -32,7 +32,7 @@ const catalogPresets = {
   },
 };
 
-export function MenContent({ preset = 'men', children }) {
+export function MenContent({ preset = 'men', initialCatalog = null, children }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const catalogPreset = catalogPresets[preset] || catalogPresets.men;
@@ -62,6 +62,7 @@ export function MenContent({ preset = 'men', children }) {
     category: activeTab,
     brands: selectedBrands,
     sort: sortOption || 'newest',
+    initialCatalog,
   });
 
   // Sync state if URL search query changes
@@ -252,10 +253,10 @@ export function MenContent({ preset = 'men', children }) {
   );
 }
 
-export function FashionCatalog({ preset = 'men', children }) {
+export function FashionCatalog({ preset = 'men', initialCatalog = null, children }) {
   return (
     <Suspense fallback={<div style={{padding: '100px', textAlign: 'center', color: '#fff'}}>در حال بارگذاری...</div>}>
-      <MenContent preset={preset}>{children}</MenContent>
+      <MenContent preset={preset} initialCatalog={initialCatalog}>{children}</MenContent>
     </Suspense>
   );
 }

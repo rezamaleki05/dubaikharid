@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import styles from './Brands.module.css';
@@ -141,6 +142,7 @@ export default function BrandsPage() {
       {/* ── HOW TO BUY STEPS ── */}
       <section className={styles.stepsSection}>
         <h2 className={styles.sectionTitle}>چطور از برند مورد نظر خرید کنم؟</h2>
+        <p className={styles.orderingGuide}><Link href="/buy-from-dubai#send-link">راهنمای ارسال لینک محصول و مراحل بررسی سفارش از امارات</Link></p>
         <div className={styles.stepsGrid}>
           <div className={styles.stepArrow}>
             <span>←</span><span>←</span><span>←</span>
