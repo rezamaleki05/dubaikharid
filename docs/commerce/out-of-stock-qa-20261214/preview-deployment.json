@@ -1,0 +1,12 @@
+{
+  "id": "dpl_6hYUTvoJ6FFHtMQ2F1utiK9Xzkjc",
+  "sha": "e0685b1c5b75c089d12d16e04520e7e55e3d82e4",
+  "state": "READY",
+  "target": "Preview",
+  "url": "https://dubaikharid-2johoac5p-rezamaleki05s-projects.vercel.app",
+  "branch": "codex/out-of-stock-seo-pages-v1",
+  "productionDeployed": false,
+  "database": "isolated Preview; runtime default_transaction_read_only=on",
+  "telegramSend": false,
+  "protectedPreview": true
+}

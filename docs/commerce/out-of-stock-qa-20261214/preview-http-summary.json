@@ -1,0 +1,212 @@
+[
+  {
+    "path": "/api/health",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/api/health/ready",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/laptops/qa-stock-precision-qa5530",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/laptops/qa-stock-precision-qa5530",
+    "offers": {
+      "url": "https://dubaikharid.shop/laptops/qa-stock-precision-qa5530",
+      "itemCondition": "https://schema.org/UsedCondition",
+      "@type": "Offer",
+      "availability": "https://schema.org/OutOfStock"
+    },
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": true
+  },
+  {
+    "path": "/laptops/qa-stock-precision-qa7510",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/laptops/qa-stock-precision-qa7510",
+    "offers": {
+      "url": "https://dubaikharid.shop/laptops/qa-stock-precision-qa7510",
+      "itemCondition": "https://schema.org/UsedCondition",
+      "@type": "AggregateOffer",
+      "priceCurrency": "IRR",
+      "lowPrice": "500000000",
+      "highPrice": "500000000",
+      "offerCount": 1,
+      "availability": "https://schema.org/InStock"
+    },
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/laptops/qa-stock-precision-qaarchive",
+    "status": 404,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/product/qa-stock-20261214-zero",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/product/qa-stock-20261214-zero",
+    "offers": {
+      "@type": "Offer",
+      "url": "https://dubaikharid.shop/product/qa-stock-20261214-zero",
+      "priceCurrency": "IRR",
+      "price": "15000000",
+      "availability": "https://schema.org/OutOfStock"
+    },
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": true
+  },
+  {
+    "path": "/product/qa-stock-20261214-hidden",
+    "status": 404,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/product/qa-stock-20261214-manual",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/product/qa-stock-20261214-manual",
+    "offers": {
+      "@type": "Offer",
+      "url": "https://dubaikharid.shop/product/qa-stock-20261214-manual",
+      "priceCurrency": "IRR",
+      "price": "15000000",
+      "availability": "https://schema.org/OutOfStock"
+    },
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": true
+  },
+  {
+    "path": "/product/qa-stock-20261214-variant-inactive",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/product/qa-stock-20261214-variant-inactive",
+    "offers": {
+      "@type": "Offer",
+      "url": "https://dubaikharid.shop/product/qa-stock-20261214-variant-inactive",
+      "availability": "https://schema.org/OutOfStock"
+    },
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": true
+  },
+  {
+    "path": "/laptop-accessories/battery/qa-stock-20261214-acc-zero",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/laptop-accessories/battery/qa-stock-20261214-acc-zero",
+    "offers": [
+      {
+        "@type": "Offer",
+        "url": "https://dubaikharid.shop/laptop-accessories/battery/qa-stock-20261214-acc-zero",
+        "priceCurrency": "IRR",
+        "price": "15000000",
+        "availability": "https://schema.org/OutOfStock",
+        "itemCondition": "https://schema.org/UsedCondition"
+      }
+    ],
+    "gaScript": false,
+    "hasUnavailableNotice": true,
+    "hasRecommendations": true
+  },
+  {
+    "path": "/robots.txt",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/sitemap.xml",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/cart",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/stock-laptops",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/stock-laptops",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/laptop-accessories",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop/laptop-accessories",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/admin",
+    "status": 200,
+    "exit": 0,
+    "noindex": true,
+    "canonical": "https://dubaikharid.shop",
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  },
+  {
+    "path": "/api/admin/products",
+    "status": 401,
+    "exit": 0,
+    "noindex": true,
+    "gaScript": false,
+    "hasUnavailableNotice": false,
+    "hasRecommendations": false
+  }
+]

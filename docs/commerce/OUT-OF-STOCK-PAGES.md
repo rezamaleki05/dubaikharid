@@ -1,7 +1,7 @@
 # Out-of-stock pages — implementation and QA progress
 
 Date: 2026-12-14 (Asia/Dubai). Branch: `codex/out-of-stock-seo-pages-v1`.
-Status: implementation prepared; Preview database integration/HTTP/UI/Lighthouse QA pending authenticated Neon access. NOT approved for Production.
+Status: Preview implementation and QA complete; awaiting owner review. NOT deployed to Production.
 
 ## Verified starting source
 
@@ -66,22 +66,56 @@ Existing Laptop order creation rejects non-AVAILABLE/reserved/archived devices, 
 
 Telegram configuration/delivery/outbox code is unchanged; no Telegram request has been made. IndexNow's model-read projection was aligned with retained pages; no request was sent during local work.
 
-## Verification so far / remaining gates
+## Completed Preview QA
 
-- Unit/SEO/domain regression suite: 739 tests, 728 passed, 11 environment-dependent skips, zero failures. Skips are not claimed as integration passes.
-- ESLint: zero errors, 48 existing warnings.
-- Prisma Validate/Generate: PASS; no migration, seed, db push or Production SQL mutation.
-- Production webpack build and TypeScript: PASS after final source refinements with a dummy local database URL. Initial sandbox build could not fetch the existing Google font; network-enabled retry passed without code/font changes.
-- Production runtime/data/env/Telegram have not been modified or deployed. A TLS-verified READ ONLY inspection confirmed 31 applied migrations and that all four currently available model slugs remain identical in the nine retained groups. No database state was changed.
-- Preview URL: pending; no branch push before isolated Preview DB and send-disable configuration are verified.
-- HTTP status, unavailable-page UI at desktop/tablet/mobile, live Schema/Sitemap, Cart/Checkout API rejection, restock, similarity and Lighthouse: pending Preview DB access. Do not report these as passed.
+Preview: https://dubaikharid-2johoac5p-rezamaleki05s-projects.vercel.app
 
-Current Neon MCP is scoped to a different project (`red-meadow-89718709`); the DubaiKharid project is `polished-bird-87924134`. The Neon console is signed out. Use the existing isolated Preview branch `br-lively-hill-as5hq3vx`, or a correctly authorized test branch; never fall back to the local Production DATABASE_URL. Reconnect Neon to DubaiKharid or complete console sign-in before any database fixture/testing/deployment steps.
+Deployment **dpl_6hYUTvoJ6FFHtMQ2F1utiK9Xzkjc**, **READY**, source **e0685b1c5b75c089d12d16e04520e7e55e3d82e4**. The later test/documentation commit does not alter the tested application code. Preview protection remains enabled; use the owner's Vercel sign-in to open it.
 
-Production rollout requires a separate explicit owner approval after Preview acceptance.
+Demo pages (synthetic QA records in Preview ONLY):
+
+- `/laptops/qa-stock-precision-qa5530` — all sold/reserved/inactive; retained 200, no purchase, five available alternatives.
+- `/laptops/qa-stock-precision-qa7510` — one available and one sold; AggregateOffer count one, price from available device only.
+- `/product/qa-stock-20261214-zero` — stock zero, retained 200, cart/direct payment disabled.
+- `/product/qa-stock-20261214-manual` — needs_update retained and unbuyable.
+- `/product/qa-stock-20261214-variant-inactive` — no active Variant; retained page and OutOfStock without invented price.
+- `/laptop-accessories/battery/qa-stock-20261214-acc-zero` — unavailable; only explicitly compatible alternative recommended.
+- `/product/qa-stock-20261214-hidden` and `/laptops/qa-stock-precision-qaarchive` — 404, not a Homepage redirect.
+
+The existing isolated branch was unarchived naturally by querying it. Its endpoint was verified before each fixture/configuration script; the tools' unrelated Neon project scope was not used. Ten labeled Laptop and nine Product QA fixtures were added only to this Preview branch. Existing Preview records/settings were not rewritten. Test restock transitions were restored, and the concurrency test reservation was released; its labeled inventory audit trail and Preview fixtures remain for owner review. No Order/Customer/TelegramPublication/LaptopTelegramPublication rows were created by HTTP QA. Migration count stayed 31.
+
+Before the first Git push, only this feature branch's automatic deployment was temporarily blocked in vercel.json. Seven branch-scoped Preview variables were then configured: isolated DATABASE_URL/DIRECT_URL with read-only runtime, independent session secrets, Telegram send OFF and no bot/IndexNow key. The temporary Git deployment rule was removed; final vercel.json equals the recovered Production baseline. No Production variables, authentication protection or main policy changed.
+
+### Test results
+
+- **741 tests: 733 pass, zero failures, eight environment-specific skips.** This includes real HTTP tests against the isolated Preview DB and the existing inventory reservation service with two concurrent attempts for the last unit: exactly one succeeded. The reservation was released and QA stock restored.
+- Cart/Order API rejects unavailable Laptop, ordinary Product and accessory before creating any customer/order rows. Successful paid checkout/payment was intentionally not submitted. Existing positive checkout/idempotency/domain coverage passes.
+- Prisma Validate/Generate, TypeScript and production webpack build: PASS. No schema/migration edits, migrations, db push or seeds. Initial restricted-network font fetch failed; authorized network retry passed without changing fonts/code.
+- ESLint: zero errors, 48 existing warnings. `git diff --check`: PASS.
+- Cloud Preview: health/readiness and public/test pages 200; removed pages 404; protected Admin Product API 401. Expected Preview noindex/robots blocking/empty Sitemap and analytics exclusion remain intact. Public-production-policy Sitemap and indexability were separately tested in the local production build backed by the same Preview DB.
+- Visual inspection on the local production build backed by the same isolated Preview DB: desktop1440, tablet768 and mobile390, RTL, unavailable labels, disabled controls, linked model/Product pages and recommendations. No page overflow observed. Legacy accessory images now remain in the gallery, metadata and schema when no newer gallery exists.
+
+Real QA found and fixed two additional cases within this feature: unavailable Laptop checkout previously resolved the customer before checking device stock (the old transaction rolled back, but a read-only test exposed an attempted INSERT); validation now precedes writes. Empty/invalid-price variant sets now emit OutOfStock without a fabricated price.
+
+### Lighthouse (lab, isolated Preview data)
+
+| Page | Mobile Performance | Desktop Performance | Mobile CLS | Desktop CLS | Mobile LCP | Desktop LCP |
+|---|---:|---:|---:|---:|---:|---:|
+| Unavailable Laptop model | 71 | 94 | 0 | 0 | 7.88s | 1.60s |
+| Unavailable Product | 74 | 98 | 0 | 0 | 7.36s | 0.72s |
+| Unavailable Accessory | 91 | 99 | 0 | 0 | 3.30s | 0.66s |
+
+All six runs: SEO100 and CLS0. These ran on localhost with the production build, synthetic Preview fixtures/placeholders and a remote Neon connection. Mobile LCP is **not good** in these local samples; document response was approximately 3.11s/2.33s/1.75s. Do not infer a Production CWV improvement or regression from these results or treat them as field data. A region-matched cloud/real-image performance comparison remains advisable before a separate Production decision. No arbitrary CLS spacer or fabricated content was introduced.
+
+### Production safety
+
+Production remains **11209782a2161434237d2fa14badafc9f349fed3**, deployment **dpl_AYW5Cwt9ED6sW9cK2LrY1vxRB2yE**, READY. Production health/readiness remain ok/ready. Production DB was inspected only with TLS and BEGIN READ ONLY: 31 applied migrations; existing public model slugs remain unchanged under the retention policy. No Production code deployment, data write, migration/seed, env change, business activity or Telegram request was performed. No origin/main change or force push. Homepage content/Title/H1 and general robots policy remain untouched.
+
+Production rollout requires a separate explicit owner approval after Preview acceptance. Detailed test logs/raw private connection/source-recovery material are retained locally; only sanitized summaries are committed here.
 
 ## Changed feature files
 
+- `docs/commerce/OUT-OF-STOCK-PAGES.md`
 - `src/app/admin/laptops/page.js`
 - `src/app/admin/products/page.js`
 - `src/app/api/laptops/[id]/route.js`
@@ -98,6 +132,8 @@ Production rollout requires a separate explicit owner approval after Preview acc
 - `src/components/accessories/AccessoryDetail.js`
 - `src/components/admin/products/AdminProductConfigurator.js`
 - `src/components/laptop/LaptopModelUnits.js`
+- `src/components/product/SimilarProducts.js`
+- `src/components/product/SimilarProducts.module.css`
 - `src/lib/indexnow.js`
 - `src/lib/laptopSeoDomain.js`
 - `src/lib/productCartDomain.js`
@@ -105,12 +141,12 @@ Production rollout requires a separate explicit owner approval after Preview acc
 - `src/lib/publicAccessories.js`
 - `src/lib/publicCatalog.js`
 - `src/lib/publicLaptopSeo.js`
+- `src/lib/publicOrders.js`
+- `src/lib/publicRecommendations.js`
 - `src/lib/publicSeoData.js`
+- `src/lib/similarRecommendations.js`
 - `tests/catalogSearchSeoFoundation.test.mjs`
 - `tests/laptopComplete.test.mjs`
-- `tests/seoGrowthFoundation.test.mjs`
-- `src/components/product/SimilarProducts.js`
-- `src/components/product/SimilarProducts.module.css`
-- `src/lib/publicRecommendations.js`
-- `src/lib/similarRecommendations.js`
 - `tests/outOfStockPages.test.mjs`
+- `tests/outOfStockPreview.test.mjs`
+- `tests/seoGrowthFoundation.test.mjs`

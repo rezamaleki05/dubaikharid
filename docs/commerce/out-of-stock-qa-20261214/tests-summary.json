@@ -1,0 +1,34 @@
+{
+  "total": 741,
+  "passed": 733,
+  "failed": 0,
+  "skipped": 8,
+  "runtimeDatabase": "isolated Preview only",
+  "runtimeHttp": "localhost:3109 and localhost:3110",
+  "integrationChecks": [
+    "unavailable Laptop/Product/Accessory retention",
+    "mixed available/sold model offerCount",
+    "archive/hidden 404",
+    "canonical and public indexability",
+    "Product/variant stock schema",
+    "legacy exact model redirect",
+    "compatible-only alternatives",
+    "Cart marks unavailable",
+    "Order rejects before any customer/order write",
+    "Sitemap/search exclusion",
+    "same-URL restock",
+    "real Serializable inventory service: two concurrent requests, exactly one last-unit reservation; release and stock restore"
+  ],
+  "notRun": [
+    "four older Laptop HTTP fixtures tied to port 3108",
+    "two separate accessory DB replay tests that temporarily enable publishing",
+    "separate historical Laptop publication DB test",
+    "separate authenticated Product source round-trip fixture"
+  ],
+  "build": "PASS webpack production build + TypeScript",
+  "prismaValidate": "PASS",
+  "prismaGenerate": "PASS",
+  "eslintErrors": 0,
+  "eslintExistingWarnings": 48,
+  "diffCheck": "PASS"
+}

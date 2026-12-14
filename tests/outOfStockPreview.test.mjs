@@ -33,3 +33,24 @@ test('isolated Preview HTTP: unavailable retention, deletion, variants, recommen
  }finally{await db.query('UPDATE "Laptop" SET status=\'INACTIVE\' WHERE id=$1',[prefix+'inactive']);await db.query('UPDATE "ProductInventory" SET stock=0 WHERE id=$1',[prefix+'zero-inventory']);assert.deepEqual(await countOutbox(),before,'No order/customer/outbox/migration creation');await db.end();}
  console.log(JSON.stringify({previewOnly:true,checks,passed:true}));
 });
+
+test('isolated Preview: real inventory service prevents two reservations of the last unit',{skip:!database},async()=>{
+ const parsed=new URL(database);assert.match(parsed.hostname,/^ep-divine-band-askp3a2z(?:-pooler)?\.c-4\.eu-central-1\.aws\.neon\.tech$/);assert.equal(parsed.pathname,'/neondb');
+ const {readFileSync}=await import('node:fs');const{pathToFileURL}=await import('node:url');const{createRequire}=await import('node:module');const require=createRequire(import.meta.url);
+ const{PrismaClient}=require('../src/generated/prisma/client.js');const{PrismaPg}=await import('@prisma/adapter-pg');
+ const domain=pathToFileURL(process.cwd()+'/src/lib/productInventoryDomain.js').href;
+ const source=readFileSync('src/lib/productInventoryService.js','utf8').replace("import 'server-only';",'').replace("'@/lib/productInventoryDomain'",JSON.stringify(domain));
+ const service=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const pool=new pg.Pool({connectionString:database,max:4,connectionTimeoutMillis:30000});const db=new PrismaClient({adapter:new PrismaPg(pool)});
+ const inventoryId=prefix+'available-inventory',variantId=prefix+'available-variant';const keys=[0,1].map(()=>prefix+'race-'+crypto.randomUUID());
+ const existing=await db.productInventory.findUniqueOrThrow({where:{id:inventoryId}});assert.equal(existing.reserved,0);
+ try{
+  await db.productInventory.update({where:{id:inventoryId},data:{stock:1}});
+  const attempts=await Promise.allSettled(keys.map(reservationKey=>service.runSerializableWithRetry(db,tx=>service.reserveProductInventoryLinesInTransaction(tx,{lines:[{variantId,quantity:1,reservationKey}]}),{timeout:20000})));
+  assert.equal(attempts.filter(x=>x.status==='fulfilled').length,1);assert.equal(attempts.filter(x=>x.status==='rejected').length,1);
+  const last=await db.productInventory.findUniqueOrThrow({where:{id:inventoryId}});assert.equal(last.stock,1);assert.equal(last.reserved,1);
+ }finally{
+  for(const reservationKey of keys){const row=await db.productInventoryReservation.findUnique({where:{reservationKey}});if(row?.status==='ACTIVE')await service.runSerializableWithRetry(db,tx=>service.transitionProductInventoryReservationInTransaction(tx,{reservationKey,targetStatus:'RELEASED'}),{timeout:20000});}
+  const final=await db.productInventory.findUniqueOrThrow({where:{id:inventoryId}});assert.equal(final.reserved,0);await db.productInventory.update({where:{id:inventoryId},data:{stock:existing.stock}});await db.$disconnect();await pool.end();
+ }
+});

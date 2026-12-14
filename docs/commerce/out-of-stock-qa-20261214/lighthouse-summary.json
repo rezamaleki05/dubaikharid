@@ -1,0 +1,62 @@
+[
+  {
+    "page": "laptop",
+    "device": "mobile",
+    "performance": 71.0,
+    "cls": 0,
+    "lcpSeconds": 7.88,
+    "seo": 100,
+    "at": "2026-12-14T12:44:06.892Z",
+    "environment": "localhost production build + isolated Preview DB"
+  },
+  {
+    "page": "laptop",
+    "device": "desktop",
+    "performance": 94.0,
+    "cls": 0,
+    "lcpSeconds": 1.6,
+    "seo": 100,
+    "at": "2026-12-14T12:44:20.617Z",
+    "environment": "localhost production build + isolated Preview DB"
+  },
+  {
+    "page": "product",
+    "device": "mobile",
+    "performance": 74.0,
+    "cls": 0,
+    "lcpSeconds": 7.36,
+    "seo": 100,
+    "at": "2026-12-14T12:44:31.818Z",
+    "environment": "localhost production build + isolated Preview DB"
+  },
+  {
+    "page": "product",
+    "device": "desktop",
+    "performance": 98.0,
+    "cls": 0,
+    "lcpSeconds": 0.72,
+    "seo": 100,
+    "at": "2026-12-14T12:44:44.418Z",
+    "environment": "localhost production build + isolated Preview DB"
+  },
+  {
+    "page": "accessory",
+    "device": "mobile",
+    "performance": 91.0,
+    "cls": 0,
+    "lcpSeconds": 3.3,
+    "seo": 100,
+    "at": "2026-12-14T12:44:56.679Z",
+    "environment": "localhost production build + isolated Preview DB"
+  },
+  {
+    "page": "accessory",
+    "device": "desktop",
+    "performance": 99.0,
+    "cls": 0,
+    "lcpSeconds": 0.66,
+    "seo": 100,
+    "at": "2026-12-14T12:45:09.793Z",
+    "environment": "localhost production build + isolated Preview DB"
+  }
+]

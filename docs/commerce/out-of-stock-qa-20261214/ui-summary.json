@@ -1,0 +1,19 @@
+{
+  "widthsChecked": [
+    390,
+    768,
+    1440
+  ],
+  "mobileScrollWidth": 382,
+  "tabletScrollWidth": 760,
+  "unavailableLaptopPurchaseButtonsDisabled": 3,
+  "generalAddToCartAndDirectPaymentDisabled": true,
+  "accessoryAddToCartDisabled": true,
+  "similarLaptopCount": 5,
+  "compatibleAccessoryCount": 1,
+  "incompatibleAccessoryExcluded": true,
+  "layout": "four-column desktop / two-column mobile-tablet",
+  "legacyAccessoryImageRetained": true,
+  "viewportRestored": true,
+  "environment": "production build with isolated Preview QA fixtures"
+}
