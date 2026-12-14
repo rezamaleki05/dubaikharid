@@ -205,3 +205,14 @@ test('Phase 2I-B adds no Prisma schema migration', () => {
   const migrationDirectories = fs.readdirSync(path.join(root, 'prisma/migrations'));
   assert.equal(migrationDirectories.some(name => /catalog.*search.*seo|phase.?2i.?b/i.test(name)), false);
 });
+
+test('Missing pages offer a laptop catalog link without asserting stock', () => {
+  const page = read('src/app/laptops/[slug]/page.js');
+  const fallback = read('src/app/not-found.js');
+  assert.match(page, /if \(!group\) notFound\(\)/);
+  assert.match(page, /if \(!group\) return .*index: false/);
+  assert.match(fallback, /<main dir="rtl"/);
+  assert.match(fallback, /<Link href="\/stock-laptops"\s/);
+  assert.match(fallback, /<Link href="\/buy-from-dubai"\s/);
+  assert.doesNotMatch(fallback, /InStock|AggregateOffer|redirect\(|افزودن .*سبد خرید/);
+});

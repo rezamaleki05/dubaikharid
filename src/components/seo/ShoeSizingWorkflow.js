@@ -27,7 +27,10 @@ export default function ShoeSizingWorkflow() {
     <p>راهنمای آدیداس گروه‌ها و استانداردهای متفاوت دارد؛ راهنمای نایکی نیز گروه‌های مردانه، زنانه، یونیسکس و کودک را جدا می‌کند. اگر صفحه کالا توضیح خاصی دارد، آن را همراه جدول بخوانید.</p>
     <ul className={styles.sourceLinks}>
       <li><a href="https://www.adidas.ae/en/size-chart-men-shoes.html" rel="noopener noreferrer" target="_blank">راهنمای رسمی اندازه کفش آدیداس امارات</a></li>
-      <li><a href="https://www.nike.com/size-fit/mens-footwear" rel="noopener noreferrer" target="_blank">راهنمای رسمی سایز نایکی و انتخاب گروه</a></li>
+      <li><a href="https://www.nike.com/size-fit/mens-footwear" rel="noopener noreferrer" target="_blank">جدول رسمی سایز کفش مردانهٔ نایکی</a></li>
+      <li><a href="https://www.nike.com/size-fit/womens-footwear" rel="noopener noreferrer" target="_blank">جدول رسمی سایز کفش زنانهٔ نایکی</a></li>
+      <li><a href="https://www.nike.com/size-fit/kids-footwear" rel="noopener noreferrer" target="_blank">جدول رسمی سایز کفش بچگانهٔ نایکی</a></li>
+      <li><a href="https://www.nike.com/size-fit/unisex-footwear-mens-based" rel="noopener noreferrer" target="_blank">جدول رسمی سایز کفش یونیسکس نایکی</a></li>
     </ul>
     <nav className={styles.evidenceLinks} aria-label="انتخاب منبع کفش">
       <Link href="/brands/adidas">بررسی لینک آدیداس</Link><Link href="/brands/nike">بررسی کد مدل نایکی</Link><Link href="/stores/namshi">انتخاب سایز در نمشی</Link><Link href="/buy-from-dubai#cost-methodology">روش برآورد هزینه سفارش</Link>
