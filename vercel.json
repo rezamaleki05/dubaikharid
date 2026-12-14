@@ -1,18 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "regions": [
-    "fra1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/aed-rate",
-      "schedule": "0 * * * *"
-    }
-  ],
-  "git": {
-    "deploymentEnabled": {
-      "codex/out-of-stock-seo-pages-v1": false
-    }
-  }
+  "regions": ["fra1"],
+  "crons": [{ "path": "/api/cron/aed-rate", "schedule": "0 * * * *" }]
 }
