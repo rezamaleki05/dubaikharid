@@ -58,7 +58,7 @@ test('guides are server rendered, one H1, visible answers and truthful schema',(
  const sections=read('src/components/seo/AnswerSections.js');assert.match(sections,/<h2>\{question\}<\/h2><p>\{answer\}<\/p>/);
 });
 test('sitemap discovers curated guides and rich empty-inventory landing pages, excluding private/hidden data',()=>{
- const map=read('src/app/sitemap.js');assert.match(map,/Object.keys\(guides\)/);assert.match(map,/Object.keys\(brandGuides\)/);assert.match(map,/PUBLIC_PRODUCT_VISIBILITY/);assert.match(map,/getPublicLaptopModelGroups/);assert.doesNotMatch(map,/absoluteUrl\('\/(admin|search|profile|cart|payment)/);
+ const map=read('src/app/sitemap.js');assert.match(map,/Object.keys\(guides\)/);assert.match(map,/Object.keys\(brandGuides\)/);assert.match(map,/PUBLIC_PRODUCT_PAGE_VISIBILITY/);assert.match(map,/getPublicLaptopModelGroups/);assert.doesNotMatch(map,/absoluteUrl\('\/(admin|search|profile|cart|payment)/);
 });
 test('private routes and search retain noindex; public assets remain crawlable',()=>{
  for(const path of ['admin','profile','cart','payment','login','tracking','wishlist','search']) assert.match(read(`src/app/${path}/layout.js`),/NOINDEX_METADATA|index: false/);

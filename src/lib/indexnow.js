@@ -24,7 +24,7 @@ const readState = createIndexNowStateReader({
     return {...facts,images:facts.images.map(({id,...image})=>{void id;return image}),variants:facts.variants.map(v=>({...v,accessoryImages:v.accessoryImages.map(({id,...image})=>{void id;return image})}))};
   },
   readLaptopGroups: async () => buildLaptopModelGroups(await prisma.laptop.findMany({
-    where: { status: 'AVAILABLE', archivedAt: null, reservedOrderId: null, priceToman: { gt: 0 }, brand: { not: null }, model: { not: null } },
+    where: { status: { in: ['AVAILABLE', 'RESERVED', 'SOLD', 'INACTIVE'] }, archivedAt: null, brand: { not: null }, model: { not: null } },
     select: PUBLIC_LAPTOP_MODEL_SELECT, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
   })),
   readEntity: (kind, id) => prisma[kind].findUnique({ where: { id }, select: {

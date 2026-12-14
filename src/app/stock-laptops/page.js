@@ -30,6 +30,8 @@ export default async function StockLaptopsPage() {
     error = 'دریافت لپ‌تاپ‌ها با خطا مواجه شد.';
   }
 
+  const unavailableGroups = groups.filter(group => group.availableCount === 0);
+  groups = groups.filter(group => group.availableCount > 0);
   const strategicBrands = ['Dell', 'HP', 'Lenovo']
     .map(brand => ({
       brand,
@@ -52,6 +54,7 @@ export default async function StockLaptopsPage() {
         {!error && groups.length === 0 ? <div className={styles.statusMessage}>در حال حاضر لپ‌تاپ موجودی ثبت نشده است.</div> : null}
         {!error && groups.length > 0 ? <StockLaptopCatalog groups={groups} /> : null}
 
+        <nav aria-label="مدل‌های فعلاً ناموجود">{unavailableGroups.length > 0 ? <><h2>مدل‌های فعلاً ناموجود</h2><ul>{unavailableGroups.map(group => <li key={group.slug}><Link href={`/laptops/${group.slug}`}>{group.name} — ناموجود</Link></li>)}</ul></> : null}</nav>
         <section className={styles.seoContent} aria-labelledby="stock-laptop-guide">
           {strategicBrands.map(section => (
             <article key={section.brand} className={styles.seoSection}>

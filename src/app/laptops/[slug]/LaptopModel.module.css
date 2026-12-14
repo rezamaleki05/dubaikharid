@@ -88,3 +88,5 @@
 .unitCard:has(.unitMedia[hidden]) { grid-template-columns:1fr; }
 
 @media(max-width:900px) { .imageStage { max-height:none; } }
+
+.buyButton:disabled { opacity: .55; cursor: not-allowed; }

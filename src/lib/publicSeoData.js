@@ -3,7 +3,7 @@ import { laptopDisplayName } from './laptopIdentity.js';
 
 import { cache } from 'react';
 import { prisma } from '@/lib/prisma';
-import { PUBLIC_PRODUCT_VISIBILITY } from '@/lib/publicCatalog';
+import { PUBLIC_PRODUCT_PAGE_VISIBILITY, PUBLIC_PRODUCT_VISIBILITY } from '@/lib/publicCatalog';
 import { getProductCoverImage } from '@/lib/productGallery';
 import { getPublicLaptopModelForUnit } from '@/lib/publicLaptopSeo';
 import { resolveProductVariantPriceFromData } from '@/lib/productSupplyPricingDomain';
@@ -12,10 +12,10 @@ import { getPricingSettings } from '@/lib/settings';
 export const getSeoProduct = cache(async id => {
   if (typeof id !== 'string' || !id || id.length > 180) return null;
   const product = await prisma.product.findFirst({
-    where: { OR: [{ id }, { slug: id }], ...PUBLIC_PRODUCT_VISIBILITY },
+    where: { OR: [{ id }, { slug: id }], ...PUBLIC_PRODUCT_PAGE_VISIBILITY },
     select: {
       accessoryProfile: { select: { categorySlug: true } },
-      id: true, slug: true, nameFa: true, nameEn: true, description: true, image: true,
+      status: true, id: true, slug: true, nameFa: true, nameEn: true, description: true, image: true,
       priceAed: true, priceToman: true, supplyMode: true, weight: true,
       discountPercent: true, hasDiscount: true, updatedAt: true,
       images: {
@@ -43,22 +43,23 @@ export const getSeoProduct = cache(async id => {
     const settings = product.supplyMode === 'EXTERNAL_DUBAI' ? await getPricingSettings() : null;
     const pricedVariants = product.variants.flatMap(variant => {
       try {
-        return [resolveProductVariantPriceFromData({ product, variant, settings })];
+        return [{ ...resolveProductVariantPriceFromData({ product, variant, settings }), available: product.status === 'active' && (product.supplyMode === 'EXTERNAL_DUBAI' || Boolean(variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)) }];
       } catch {
         return [];
       }
     });
-    const prices = pricedVariants.map(price => BigInt(price.finalPriceToman));
+    const purchasable = pricedVariants.filter(price => price.available);
+    const prices = (purchasable.length ? purchasable : pricedVariants).map(price => BigInt(price.finalPriceToman));
     const lowPrice = prices.length ? prices.reduce((minimum, price) => price < minimum ? price : minimum) : null;
     const highPrice = prices.length ? prices.reduce((maximum, price) => price > maximum ? price : maximum) : null;
-    const inStock = product.variants.some(variant => product.supplyMode === 'EXTERNAL_DUBAI'
-      || (variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0));
+    const inStock = purchasable.length > 0;
     return {
       kind: 'product',
       ...product,
       name: product.nameFa,
       image: getProductCoverImage(product, null),
       inStock,
+      availableOfferCount: purchasable.length,
       seoPriceRange: lowPrice === null ? null : {
         lowPriceToman: lowPrice.toString(),
         highPriceToman: highPrice.toString(),
@@ -67,7 +68,7 @@ export const getSeoProduct = cache(async id => {
     };
   }
   const laptop = await prisma.laptop.findFirst({
-    where: { id, status: 'AVAILABLE', archivedAt: null },
+    where: { id, status: { in: ['AVAILABLE', 'RESERVED', 'SOLD', 'INACTIVE'] }, archivedAt: null },
     select: {
       id: true, name: true, brand: true, model: true, series: true, displayNameFa: true, displayNameEn: true, cpu: true, ram: true, storage: true,
       image: true, priceToman: true, status: true, updatedAt: true,
@@ -75,12 +76,13 @@ export const getSeoProduct = cache(async id => {
   });
   if (!laptop) return null;
   const modelGroup = await getPublicLaptopModelForUnit(laptop.id);
+  if (!modelGroup) return null;
   return {
     kind: 'laptop',
     ...laptop,
     name: laptopDisplayName(laptop),
     modelGroup,
-    canonicalPath: modelGroup ? `/laptops/${modelGroup.slug}` : '/stock-laptops',
+    canonicalPath: modelGroup ? `/laptops/${modelGroup.slug}` : null,
   };
 });
 

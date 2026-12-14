@@ -133,6 +133,7 @@ export function serializeResolvedProductCartLine({ product, variant, pricing, qu
 }
 
 export function resolveProductCartLineFromData({ product, line, settings = null }) {
+  if (product?.status && product.status !== 'active') throw unavailable('این محصول در حال حاضر قابل خرید نیست.', 'PRODUCT_UNAVAILABLE');
   const variant = resolveProductCartVariantFromData({
     product,
     productVariantId: line.productVariantId,

@@ -1,3 +1,7 @@
+import Link from 'next/link';
+import { laptopModelOffer } from '@/lib/laptopSeoDomain';
+import SimilarProducts from '@/components/product/SimilarProducts';
+import { similarLaptopCards } from '@/lib/publicRecommendations';
 import CompatibleAccessories from '@/components/accessories/CompatibleAccessories';
 import { notFound, permanentRedirect } from 'next/navigation';
 import Header from '@/components/Header';
@@ -40,8 +44,7 @@ export default async function LaptopModelPage({ params }) {
   if (group.slug !== slug) permanentRedirect(laptopPath(group));
 
   const canonicalPath = laptopPath(group);
-  const lowPriceIrr = (BigInt(group.lowPriceToman) * 10n).toString();
-  const highPriceIrr = (BigInt(group.highPriceToman) * 10n).toString();
+  const similar = group.availableCount === 0 ? await similarLaptopCards(group) : [];
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -53,16 +56,7 @@ export default async function LaptopModelPage({ params }) {
     image: group.images.length ? group.images.map(absoluteUrl) : [absoluteUrl(group.image)],
     brand: { '@type': 'Brand', name: group.brand },
     itemCondition: 'https://schema.org/UsedCondition',
-    offers: {
-      '@type': 'AggregateOffer',
-      url: (LAPTOP_ORIGIN + canonicalPath),
-      priceCurrency: 'IRR',
-      lowPrice: lowPriceIrr,
-      highPrice: highPriceIrr,
-      offerCount: group.availableCount,
-      availability: 'https://schema.org/InStock',
-      itemCondition: 'https://schema.org/UsedCondition',
-    },
+    offers: laptopModelOffer(group, LAPTOP_ORIGIN + canonicalPath),
   };
   const breadcrumbs = breadcrumbSchema([
     { name: 'صفحه اصلی', path: '/' },
@@ -85,11 +79,11 @@ export default async function LaptopModelPage({ params }) {
             <p lang="en" dir="ltr">{group.nameEn}</p>
             <p>{descriptionFor(group)}</p>
             <dl className={styles.summaryFacts}>
-              <div><dt>موجودی</dt><dd>موجود</dd></div>
+              <div><dt>موجودی</dt><dd>{group.availableCount > 0 ? 'موجود' : 'ناموجود'}</dd></div>
               <div><dt>تعداد دستگاه قابل انتخاب</dt><dd>{group.availableCount.toLocaleString('fa-IR')}</dd></div>
               <div>
-                <dt>قیمت</dt>
-                <dd>{group.priceVaries ? 'از ' : ''}{Number(group.lowPriceToman).toLocaleString('fa-IR')} تومان</dd>
+                <dt>{group.availableCount > 0 ? 'قیمت' : 'وضعیت خرید'}</dt>
+                <dd>{group.availableCount > 0 ? `${group.priceVaries ? 'از ' : ''}${Number(group.lowPriceToman).toLocaleString('fa-IR')} تومان` : 'این محصول در حال حاضر ناموجود است.'}</dd>
               </div>
             </dl>
           </div>
@@ -97,11 +91,13 @@ export default async function LaptopModelPage({ params }) {
 
         <section className={styles.unitsSection} aria-labelledby="available-configurations">
           <div className={styles.sectionHeading}>
-            <h2 id="available-configurations">مشخصات دستگاه‌های موجود</h2>
-            <p>هر گزینه یک دستگاه فیزیکی قابل خرید است؛ شماره سریال و شناسه‌های داخلی در این صفحه نمایش داده نمی‌شوند.</p>
+            <h2 id="available-configurations">{group.availableCount > 0 ? 'مشخصات دستگاه‌های موجود' : 'مشخصات دستگاه‌های ثبت‌شده'}</h2>
+            <p>فقط دستگاه دارای وضعیت «موجود» قابل خرید است؛ اطلاعات دستگاه‌های ناموجود برای بررسی مشخصات نگهداری می‌شود.</p>
           </div>
           <LaptopModelUnits units={group.units} />
         </section>
+        <SimilarProducts items={similar} />
+        <Link href="/stock-laptops">مشاهده لپ‌تاپ‌های موجود ←</Link>
         <CompatibleAccessories group={group} />
       </main>
       <Footer />

@@ -4,7 +4,7 @@ import { brandGuides, guides } from '@/lib/commerceGuides';
 import { prisma } from '@/lib/prisma';
 import { absoluteUrl } from '@/lib/seo';
 import { isPreviewDeployment } from '@/lib/env';
-import { PUBLIC_PRODUCT_VISIBILITY } from '@/lib/publicCatalog';
+import { PUBLIC_PRODUCT_PAGE_VISIBILITY } from '@/lib/publicCatalog';
 import { getPublicLaptopModelGroups } from '@/lib/publicLaptopSeo';
 
 export const dynamic = 'force-dynamic';
@@ -32,14 +32,14 @@ export default async function sitemap() {
   ];
   try {
     const [products, laptopModels, stores, brands] = await Promise.all([
-      prisma.product.findMany({ where: PUBLIC_PRODUCT_VISIBILITY, select: { id: true, slug: true, accessoryProfile: {select:{categorySlug:true}}, updatedAt: true } }),
+      prisma.product.findMany({ where: PUBLIC_PRODUCT_PAGE_VISIBILITY, select: { id: true, slug: true, accessoryProfile: {select:{categorySlug:true}}, updatedAt: true } }),
       getPublicLaptopModelGroups(),
       prisma.store.findMany({
-        where: { OR: [{ id: { in: ['amazon', 'noon', 'namshi'] } }, { products: { some: PUBLIC_PRODUCT_VISIBILITY } }] },
+        where: { OR: [{ id: { in: ['amazon', 'noon', 'namshi'] } }, { products: { some: PUBLIC_PRODUCT_PAGE_VISIBILITY } }] },
         select: { id: true },
       }),
       prisma.brand.findMany({
-        where: { showInBrandDirectory: true, OR: [{ id: { in: Object.keys(brandGuides) } }, { products: { some: PUBLIC_PRODUCT_VISIBILITY } }] },
+        where: { showInBrandDirectory: true, OR: [{ id: { in: Object.keys(brandGuides) } }, { products: { some: PUBLIC_PRODUCT_PAGE_VISIBILITY } }] },
         select: { id: true },
       }),
     ]);

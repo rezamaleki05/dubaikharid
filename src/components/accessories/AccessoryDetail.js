@@ -37,6 +37,7 @@ export default function AccessoryDetail({ product: p }) {
           <p>{p.brand?.faName || p.brand?.name}</p>
           <h1>{p.nameFa}</h1>
           <p dir="ltr">{p.nameEn}</p>
+          {!p.variants.some(v => v.available > 0) ? <p role="status">این محصول در حال حاضر ناموجود است.</p> : null}
           <p>
             شماره قطعه: <bdi>{p.accessoryProfile.partNumber || "ثبت نشده"}</bdi>
           </p>
@@ -65,9 +66,9 @@ export default function AccessoryDetail({ product: p }) {
             <>
               <p aria-live="polite">
                 <strong>
-                  {Number(v.priceTomanOverride).toLocaleString("fa-IR")} تومان
+                  {Number(v.priceTomanOverride) > 0 ? `${Number(v.priceTomanOverride).toLocaleString("fa-IR")} تومان` : "قیمت معتبر ثبت نشده است"}
                 </strong>{" "}
-                · {v.available > 0 ? `${v.available} عدد موجود` : "ناموجود"}
+                · {v.available > 0 ? `${v.available} عدد موجود` : "ناموجود؛ آخرین قیمت ثبت‌شده و غیرقابل خرید"}
               </p>
               <p>
                 SKU: <bdi>{v.sku || "ثبت نشده"}</bdi>

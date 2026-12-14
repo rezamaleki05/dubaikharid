@@ -127,12 +127,11 @@ function SearchContent() {
                         <span className={styles.brandBadge}>{laptop.brand}</span>
                         <h3 className={styles.productCardName}>{laptop.name}</h3>
                         <p className={styles.productSpec}>{laptop.spec}</p>
-                        <p className={styles.productSpec}>{laptop.availableCount.toLocaleString('fa-IR')} دستگاه موجود</p>
+                        <p className={styles.productSpec}>{laptop.availableCount > 0 ? `${laptop.availableCount.toLocaleString('fa-IR')} دستگاه موجود` : 'ناموجود — صفحه مشخصات محفوظ است'}</p>
                         <div className={styles.priceRow}>
-                          <span className={styles.priceLabel}>{laptop.priceVaries ? 'شروع قیمت:' : 'قیمت:'}</span>
-                          <span className={styles.priceToman}>{fmtToman(laptop.lowPriceToman)} تومان</span>
+                          {laptop.availableCount > 0 ? <><span className={styles.priceLabel}>{laptop.priceVaries ? 'شروع قیمت:' : 'قیمت:'}</span><span className={styles.priceToman}>{fmtToman(laptop.lowPriceToman)} تومان</span></> : <span>در حال حاضر قابل خرید نیست</span>}
                         </div>
-                        <div className={styles.cartBtn}>مشاهده مدل و انتخاب دستگاه</div>
+                        <div className={styles.cartBtn}>{laptop.availableCount > 0 ? 'مشاهده مدل و انتخاب دستگاه' : 'مشاهده مشخصات مدل'}</div>
                       </div>
                     </article>
                   ))}

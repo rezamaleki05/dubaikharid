@@ -80,7 +80,11 @@ test('non-sellable physical units never create public model inventory', () => {
     laptop({ id: 'lap-3', archivedAt: new Date() }),
     laptop({ id: 'lap-4', priceToman: '0' }),
   ]);
-  assert.deepEqual(groups, []);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].availableCount, 0);
+  assert.equal(groups[0].lowPriceToman, null);
+  assert.equal(groups[0].units.length, 3);
+  assert.ok(groups[0].units.every(unit => !unit.available));
 });
 
 test('public model groups omit serial and internal SKU values', () => {
@@ -133,12 +137,14 @@ test('Laptop model metadata and H1 use the resolved display name', () => {
 test('Laptop structured data is truthful, used, aggregate, and review-free', () => {
   const source = read('src/app/laptops/[slug]/page.js');
   assert.match(source, /'@type': 'Product'/);
-  assert.match(source, /'@type': 'AggregateOffer'/);
+  assert.match(source, /offers: laptopModelOffer\(group, LAPTOP_ORIGIN \+ canonicalPath\)/);
+  const offerSource = read('src/lib/laptopSeoDomain.js');
+  assert.match(offerSource, /'@type': 'AggregateOffer'/);
   assert.match(source, /UsedCondition/);
-  assert.match(source, /lowPrice/);
-  assert.match(source, /highPrice/);
-  assert.match(source, /offerCount/);
-  assert.match(source, /InStock/);
+  assert.match(offerSource, /lowPrice/);
+  assert.match(offerSource, /highPrice/);
+  assert.match(offerSource, /offerCount/);
+  assert.match(offerSource, /InStock/);
   assert.doesNotMatch(source, /aggregateRating|reviewCount|gtin|mpn/i);
 });
 

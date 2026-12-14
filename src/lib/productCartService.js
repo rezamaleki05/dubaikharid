@@ -9,6 +9,7 @@ import {
 import { PUBLIC_PRODUCT_VISIBILITY } from '@/lib/publicCatalog';
 
 const productCartSelect = Object.freeze({
+  status: true,
   slug: true, accessoryProfile: {select:{categorySlug:true}},
   id: true,
   nameFa: true,

@@ -12,6 +12,7 @@ const imageSelect = {
   altEn: true,
 };
 export const PUBLIC_ACCESSORY_SELECT = {
+  status: true,
   id: true,
   slug: true,
   nameFa: true,
@@ -91,13 +92,11 @@ export function serializeAccessory(row) {
     .filter((x) => x.accessoryOffer)
     .map((v) => ({
       ...v,
-      priceTomanOverride: String(v.priceTomanOverride),
-      available: accessoryAvailable(v),
+      priceTomanOverride: v.priceTomanOverride == null ? null : String(v.priceTomanOverride),
+      available: row.status === "active" && Number(v.priceTomanOverride) > 0 ? accessoryAvailable(v) : 0,
     }));
   const available = variants.filter((v) => v.available > 0);
-  const prices = (available.length ? available : variants).map((v) =>
-    Number(v.priceTomanOverride),
-  );
+  const prices = (available.length ? available : variants).map(v => Number(v.priceTomanOverride)).filter(price => Number.isFinite(price) && price > 0);
   return JSON.parse(
     JSON.stringify({
       ...row,
@@ -135,9 +134,8 @@ export const getPublicAccessory = cache(async (category, slug) => {
   const row = await prisma.product.findFirst({
     where: {
       slug,
-      status: "active",
+      status: { in: ["active", "needs_update", "broken_link"] },
       accessoryProfile: { is: { categorySlug: category } },
-      variants: { some: { isActive: true, accessoryOffer: { isNot: null } } },
     },
     select: PUBLIC_ACCESSORY_SELECT,
   });

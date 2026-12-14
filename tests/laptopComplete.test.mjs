@@ -12,8 +12,8 @@ for(const query of ['Dell Precision 5530','Precision 5530','5530','دل پرسی
 test('legacy slug resolves only unambiguously and canonical target wins',()=>{
  const groups=buildLaptopModelGroups([{...unit,previousModelSlugs:['old-slug']}]);assert.equal(resolveLaptopModelSlug(groups,'old-slug').slug,'dell-precision-5530');assert.equal(resolveLaptopModelSlug([...groups,{...groups[0],slug:'other'}],'old-slug'),null);
 });
-for(const status of ['INACTIVE','SOLD','RESERVED'])test(`nonpublic ${status} excluded`,()=>assert.deepEqual(buildLaptopModelGroups([{...unit,status}]),[]));
-test('archived, reserved and unpriced units excluded',()=>{for(const patch of [{archivedAt:new Date()},{reservedOrderId:'order'},{priceToman:'0'}])assert.deepEqual(buildLaptopModelGroups([{...unit,...patch}]),[])});
+for(const status of ['INACTIVE','SOLD','RESERVED'])test(`${status} preserves public page without sellable inventory`,()=>{const[g]=buildLaptopModelGroups([{...unit,status}]);assert.equal(g.availableCount,0);assert.equal(g.units[0].available,false);assert.equal(g.slug,'dell-precision-5530');assert.equal(g.lowPriceToman,null);});
+test('archive removes page; reservation and missing price disable purchase only',()=>{assert.deepEqual(buildLaptopModelGroups([{...unit,archivedAt:new Date()}]),[]);for(const patch of [{reservedOrderId:'order'},{priceToman:'0'}]){const[g]=buildLaptopModelGroups([{...unit,...patch}]);assert.equal(g.availableCount,0);assert.equal(g.units[0].available,false);}});
 test('full gallery serializes all four in stable cover-first order without duplicates',()=>{
  const [group]=buildLaptopModelGroups([{...unit,images:[...unit.images,unit.images[1]]}]);assert.deepEqual(group.images,unit.images);assert.equal(group.image,unit.images[0]);assert.deepEqual(group.units[0].images,unit.images);
 });

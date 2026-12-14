@@ -785,7 +785,7 @@ export default function AdminProductConfigurator({
             />}
             <ProductSourceField form={form} setForm={setForm} brands={brands} stores={stores} />
             <div className={styles.twoColumns}>
-              <label><span>وضعیت محصول</span><select className={styles.input} value={form.status} onChange={event => setForm({ ...form, status: event.target.value })}><option value="active">فعال</option><option value="needs_update">نیاز به بروزرسانی</option><option value="broken_link">لینک خراب</option><option value="hidden">مخفی</option></select></label>
+              <label><span>وضعیت محصول</span><select className={styles.input} value={form.status} onChange={event => setForm({ ...form, status: event.target.value })}><option value="active">فعال</option><option value="needs_update">ناموجود / نیاز به بررسی — صفحه حفظ می‌شود</option><option value="broken_link">لینک خراب</option><option value="hidden">مخفی / حذف از نمایش عمومی</option></select></label>
             </div>
             <div className={styles.checkRow}>
               {['men', 'women', 'kids'].map(gender => <label key={gender}><input type="radio" name="gender" checked={form.gender === gender} onChange={() => setForm({ ...form, gender })} />{gender === 'men' ? 'مردانه' : gender === 'women' ? 'زنانه' : 'بچگانه'}</label>)}

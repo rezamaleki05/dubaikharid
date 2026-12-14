@@ -42,10 +42,8 @@ export const PUBLIC_LAPTOP_MODEL_SELECT = Object.freeze({
 export const getPublicLaptopModelGroups = cache(async () => {
   const laptops = await prisma.laptop.findMany({
     where: {
-      status: 'AVAILABLE',
+      status: { in: ['AVAILABLE', 'RESERVED', 'SOLD', 'INACTIVE'] },
       archivedAt: null,
-      reservedOrderId: null,
-      priceToman: { gt: 0 },
       brand: { not: null },
       model: { not: null },
     },

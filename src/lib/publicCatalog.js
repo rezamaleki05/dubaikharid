@@ -21,9 +21,12 @@ import { meaningfulSearchTerms, searchTextCandidates } from '@/lib/searchNormali
 
 export const PUBLIC_PRODUCT_STATUS = 'active';
 export const PUBLIC_PRODUCT_VISIBILITY = Object.freeze({ status: PUBLIC_PRODUCT_STATUS });
+// Unavailable/invalid-source products retain their pages; hidden remains a public removal.
+export const PUBLIC_PRODUCT_PAGE_VISIBILITY = Object.freeze({ status: { in: ['active', 'needs_update', 'broken_link'] } });
 export const PUBLIC_PRODUCT_PLACEHOLDER = '/images/product-placeholder.svg';
 
 export const PUBLIC_PRODUCT_SELECT = Object.freeze({
+  status: true,
   accessoryProfile: { select: { categorySlug: true, partNumber: true, modelNumber: true } },
   id: true,
   nameFa: true,
@@ -447,7 +450,7 @@ export async function getPublicCatalog(rawOptions = {}) {
 export async function getPublicProduct(identifier) {
   if (typeof identifier !== 'string' || !identifier || identifier.length > 180) return null;
   const product = await prisma.product.findFirst({
-    where: { OR: [{ id: identifier }, { slug: identifier }], ...PUBLIC_PRODUCT_VISIBILITY },
+    where: { OR: [{ id: identifier }, { slug: identifier }], ...PUBLIC_PRODUCT_PAGE_VISIBILITY },
     select: {
       ...PUBLIC_PRODUCT_SELECT,
       images: { orderBy: PUBLIC_PRODUCT_SELECT.images.orderBy, select: PUBLIC_PRODUCT_SELECT.images.select },
@@ -551,12 +554,18 @@ export async function getPublicProduct(identifier) {
   const settings = product.supplyMode === 'EXTERNAL_DUBAI' ? await getPricingSettings() : null;
   const resolutionProduct = { ...product, variantAxisCount };
   const variants = product.variants.map(variant => {
-    const line = resolveProductCartLineFromData({
-      product: resolutionProduct,
+    let line;
+    // Page presentation may retain a historical price; cart/order services never override status.
+    try { line = resolveProductCartLineFromData({
+      product: { ...resolutionProduct, status: 'active' },
       line: { productVariantId: variant.id, quantity: 1, requestKey: null },
       settings,
     });
     line.pricing = serializePublicVariantPricing(resolutionProduct, variant, settings);
+    } catch {
+      return { id: variant.id, sku: variant.sku || null, optionSignature: variant.optionSignature, isDefault: variant.isDefault, options: publicVariantOptions(variant), pricing: null, inventory: null, available: false, unavailableCode: 'PRICE_UNAVAILABLE' };
+    }
+    if (product.status !== 'active') { line.available = false; line.code = 'PRODUCT_UNAVAILABLE'; }
     return {
       id: variant.id,
       sku: variant.sku || null,
@@ -572,7 +581,7 @@ export async function getPublicProduct(identifier) {
   const defaultVariant = variantAxisCount === 0 && variantAxes.length === 0 && variants.length === 1 && variants[0].isDefault
     ? variants[0]
     : null;
-  const resolvedPrices = variants.map(variant => BigInt(variant.pricing.finalPriceToman));
+  const resolvedPrices = variants.filter(variant => variant.pricing).map(variant => BigInt(variant.pricing.finalPriceToman));
   const minimumPrice = resolvedPrices.length ? resolvedPrices.reduce((minimum, price) => price < minimum ? price : minimum) : null;
   const maximumPrice = resolvedPrices.length ? resolvedPrices.reduce((maximum, price) => price > maximum ? price : maximum) : null;
   return {

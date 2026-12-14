@@ -1,3 +1,5 @@
+import SimilarProducts from '@/components/product/SimilarProducts';
+import { similarAccessoryCards } from '@/lib/publicRecommendations';
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
@@ -27,6 +29,7 @@ export default async function AccessoryPage({ params }) {
   const { category, slug } = await params;
   const p = await getPublicAccessory(category, slug);
   if (!p) notFound();
+  const similar = p.variants.some(v => v.available > 0) ? [] : await similarAccessoryCards(p);
   const groups = await getPublicLaptopModelGroups();
   const compatibility = p.accessoryProfile.compatibility.map((c) => ({
     ...c.laptopModel,
@@ -48,7 +51,7 @@ export default async function AccessoryPage({ params }) {
     url: absoluteUrl(p.publicHref),
     image: [...new Set([accessoryCoverImage(p)?.url, ...p.images.map((x) => x.url)].filter(Boolean))],
     brand: { "@type": "Brand", name: p.brand?.name },
-    offers: p.variants.map((v) => ({
+    offers: p.variants.filter(v => /^\d+$/.test(v.priceTomanOverride) && BigInt(v.priceTomanOverride) > 0n).map((v) => ({
       "@type": "Offer",
       url: absoluteUrl(p.publicHref),
       sku: v.sku || undefined,
@@ -80,6 +83,7 @@ export default async function AccessoryPage({ params }) {
           ))}
         </nav>
         <AccessoryDetail product={p} />
+        <SimilarProducts items={similar} />
         <h2>سازگار با</h2>
         <ul>
           {compatibility.map((m) => (

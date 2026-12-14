@@ -1,4 +1,6 @@
 'use client';
+import Link from 'next/link';
+import SimilarProducts from '@/components/product/SimilarProducts';
 import { useSiteSettings, getProductTomanPrice } from '@/context/SiteSettingsContext';
 
 import { use, useState, useEffect, useRef } from 'react';
@@ -51,7 +53,7 @@ const colorMap = {
   'مشکی-طلایی': 'linear-gradient(135deg, #000000 50%, #ffd700 50%)'
 };
 
-export default function ProductClient({ params, initialProduct }) {
+export default function ProductClient({ params, initialProduct, recommendations = [] }) {
   const { settings } = useSiteSettings();
   // Unwrap params using React.use() to avoid Next.js sync params warning
   const unwrappedParams = use(params);
@@ -522,11 +524,12 @@ export default function ProductClient({ params, initialProduct }) {
 
             {product.description?.trim() ? <div className={styles.productDescription} style={{ whiteSpace: 'pre-wrap' }}>{product.description}</div> : null}
 
+            {product.inStock === false || selectedProductVariant?.available === false ? <p className={styles.unavailableNotice} role="status">{product.inStock === false ? 'این محصول در حال حاضر ناموجود است.' : 'این تنوع در حال حاضر ناموجود است.'}</p> : null}
             <div className={styles.priceSection}>
               {isCatalogProduct ? (
                 activeProductPricing ? (
                   <div aria-live="polite">
-                    <div className={styles.priceLabel}>قیمت نهایی این تنوع:</div>
+                    <div className={styles.priceLabel}>{product.inStock === false || selectedProductVariant?.available === false ? 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست:' : 'قیمت نهایی این تنوع:'}</div>
                     {activeProductPricing.discountPercent > 0 ? (
                       <div className={styles.discountPriceBlock}>
                         <div className={styles.originalPriceRow}>
@@ -547,7 +550,7 @@ export default function ProductClient({ params, initialProduct }) {
                   </div>
                 ) : product.priceRange ? (
                   <div aria-live="polite">
-                    <div className={styles.priceLabel}>پس از انتخاب مشخصات، قیمت دقیق نمایش داده می‌شود.</div>
+                    <div className={styles.priceLabel}>{product.inStock === false ? 'آخرین قیمت ثبت‌شده؛ خرید فعلاً غیرفعال است.' : 'پس از انتخاب مشخصات، قیمت دقیق نمایش داده می‌شود.'}</div>
                     <div className={styles.priceValue}>
                       {product.priceRange.varies ? <span className={styles.startingPriceLabel}>از</span> : null}
                       {fmtToman(Number(product.priceRange.minimumFinalPriceToman))}
@@ -741,6 +744,8 @@ export default function ProductClient({ params, initialProduct }) {
 
         {/* Customer Reviews Section */}
         <ReviewsSection productId={product.id} productName={product.name} />
+        {product.categoryName ? <Link href={`/search?q=${encodeURIComponent(product.categoryName)}`}>سایر محصولات این دسته ←</Link> : null}
+        <SimilarProducts items={recommendations} />
       </main>
 
       <CheckoutModal

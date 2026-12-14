@@ -262,12 +262,12 @@ function StockLaptopsContent() {
   };
 
   const handleDeleteLaptop = async (laptopId) => {
-    if (!confirm('آیا از حذف این لپ‌تاپ مطمئن هستید؟')) return;
+    if (!confirm('این لپ‌تاپ آرشیو و از نمایش عمومی خارج می‌شود؛ اطلاعات تاریخی حفظ می‌شود. ادامه می‌دهید؟')) return;
     try {
       const response = await fetch(`/api/admin/laptops/${laptopId}`, { method: 'DELETE' });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'بایگانی لپ‌تاپ با خطا مواجه شد.');
-      alert('لپ‌تاپ با موفقیت حذف گردید.');
+      alert('لپ‌تاپ آرشیو و از نمایش عمومی خارج شد.');
       await fetchLaptops();
     } catch (error) {
       console.error(error);

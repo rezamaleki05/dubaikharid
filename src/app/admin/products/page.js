@@ -101,7 +101,7 @@ export default function AdminProductsPage() {
 
   const handleDeleteProduct = async prodId => {
     if (!can(ADMIN_PERMISSIONS.PRODUCTS_DELETE)) return;
-    if (!confirm('آیا از حذف این محصول مطمئن هستید؟')) return;
+    if (!confirm('این محصول از نمایش عمومی مخفی می‌شود؛ اطلاعات تاریخی حفظ می‌شود. ادامه می‌دهید؟')) return;
     try {
       await readApiResponse(await fetch(`/api/admin/products/${encodeURIComponent(prodId)}`, { method: 'DELETE' }));
       setSelectedAdminProductId(null);
@@ -292,7 +292,7 @@ export default function AdminProductsPage() {
                 >
                   <option value="همه" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>همه وضعیت‌ها</option>
                   <option value="active" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>🟢 فعال</option>
-                  <option value="needs_update" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>🟡 نیاز به بروزرسانی قیمت</option>
+                  <option value="needs_update" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>🟡 ناموجود / نیاز به بررسی</option>
                   <option value="broken_link" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>🔴 لینک خراب</option>
                   <option value="hidden" style={{ background: 'var(--admin-light-surface, #1c1d24)' }}>⚫ مخفی</option>
                 </select>
@@ -387,7 +387,7 @@ export default function AdminProductsPage() {
                                 background: statusVal === 'active' ? 'rgba(16,185,129,0.1)' : statusVal === 'needs_update' ? 'rgba(245,158,11,0.1)' : statusVal === 'broken_link' ? 'rgba(239,68,68,0.1)' : 'rgba(156,163,175,0.1)',
                                 color: statusVal === 'active' ? 'var(--admin-light-success, #10b981)' : statusVal === 'needs_update' ? 'var(--admin-light-accent, #f59e0b)' : statusVal === 'broken_link' ? 'var(--admin-light-danger, #ef4444)' : '#9ca3af'
                               }}>
-                                {statusVal === 'active' ? 'فعال' : statusVal === 'needs_update' ? 'بروزرسانی قیمت' : statusVal === 'broken_link' ? 'لینک خراب' : 'مخفی'}
+                                {statusVal === 'active' ? 'فعال' : statusVal === 'needs_update' ? 'ناموجود / نیاز به بررسی' : statusVal === 'broken_link' ? 'لینک خراب' : 'مخفی'}
                               </span>
                             </td>
                             <td style={{ padding: '12px 16px', color: 'var(--admin-light-muted, #8b92a5)' }}>{getProductLastUpdated(p)}</td>

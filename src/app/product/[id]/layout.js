@@ -67,7 +67,7 @@ export default async function ProductSeoLayout({ children, params }) {
         priceCurrency: 'IRR',
         lowPrice: (BigInt(item.seoPriceRange.lowPriceToman) * 10n).toString(),
         highPrice: (BigInt(item.seoPriceRange.highPriceToman) * 10n).toString(),
-        offerCount: item.variants.length,
+        offerCount: item.availableOfferCount || item.variants.length,
         availability: item.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       } : {
         '@type': 'Offer',

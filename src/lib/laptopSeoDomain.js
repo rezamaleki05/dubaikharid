@@ -37,6 +37,11 @@ export function laptopModelBaseSlug(brand, model, series) {
   return slug || (identity ? `laptop-${stableHash(identity)}` : 'laptop-model');
 }
 
+export function isPublicLaptopUnit(laptop) {
+  return Boolean(laptop && !laptop.archivedAt && ['AVAILABLE', 'RESERVED', 'SOLD', 'INACTIVE'].includes(laptop.status)
+    && laptopModelIdentity(laptop.brand, laptop.model, laptop.series));
+}
+
 export function isSellableLaptopUnit(laptop) {
   return laptop?.status === 'AVAILABLE'
     && !laptop.archivedAt
@@ -90,15 +95,16 @@ function serializeUnit(laptop) {
     product_type: 'laptop_stock',
     category: 'electronics',
     store: 'انبار ایران',
-    inStock: true,
-    available: true,
+    status: laptop.status,
+    inStock: isSellableLaptopUnit(laptop),
+    available: isSellableLaptopUnit(laptop),
   };
 }
 
 export function buildLaptopModelGroups(laptops) {
   const grouped = new Map();
   for (const laptop of laptops || []) {
-    if (!isSellableLaptopUnit(laptop)) continue;
+    if (!isPublicLaptopUnit(laptop)) continue;
     const identity = laptopModelIdentity(laptop.brand, laptop.model, laptop.series);
     const units = grouped.get(identity) || [];
     units.push(serializeUnit(laptop));
@@ -108,9 +114,10 @@ export function buildLaptopModelGroups(laptops) {
   const groups = [...grouped.entries()].map(([identity, units]) => {
     units.sort((left, right) => Number(left.priceToman) - Number(right.priceToman) || left.id.localeCompare(right.id));
     const representative = units.find(unit => unit.image !== '/images/product-placeholder.svg') || units[0];
-    const prices = units.map(unit => BigInt(unit.priceToman));
-    const lowPrice = prices.reduce((minimum, price) => price < minimum ? price : minimum);
-    const highPrice = prices.reduce((maximum, price) => price > maximum ? price : maximum);
+    const availableUnits = units.filter(unit => unit.available);
+    const prices = availableUnits.map(unit => BigInt(unit.priceToman));
+    const lowPrice = prices.length ? prices.reduce((minimum, price) => price < minimum ? price : minimum) : null;
+    const highPrice = prices.length ? prices.reduce((maximum, price) => price > maximum ? price : maximum) : null;
     return {
       identity,
       baseSlug: laptopModelBaseSlug(representative.brand, representative.model, representative.series),
@@ -123,10 +130,11 @@ export function buildLaptopModelGroups(laptops) {
       image: representative.image,
       images: representative.images,
       description: representative.description,
-      lowPriceToman: lowPrice.toString(),
-      highPriceToman: highPrice.toString(),
+      lowPriceToman: lowPrice?.toString() ?? null,
+      highPriceToman: highPrice?.toString() ?? null,
       priceVaries: lowPrice !== highPrice,
-      availableCount: units.length,
+      availableCount: availableUnits.length,
+      available: availableUnits.length > 0,
       updatedAt: units.reduce((latest, unit) => unit.updatedAt > latest ? unit.updatedAt : latest, units[0].updatedAt),
       units,
     };
@@ -180,4 +188,16 @@ export function resolveLaptopModelSlug(groups, slug) {
   if (direct) return direct;
   const targets = groups.filter(group => group.previousModelSlugs?.includes(slug));
   return targets.length === 1 ? targets[0] : null;
+}
+
+export function laptopModelOffer(group, url) {
+  const base = { url, itemCondition: 'https://schema.org/UsedCondition' };
+  if (group.availableCount > 0 && group.lowPriceToman && group.highPriceToman) {
+    return { ...base, '@type': 'AggregateOffer', priceCurrency: 'IRR',
+      lowPrice: (BigInt(group.lowPriceToman) * 10n).toString(),
+      highPrice: (BigInt(group.highPriceToman) * 10n).toString(),
+      offerCount: group.availableCount, availability: 'https://schema.org/InStock' };
+  }
+  // Historical device prices are not current offers. Never invent a zero price.
+  return { ...base, '@type': 'Offer', availability: 'https://schema.org/OutOfStock' };
 }

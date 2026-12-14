@@ -5,6 +5,7 @@ import { useCart } from '@/context/CartContext';
 import { laptopConditionLabel } from '@/lib/laptopSeoDomain';
 import styles from '@/app/laptops/[slug]/LaptopModel.module.css';
 
+const statusLabel = unit => unit.available ? 'موجود و آماده ارسال' : ({ RESERVED: 'رزروشده', SOLD: 'فروخته‌شده', INACTIVE: 'ناموجود' }[unit.status] || 'ناموجود');
 const fmtToman = value => Number(value).toLocaleString('fa-IR');
 const TEST_LABELS = { keyboard: 'کیبورد', speaker: 'اسپیکر', display: 'نمایشگر', usb: 'USB', battery: 'باتری', wifi: 'Wi-Fi', camera: 'دوربین', charge: 'شارژ' };
 
@@ -24,15 +25,17 @@ export default function LaptopModelUnits({ units }) {
         const passedTests = Object.entries(unit.hardwareTests || {}).filter(([, passed]) => passed).map(([key]) => TEST_LABELS[key]).filter(Boolean);
         return (
           <article key={unit.id} className={styles.unitCard}>
-            <div className={styles.unitMedia} hidden={units.length === 1}><span>موجود و آماده ارسال</span><LaptopGallery images={unit.images} cover={unit.image} name={unit.name} /></div>
+            <div className={styles.unitMedia} hidden={units.length === 1}><span>{statusLabel(unit)}</span><LaptopGallery images={unit.images} cover={unit.image} name={unit.name} /></div>
             <div className={styles.unitBody}>
               <div className={styles.unitTitle}><div><small>دستگاه {Number(index + 1).toLocaleString('fa-IR')}</small><h3>{unit.name}</h3><p lang="en" dir="ltr">{unit.nameEn}</p></div><span>{laptopConditionLabel(unit.condition)}</span></div>
+              {unit.description ? <p>{unit.description}</p> : null}
               <dl className={styles.specList}>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               {passedTests.length ? <div className={styles.tests}><strong>تست‌شده:</strong> {passedTests.join('، ')}</div> : null}
+              {!unit.available ? <p role="status">این محصول در حال حاضر ناموجود است. {statusLabel(unit)}</p> : null}
               <div className={styles.unitFooter}>
-                <div><small>قیمت قطعی</small><span className={styles.unitPrice}>{fmtToman(unit.priceToman)} تومان</span></div>
-                <button type="button" className={styles.buyButton} onClick={() => addToCart(unit)}>
-                  افزودن این دستگاه به سبد خرید
+                <div><small>{unit.available ? 'قیمت قطعی' : 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست'}</small>{Number(unit.priceToman) > 0 ? <span className={styles.unitPrice}>{fmtToman(unit.priceToman)} تومان</span> : <span>قیمت ثبت نشده است</span>}</div>
+                <button type="button" className={styles.buyButton} disabled={!unit.available} onClick={() => { if (unit.available) addToCart(unit); }}>
+                  {unit.available ? 'افزودن این دستگاه به سبد خرید' : 'ناموجود — خرید غیرفعال'}
                 </button>
               </div>
             </div>
