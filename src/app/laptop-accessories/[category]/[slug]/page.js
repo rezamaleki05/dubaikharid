@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
       p.accessoryProfile.shortTechnicalName ||
       p.nameFa,
     path: p.publicHref,
-    image: accessoryCoverImage(p)?.url,
+    image: accessoryCoverImage(p)?.url || p.image,
   });
 }
 export default async function AccessoryPage({ params }) {
@@ -49,7 +49,7 @@ export default async function AccessoryPage({ params }) {
     alternateName: p.nameEn,
     sku: p.accessoryProfile.partNumber || undefined,
     url: absoluteUrl(p.publicHref),
-    image: [...new Set([accessoryCoverImage(p)?.url, ...p.images.map((x) => x.url)].filter(Boolean))],
+    image: [...new Set([accessoryCoverImage(p)?.url || p.image, ...p.images.map((x) => x.url)].filter(Boolean))],
     brand: { "@type": "Brand", name: p.brand?.name },
     offers: p.variants.filter(v => /^\d+$/.test(v.priceTomanOverride) && BigInt(v.priceTomanOverride) > 0n).map((v) => ({
       "@type": "Offer",
@@ -61,6 +61,7 @@ export default async function AccessoryPage({ params }) {
       itemCondition: `https://schema.org/${v.accessoryOffer.condition === "NEW" ? "NewCondition" : "UsedCondition"}`,
     })),
   };
+  if (!schema.offers.length) schema.offers = [{ '@type': 'Offer', url: absoluteUrl(p.publicHref), availability: 'https://schema.org/OutOfStock' }];
   const crumbs = [
     { name: "صفحه اصلی", path: "/" },
     { name: "قطعات و لوازم لپ تاپ", path: "/laptop-accessories" },

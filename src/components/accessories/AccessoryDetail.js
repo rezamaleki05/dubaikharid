@@ -30,6 +30,7 @@ export default function AccessoryDetail({ product: p }) {
         <PublicProductGallery
           key={v?.id}
           images={images}
+          legacyImage={p.image}
           coverImage={images.find((x) => x.isPrimary)?.url}
           productName={p.nameFa}
         />

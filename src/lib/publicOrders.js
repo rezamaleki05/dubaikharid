@@ -256,7 +256,6 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         return { order: prior, created: false };
       }
 
-      const customer = await resolveCustomer(tx, parsed.customer, authenticatedCustomerId);
       let totalAed = null;
       let totalToman = 0;
       let productSubtotalToman = 0;
@@ -312,6 +311,8 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         }
       }
 
+      // Reject unavailable devices/variants before any customer/order write.
+      const customer = await resolveCustomer(tx, parsed.customer, authenticatedCustomerId);
       const order = await tx.order.create({
         data: {
           orderCode: orderCode(),

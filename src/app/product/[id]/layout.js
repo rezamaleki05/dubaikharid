@@ -76,7 +76,7 @@ export default async function ProductSeoLayout({ children, params }) {
         price: (BigInt(item.seoPriceRange.lowPriceToman) * 10n).toString(),
         availability: item.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       },
-    } : {}),
+    } : { offers: { '@type': 'Offer', url: absoluteUrl(productPath(item.id)), availability: 'https://schema.org/OutOfStock' } }),
   } : null;
   return <><JsonLd data={[breadcrumbSchema(crumbs), ...(productSchema ? [productSchema] : [])]} />{children}</>;
 }
