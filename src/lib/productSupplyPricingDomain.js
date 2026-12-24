@@ -1,3 +1,4 @@
+import { resolveDiscount, effectiveVariantPolicy, normalizePricingDigits } from './discountPricing.js';
 import { calculateProductPricing } from './pricing.js';
 
 export const PRODUCT_SUPPLY_MODES = Object.freeze(['EXTERNAL_DUBAI', 'IRAN_STOCK']);
@@ -23,7 +24,7 @@ function normalizeNullableDecimal(value, { scale, integerDigits, label }) {
   }
   const decimalLike = value && typeof value === 'object' && typeof value.toString === 'function';
   if (!['string', 'number'].includes(typeof value) && !decimalLike) return { error: `${label} معتبر نیست.` };
-  const raw = String(value).trim();
+  const raw = normalizePricingDigits(value);
   const match = raw.match(/^(\d+)(?:\.(\d+))?$/);
   if (!match || (match[2]?.length || 0) > scale) return { error: `${label} معتبر نیست.` };
   const integer = match[1].replace(/^0+(?=\d)/, '');
@@ -99,24 +100,19 @@ function requirePositivePrice(value, normalizer, message, code) {
   return parsed.value;
 }
 
-function roundDiscountedToman(basePrice, discountPercent) {
-  const numerator = BigInt(basePrice) * BigInt(100 - discountPercent);
-  return ((numerator + 50n) / 100n).toString();
-}
-
 function serialNumber(value) {
   if (!Number.isFinite(value)) throw new ProductSupplyPricingError('خروجی محاسبه قیمت معتبر نیست.', 500, 'INVALID_PRICE_RESULT');
   return String(value);
 }
 
-export function resolveProductVariantPriceFromData({ product, variant = null, settings = null }) {
+export function resolveProductVariantPriceFromData({ product, variant = null, settings = null, now = new Date() }) {
   if (!product || !PRODUCT_SUPPLY_MODE_SET.has(product.supplyMode)) {
     throw new ProductSupplyPricingError('روش تأمین محصول معتبر نیست.', 409, 'INVALID_SUPPLY_MODE');
   }
   if (variant && variant.productId && variant.productId !== product.id) {
     throw new ProductSupplyPricingError('تنوع به این محصول تعلق ندارد.', 409, 'VARIANT_PRODUCT_MISMATCH');
   }
-  const discountPercent = getEffectiveDiscountPercent(product, variant);
+  const legacyPercent = getEffectiveDiscountPercent(product, variant);
   const weight = variant?.weightOverride ?? product.weight;
 
   if (product.supplyMode === 'EXTERNAL_DUBAI') {
@@ -126,14 +122,24 @@ export function resolveProductVariantPriceFromData({ product, variant = null, se
       'قیمت معتبر درهم برای این محصول/تنوع ثبت نشده است.',
       'AED_PRICE_REQUIRED',
     );
-    const discountedBase = Number(basePrice) * (1 - discountPercent / 100);
+    const policy = effectiveVariantPolicy(product, variant, 'AED', basePrice);
+    const discount = resolveDiscount({ originalPrice: basePrice, currency: 'AED', policy, legacyPercent, now });
+    const discountedBase = discount.effectivePrice;
     const quote = calculateProductPricing({ priceAed: discountedBase, weight }, settings);
+    const original = calculateProductPricing({ priceAed: basePrice, weight }, settings);
+    const savings = original.totalToman - quote.totalToman;
+    const customerPercent = original.totalToman ? Number((BigInt(savings) * 10000n / BigInt(original.totalToman)).toString()) / 100 : 0;
     return {
       supplyMode: product.supplyMode,
       currencySource: 'AED',
       basePrice,
-      discountPercent,
-      discountedBasePrice: serialNumber(discountedBase),
+      ...discount,
+      discountPercent: Math.round(discount.discountPercent),
+      customerDiscountPercent: customerPercent,
+      retailerDiscountPercent: discount.discountPercent,
+      originalFinalPriceToman: String(original.totalToman),
+      savingsToman: String(savings),
+      discountedBasePrice: policy ? discountedBase : String(Number(discountedBase)),
       commissionAmount: serialNumber(quote.commissionAed),
       shippingAmount: serialNumber(quote.shippingAed),
       exchangeRate: serialNumber(quote.exchangeRate),
@@ -149,12 +155,18 @@ export function resolveProductVariantPriceFromData({ product, variant = null, se
     'قیمت معتبر تومان برای این محصول/تنوع ثبت نشده است.',
     'TOMAN_PRICE_REQUIRED',
   );
-  const finalPriceToman = roundDiscountedToman(basePrice, discountPercent);
+  const policy = effectiveVariantPolicy(product, variant, 'TOMAN', basePrice);
+  const discount = resolveDiscount({ originalPrice: basePrice, currency: 'TOMAN', policy, legacyPercent, now });
+  const finalPriceToman = discount.effectivePrice;
   return {
     supplyMode: product.supplyMode,
     currencySource: 'TOMAN',
     basePrice,
-    discountPercent,
+    ...discount,
+    discountPercent: Math.round(discount.discountPercent),
+    customerDiscountPercent: discount.discountPercent,
+    originalFinalPriceToman: basePrice,
+    savingsToman: discount.savings,
     discountedBasePrice: finalPriceToman,
     commissionAmount: null,
     shippingAmount: null,

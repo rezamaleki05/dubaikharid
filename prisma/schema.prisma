@@ -183,6 +183,7 @@ model AdminActivityLog {
 }
 
 model Product {
+  discountPolicy Json? // null preserves legacy pricing; validated versioned policy
   id              String            @id @default(cuid())
   code            String?           @unique
   name            String
@@ -345,6 +346,7 @@ model WarehouseNote {
 }
 
 model Laptop {
+  discountPolicy Json? // null preserves legacy pricing; validated versioned policy
   id               String       @id @default(cuid())
   name             String
   brand            String?
@@ -502,6 +504,7 @@ model Order {
 }
 
 model OrderItem {
+  pricingSnapshot Json? // immutable server calculation; historical rows remain null
   id                          String               @id @default(cuid())
   orderId                     String
   name                        String
@@ -761,6 +764,7 @@ model ProductAttributeValue {
 }
 
 model ProductVariant {
+  discountPolicy Json? // null preserves legacy pricing; validated versioned policy
   id                      String   @id @default(cuid())
   productId               String
   sku                     String?  @unique

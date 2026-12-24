@@ -12,7 +12,7 @@ async function importSource(path) {
 }
 
 const statuses = await importSource('../src/lib/orderStatuses.js');
-const pricing = await importSource('../src/lib/pricing.js');
+const pricing = await import('../src/lib/pricing.js');
 const schema = await source('../prisma/schema.prisma');
 const ordersPage = await source('../src/app/admin/orders/page.js');
 const orderRoute = await source('../src/app/api/admin/orders/[id]/route.js');

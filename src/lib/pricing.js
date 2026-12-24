@@ -1,3 +1,5 @@
+import { decimalFraction, roundFraction } from './discountPricing.js';
+
 export function roundBillableWeight(weight, minimumWeight, method = 'ceil') {
   const numericWeight = Number(weight);
   const numericMinimum = Number(minimumWeight);
@@ -20,15 +22,23 @@ export function calculateProductPricing({ priceAed, weight }, settings) {
     throw new RangeError('Pricing values are outside the allowed range.');
   }
   const billableWeight = roundBillableWeight(Number(weight) || minimumWeight, minimumWeight, settings.roundingMethod);
-  const commissionAed = price * (commissionPercent / 100);
-  const shippingAed = billableWeight * shippingPerKgAed;
+  const f = value => decimalFraction(typeof value === 'number' ? value.toFixed(10).replace(/\.?0+$/, '') || '0' : value);
+  const p = f(priceAed), c = f(settings.commissionPercent), w = f(billableWeight), sh = f(settings.shippingPerKgAed), r = f(settings.aedRate);
+  const commissionNumerator = p.n * c.n, commissionDenominator = p.d * c.d * 100n;
+  const shippingNumerator = w.n * sh.n, shippingDenominator = w.d * sh.d;
+  const totalDenominator = p.d * commissionDenominator * shippingDenominator;
+  const totalNumerator = p.n * commissionDenominator * shippingDenominator + commissionNumerator * p.d * shippingDenominator + shippingNumerator * p.d * commissionDenominator;
+  const final = roundFraction(totalNumerator * r.n, totalDenominator * r.d);
+  if (final > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError('Price exceeds supported payment precision.');
+  const commissionAed = Number(commissionNumerator) / Number(commissionDenominator);
+  const shippingAed = Number(shippingNumerator) / Number(shippingDenominator);
   return {
     priceAed: price,
     billableWeight,
     commissionAed,
     shippingAed,
     totalAed: price + commissionAed + shippingAed,
-    totalToman: Math.round((price + commissionAed + shippingAed) * rate),
+    totalToman: Number(final),
     exchangeRate: rate,
     commissionPercent,
     shippingPerKgAed,
