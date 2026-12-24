@@ -1,3 +1,4 @@
+import { resolveLaptopPrice, pricingSnapshot, assertExpectedPrice, sumDecimalLines } from './discountPricing.js';
 import 'server-only';
 
 import { randomUUID } from 'node:crypto';
@@ -56,7 +57,7 @@ function parseCustomer(body) {
 
 export function validatePublicOrderInput(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new PublicOrderError('بدنه درخواست معتبر نیست.');
-  const allowed = new Set(['customer', 'items', 'paymentMethod', 'notes']);
+  const allowed = new Set(['customer', 'items', 'paymentMethod', 'notes', 'expectedTotalToman']);
   if (Object.keys(body).some(key => !allowed.has(key))) throw new PublicOrderError('فیلد غیرمجاز در سفارش وجود دارد.');
   const customer = parseCustomer(body.customer);
   const notes = text(body.notes, 4000);
@@ -99,6 +100,7 @@ export function validatePublicOrderInput(body) {
   }
   return {
     customer,
+    expectedTotalToman: body.expectedTotalToman ?? null,
     items,
     paymentMethod: body.paymentMethod,
     notes,
@@ -157,7 +159,7 @@ function assertPublicOrderReplay(order, parsed, productLines) {
     : parsed.items;
   const expectedKeys = expectedItems.map(replayLineKey).sort();
   const currentKeys = (order.items || []).map(replayLineKey).sort();
-  const compatible = order.type === parsed.type
+  const compatible = (order.type === parsed.type || (order.type === 'IRAN_STOCK_PRODUCT' && parsed.type === 'CATALOG_PRODUCT'))
     && order.customerPhoneSnapshot === parsed.customer.normalizedPhone
     && order.payments?.length === 1
     && order.payments[0].method === parsed.paymentMethod
@@ -174,6 +176,7 @@ function assertPublicOrderReplay(order, parsed, productLines) {
 
 export async function createPublicOrder(input, idempotencyKey, { authenticatedCustomerId = null } = {}) {
   const parsed = validatePublicOrderInput(input);
+  const pricingNow = new Date();
   const { values: paymentSettings } = await getSettings(['cardPaymentEnabled', 'onlinePaymentEnabled']);
   if (parsed.paymentMethod === 'ONLINE' && paymentSettings.onlinePaymentEnabled !== true) {
     throw new PublicOrderError('درگاه پرداخت آنلاین هنوز فعال نیست.', 409, 'PAYMENT_METHOD_DISABLED');
@@ -191,11 +194,24 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         requestKey: null,
       }))
     : [];
+  // Existing reservations/payments lock the original amount. A retry must be
+  // resolved before current inventory/discount checks can reject its own reservation.
+  const replay = await prisma.order.findUnique({where:{idempotencyKey},include:{items:true,payments:true}});
+  if(replay){
+    if(authenticatedCustomerId && replay.customerId!==authenticatedCustomerId)throw new PublicOrderError('شناسه سفارش به درخواست دیگری تعلق دارد.',409,'ORDER_IDEMPOTENCY_KEY_CONFLICT');
+    const replayLines=parsed.type==='CATALOG_PRODUCT'?parsed.items.map(line=>{
+      const matches=replay.items.filter(item=>item.productId===line.productId && (line.productVariantId?item.productVariantId===line.productVariantId:(!line.selectedColor||item.selectedColor===line.selectedColor)&&(!line.selectedSize||item.selectedSize===line.selectedSize)&&((line.selectedColor||line.selectedSize)||!(item.selectedOptionsSnapshot||[]).length)));
+      if(matches.length!==1)throw new PublicOrderError('شناسه سفارش برای انتخاب متفاوت قابل استفاده نیست.',409,'ORDER_IDEMPOTENCY_KEY_CONFLICT');
+      return {...line,productVariantId:matches[0].productVariantId};
+    }):[];
+    assertPublicOrderReplay(replay,parsed,replayLines);
+    return {order:replay,created:false};
+  }
   let resolvedProductLines = [];
   let pricingSettings = null;
   if (productInputLines.length) {
     try {
-      resolvedProductLines = await resolveAuthoritativeProductCartLines(prisma, productInputLines);
+      resolvedProductLines = await resolveAuthoritativeProductCartLines(prisma, productInputLines, {now:pricingNow});
       const unavailableProduct = resolvedProductLines.find(item => !item.available);
       if (unavailableProduct) {
         throw new PublicOrderError(
@@ -232,6 +248,7 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
           deliveryAddress: parsed.customer.address,
           notes: parsed.notes,
           paymentMethod: parsed.paymentMethod,
+          expectedTotalToman: parsed.expectedTotalToman,
           customerResolver: tx => resolveCustomer(tx, parsed.customer, authenticatedCustomerId),
         });
       }
@@ -274,12 +291,15 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
           const laptop = byId.get(item.laptopId);
           if (laptop.status !== 'AVAILABLE' || laptop.reservedOrderId) throw new PublicOrderError('این لپ‌تاپ دیگر قابل سفارش نیست.', 409, 'OUT_OF_STOCK', { items: [{ id: laptop.id, code: 'OUT_OF_STOCK', message: 'لپ‌تاپ دیگر قابل سفارش نیست.' }] });
           if (!laptop.priceToman || laptop.priceToman.lessThanOrEqualTo(0)) throw new PublicOrderError('قیمت نهایی لپ‌تاپ ثبت نشده است.', 409, 'PRICE_MISSING', { items: [{ id: laptop.id, code: 'PRICE_MISSING', message: 'قیمت نهایی لپ‌تاپ ثبت نشده است.' }] });
-          totalToman += Number(laptop.priceToman);
-          productSubtotalToman += Number(laptop.priceToman);
-          return { name: laptop.name, quantity: 1, priceToman: Number(laptop.priceToman), laptopId: laptop.id, selectedColor: item.selectedColor, selectedSize: item.selectedSize, weight: laptop.weightKg ? Number(laptop.weightKg) : null };
+          const resolvedPrice = resolveLaptopPrice(laptop, pricingNow);
+          if (BigInt(resolvedPrice.finalPriceToman) > BigInt(Number.MAX_SAFE_INTEGER)) throw new PublicOrderError('مبلغ خارج از دقت مجاز پرداخت است.', 409, 'INVALID_FINAL_PRICE');
+          const unitPriceToman = Number(resolvedPrice.finalPriceToman);
+          totalToman += unitPriceToman;
+          productSubtotalToman += unitPriceToman;
+          return { name: laptop.name, quantity: 1, priceToman: unitPriceToman, pricingSnapshot: pricingSnapshot(resolvedPrice), unitPriceTomanSnapshot: laptop.priceToman, finalUnitPriceTomanSnapshot: resolvedPrice.finalPriceToman, laptopId: laptop.id, selectedColor: item.selectedColor, selectedSize: item.selectedSize, weight: laptop.weightKg ? Number(laptop.weightKg) : null };
         });
       } else {
-        const currentProductLines = await resolveAuthoritativeProductCartLines(tx, productInputLines, { settings: pricingSettings });
+        const currentProductLines = await resolveAuthoritativeProductCartLines(tx, productInputLines, { settings: pricingSettings, now:pricingNow });
         if (currentProductLines.some(item => item.supplyMode !== 'EXTERNAL_DUBAI')) {
           throw new PublicOrderError(
             'روش تأمین محصول هنگام ثبت سفارش تغییر کرده است.',
@@ -287,14 +307,8 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
             'SUPPLY_MODE_CHANGED',
           );
         }
-        const subtotalAed = currentProductLines.reduce(
-          (sum, item) => sum + Number(item.pricing.discountedBasePrice) * item.quantity,
-          0,
-        );
-        const totalWeight = currentProductLines.reduce(
-          (sum, item) => sum + Number(item.weight) * item.quantity,
-          0,
-        );
+        const subtotalAed = sumDecimalLines(currentProductLines.map(item=>({value:item.pricing.discountedBasePrice,quantity:item.quantity})));
+        const totalWeight = sumDecimalLines(currentProductLines.map(item=>({value:item.weight,quantity:item.quantity})));
         const pricing = calculateProductPricing({ priceAed: subtotalAed, weight: totalWeight }, pricingSettings);
         totalAed = pricing.totalAed;
         totalToman = pricing.totalToman;
@@ -306,11 +320,13 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
             productId: item.productId,
             variantId: item.productVariantId,
             quantity: item.quantity,
-            pricingContext: { settings: pricingSettings },
+            pricingContext: { settings: pricingSettings, now: pricingNow },
           }));
         }
       }
 
+      assertExpectedPrice(parsed.expectedTotalToman, String(totalToman));
+      orderItems=orderItems.map(item=>({...item,pricingSnapshot:{...item.pricingSnapshot,resolvedAt:pricingNow.toISOString(),couponDiscountToman:'0',orderPricing:{policy:parsed.type==='LAPTOP_STOCK'?'DEVICE_PRICE':'COMBINED_WEIGHT',finalToman:String(totalToman),finalAed:totalAed==null?null:String(totalAed),shippingToman:String(shippingCostToman)}}}));
       // Reject unavailable devices/variants before any customer/order write.
       const customer = await resolveCustomer(tx, parsed.customer, authenticatedCustomerId);
       const order = await tx.order.create({

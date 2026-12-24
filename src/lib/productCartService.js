@@ -20,6 +20,7 @@ const productCartSelect = Object.freeze({
   weight: true,
   hasDiscount: true,
   discountPercent: true,
+  discountPolicy: true,
   image: true,
   images: {
         where: { colorOptionId: null },
@@ -54,6 +55,7 @@ const productCartSelect = Object.freeze({
       priceAedOverride: true,
       priceTomanOverride: true,
       discountPercentOverride: true,
+      discountPolicy: true,
       weightOverride: true,
       inventory: { select: { stock: true, reserved: true } },
       options: {
@@ -77,7 +79,7 @@ function withAxisCount(product) {
 export async function resolveAuthoritativeProductCartLines(
   client,
   lines,
-  { settings = null } = {},
+  { settings = null, now = new Date() } = {},
 ) {
   if (!Array.isArray(lines) || lines.length < 1) return [];
   const products = await client.product.findMany({
@@ -90,7 +92,7 @@ export async function resolveAuthoritativeProductCartLines(
   return lines.map(line => {
     const product = byId.get(line.productId);
     if (!product) throw new ProductCartError('محصول پیدا نشد یا قابل سفارش نیست.', 404, 'PRODUCT_UNAVAILABLE');
-    return resolveProductCartLineFromData({ product, line, settings: authoritativeSettings });
+    return resolveProductCartLineFromData({ product, line, settings: authoritativeSettings, now });
   });
 }
 

@@ -1,3 +1,4 @@
+import { pricingSnapshot } from './discountPricing.js';
 import { DEFAULT_PRODUCT_VARIANT_SIGNATURE } from './productVariantDomain.js';
 
 const LEGACY_SIZE_ATTRIBUTE_CODES = new Set(['eu_size', 'clothing_size', 'shoe_size', 'size']);
@@ -123,6 +124,7 @@ export function buildProductVariantOrderItemSnapshotFromData({ product, variant,
     unitPriceTomanSnapshot: isExternal ? null : basePrice,
     discountPercentSnapshot: discountPercent,
     finalUnitPriceTomanSnapshot: finalUnitPriceToman,
+    pricingSnapshot: pricingSnapshot(pricing),
   };
 }
 

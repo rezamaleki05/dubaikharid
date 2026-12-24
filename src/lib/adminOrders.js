@@ -47,6 +47,7 @@ export const adminOrderInclude = Object.freeze({
       unitPriceAedSnapshot: true,
       unitPriceTomanSnapshot: true,
       discountPercentSnapshot: true,
+      pricingSnapshot: true,
       finalUnitPriceTomanSnapshot: true,
       inventoryReservation: {
         select: { id: true, reservationKey: true, quantity: true, status: true },

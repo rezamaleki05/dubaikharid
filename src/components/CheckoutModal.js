@@ -119,6 +119,7 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
       const payload = endpoint === '/api/orders'
         ? {
             customer,
+            ...(orderData.totalToman != null ? {expectedTotalToman:String(Math.round(authoritativeTotal ?? orderData.totalToman))} : {}),
             paymentMethod: paymentMethod === 'card' ? 'CARD' : 'ONLINE',
             notes: formData.notes.trim(),
             items: sourceItems.map(item => ({
@@ -152,6 +153,7 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
       });
       const result = await response.json();
       if (!response.ok) {
+        if(result.code==='PRICE_CHANGED'){setSubmitError(result.error);if(result.details?.totalToman)setAuthoritativeTotal(Number(result.details.totalToman));window.dispatchEvent(new Event('pricing-expired'));}
         const itemMessage = result.details?.items?.map(item => item.message).filter(Boolean).join('، ');
         throw new Error(itemMessage || result.error || 'ثبت اطلاعات با خطا مواجه شد.');
       }
@@ -225,7 +227,7 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
               </div>
               <div className={styles.summaryPriceRow}>
                 <span>{canCreateDatabaseOrder ? 'مبلغ برآوردی تا تأیید سرور:' : 'هزینه تقریبی:'}</span>
-                <span className={styles.totalPrice}>{formatPrice(orderData.totalToman || calculateFallbackTotal())} تومان</span>
+                <span className={styles.totalPrice}>{formatPrice(authoritativeTotal ?? orderData.totalToman ?? calculateFallbackTotal())} تومان</span>
               </div>
             </div>
 
@@ -313,7 +315,7 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
             <div className={styles.summaryCard} style={{ marginBottom: '20px' }}>
               <div className={styles.summaryPriceRow}>
                 <span>مبلغ برآوردی تا تأیید نهایی سرور:</span>
-                <span className={styles.totalPrice}>{formatPrice(orderData.totalToman || calculateFallbackTotal())} تومان</span>
+                <span className={styles.totalPrice}>{formatPrice(authoritativeTotal ?? orderData.totalToman ?? calculateFallbackTotal())} تومان</span>
               </div>
             </div>
 

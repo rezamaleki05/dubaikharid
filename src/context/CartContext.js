@@ -19,6 +19,7 @@ function enrichCartItem(item, resolved) {
   const effectiveType = current.type || item.type;
   const effectiveId = current.id || current.productId || item.id;
   const priceChanged = Boolean(current.authoritative && (
+    (snapshot.finalPriceToman != null && Number(current.pricing?.finalPriceToman) !== Number(snapshot.finalPriceToman)) ||
     (item.type === 'LAPTOP' && snapshot.priceToman !== null && current.priceToman !== snapshot.priceToman)
     || (item.type === 'PRODUCT' && current.supplyMode === 'IRAN_STOCK' && snapshot.priceToman !== null && Number(current.priceToman) !== Number(snapshot.priceToman))
     || (item.type === 'PRODUCT' && current.supplyMode !== 'IRAN_STOCK' && snapshot.priceAed !== null && Number(current.priceAed) !== Number(snapshot.priceAed))
@@ -49,6 +50,9 @@ export function CartProvider({ children }) {
   const [resolvedItems, setResolvedItems] = useState(new Map());
   const [hydrated, setHydrated] = useState(false);
   const [resolveError, setResolveError] = useState('');
+  const [pricingGroups,setPricingGroups]=useState([]);
+  const [pricingRefresh,setPricingRefresh]=useState(0);
+  useEffect(()=>{const refresh=()=>setPricingRefresh(x=>x+1);window.addEventListener('pricing-expired',refresh);window.addEventListener('focus',refresh);return()=>{window.removeEventListener('pricing-expired',refresh);window.removeEventListener('focus',refresh)}},[]);
   const storedItemsRef = useRef([]);
 
   const replaceStoredItems = useCallback(updater => {
@@ -110,6 +114,7 @@ export function CartProvider({ children }) {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || 'به‌روزرسانی سبد خرید انجام نشد.');
       const resolved = payload.data?.items || [];
+      setPricingGroups(payload.data?.pricingGroups || []);
       const byKey = new Map(resolved.map(item => [item.requestKey || item.key, item]));
       setResolvedItems(byKey);
       setResolveError('');
@@ -158,7 +163,12 @@ export function CartProvider({ children }) {
       if (error.name !== 'AbortError') setResolveError(error.message || 'به‌روزرسانی سبد خرید انجام نشد.');
     });
     return () => controller.abort();
-  }, [hydrated, replaceStoredItems, storedItems]);
+  }, [hydrated, replaceStoredItems, storedItems, pricingRefresh]);
+
+  useEffect(()=>{
+    const times=[...resolvedItems.values()].map(x=>Date.parse(x.pricing?.nextPriceChangeAt||'')).filter(t=>Number.isFinite(t)&&t>Date.now());
+    if(!times.length)return;const timer=setTimeout(()=>setPricingRefresh(x=>x+1),Math.min(Math.min(...times)-Date.now()+100,2147483647));return()=>clearTimeout(timer);
+  },[resolvedItems]);
 
   const cartItems = useMemo(
     () => storedItems.map(item => enrichCartItem(item, resolvedItems.get(item.key))),
@@ -230,7 +240,7 @@ export function CartProvider({ children }) {
   const cartCount = storedItems.reduce((total, item) => total + item.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, decrementQuantity, removeFromCart, removePurchasedItems, clearCart, hasItem, cartCount, hydrated, resolveError }}>
+    <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, decrementQuantity, removeFromCart, removePurchasedItems, clearCart, hasItem, cartCount, hydrated, resolveError, pricingGroups }}>
       {children}
     </CartContext.Provider>
   );

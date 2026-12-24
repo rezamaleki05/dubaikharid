@@ -1,4 +1,5 @@
 'use client';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import { publicProductHref } from '@/lib/productUrl';
 import { useSiteSettings, getProductTomanPrice } from '@/context/SiteSettingsContext';
 
@@ -16,11 +17,11 @@ import styles from './Cart.module.css';
 const fmtToman = (n) => Math.round(n).toLocaleString('fa-IR');
 
 function originalItemPriceToman(item, settings) {
-  return getProductTomanPrice(item, settings);
+  return item.pricing?.originalFinalPriceToman != null ? Number(item.pricing.originalFinalPriceToman) : getProductTomanPrice(item, settings);
 }
 
 function finalItemPriceToman(item, settings) {
-  if (item.type === 'PRODUCT' && item.authoritative && item.pricing?.finalPriceToman != null) {
+  if (item.authoritative && item.pricing?.finalPriceToman != null) {
     const authoritativeFinal = Number(item.pricing.finalPriceToman);
     if (Number.isFinite(authoritativeFinal)) return authoritativeFinal;
   }
@@ -32,7 +33,7 @@ function finalItemPriceToman(item, settings) {
 
 export default function CartPage() {
   const { settings } = useSiteSettings();
-  const { cartItems, addToCart, decrementQuantity, removeFromCart, removePurchasedItems, cartCount, hydrated, resolveError } = useCart();
+  const { cartItems, addToCart, decrementQuantity, removeFromCart, removePurchasedItems, cartCount, hydrated, resolveError, pricingGroups } = useCart();
   
   // Checkout Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -41,20 +42,20 @@ export default function CartPage() {
 
   // Calculate original and discounted subtotals
   const billableItems = cartItems.filter(item => !item.unavailable);
-  const originalSubtotalToman = billableItems.reduce((acc, item) => acc + (originalItemPriceToman(item, settings) * item.quantity), 0);
+  const unitOriginalSubtotalToman = billableItems.reduce((acc, item) => acc + (originalItemPriceToman(item, settings) * item.quantity), 0);
   
-  const discountedSubtotalToman = billableItems.reduce(
+  const unitDiscountedSubtotalToman = billableItems.reduce(
     (acc, item) => acc + (finalItemPriceToman(item, settings) * item.quantity),
     0,
   );
 
+  const originalSubtotalToman = pricingGroups?.length ? pricingGroups.reduce((s,g)=>s+Number(g.originalTotalToman),0) : unitOriginalSubtotalToman;
+  const discountedSubtotalToman = pricingGroups?.length ? pricingGroups.reduce((s,g)=>s+Number(g.totalToman),0) : unitDiscountedSubtotalToman;
   const savingsToman = originalSubtotalToman - discountedSubtotalToman;
   
   const subtotalAed = billableItems.reduce((acc, item) => {
     if (item.type !== 'PRODUCT') return acc;
-    const finalPriceAed = item.discountPercent && item.discountPercent > 0
-      ? item.priceAed * (1 - item.discountPercent / 100)
-      : item.priceAed;
+    const finalPriceAed = Number(item.pricing?.discountedBasePrice ?? item.priceAed);
     return acc + (finalPriceAed * item.quantity);
   }, 0);
 
@@ -170,23 +171,7 @@ export default function CartPage() {
                         )}
 
                         <div className={styles.itemPrice}>
-                          {item.discountPercent && item.discountPercent > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                              <span style={{ fontSize: '11px', textDecoration: 'line-through', color: '#8b92a5' }}>
-                                {fmtToman(originalTomanPrice * item.quantity)} تومان
-                              </span>
-                              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                                <span style={{ color: '#ff3333', fontWeight: 'bold' }}>
-                                  {fmtToman(finalTomanPrice * item.quantity)} تومان
-                                </span>
-                                <span style={{ background: '#ff3333', color: '#fff', fontSize: '10px', padding: '1px 4px', borderRadius: '3px' }}>
-                                  {item.discountPercent}%-
-                                </span>
-                              </div>
-                            </div>
-                          ) : (
-                            <span>{fmtToman(finalTomanPrice * item.quantity)} تومان</span>
-                          )}
+                          <PriceDisplay pricing={{...item.pricing, finalPriceToman:String(Math.round(finalTomanPrice * item.quantity)), originalFinalPriceToman:String(Math.round(originalTomanPrice * item.quantity))}} available={!item.unavailable} details />
                         </div>
 
                         {item.unavailable && <div style={{ color: '#d93025', fontSize: '12px', fontWeight: '700', marginBottom: '8px' }}>این کالا در حال حاضر قابل سفارش نیست.</div>}
@@ -228,6 +213,7 @@ export default function CartPage() {
               {/* Order Summary */}
               <div className={styles.summaryBox}>
                 <h2 className={styles.summaryTitle}>خلاصه سفارش</h2>
+                <p style={{fontSize:12,lineHeight:1.8}}>مبلغ نهایی بر اساس قیمت معتبر سرور و وزن تجمیعی ارسال محاسبه می‌شود.</p>
                 
                 <div className={styles.summaryRow}>
                   <span>مبلغ کالاها ({cartCount}):</span>

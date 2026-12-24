@@ -1,3 +1,4 @@
+import { assertExpectedPrice } from './discountPricing.js';
 import 'server-only';
 
 import { Prisma } from '@/generated/prisma/client';
@@ -104,6 +105,7 @@ export async function createFutureIranStockVariantOrder(
     adminId = null,
     paymentMethod = null,
     customerResolver = null,
+    expectedTotalToman = null,
     orderCodeFactory = null,
   },
 ) {
@@ -134,11 +136,10 @@ export async function createFutureIranStockVariantOrder(
       return { order: prior, reservations: prior.productInventoryReservations, created: false };
     }
 
-    const resolvedCustomer = customerResolver ? await customerResolver(tx) : null;
-    const resolvedCustomerId = resolvedCustomer?.id || customerId;
+    const pricingNow = new Date();
     const itemSnapshots = [];
     for (const line of normalizedLines) {
-      const snapshot = await buildProductVariantOrderItemSnapshot(tx, line);
+      const snapshot = await buildProductVariantOrderItemSnapshot(tx, {...line,pricingContext:{now:pricingNow}});
       if (snapshot.supplyModeSnapshot !== 'IRAN_STOCK') {
         throw new ProductVariantOrderItemError(
           'این تراکنش فقط برای تنوع محصول موجود در ایران است.',
@@ -167,6 +168,9 @@ export async function createFutureIranStockVariantOrder(
       throw new ProductVariantOrderItemError('جمع مبلغ سفارش خارج از محدوده امن است.', 409, 'ORDER_TOTAL_OUT_OF_RANGE');
     }
 
+    assertExpectedPrice(expectedTotalToman, totalToman.toString());
+    const resolvedCustomer = customerResolver ? await customerResolver(tx) : null;
+    const resolvedCustomerId = resolvedCustomer?.id || customerId;
     const finalOrderCode = normalizedOrderCode || requiredKey(orderCodeFactory?.(), 'شماره سفارش');
     const created = await tx.order.create({
       data: {

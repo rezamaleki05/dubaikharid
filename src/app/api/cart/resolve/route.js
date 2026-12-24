@@ -1,3 +1,6 @@
+import { resolveCartPricing } from '@/lib/cartPricing';
+import { getPricingSettings } from '@/lib/settings';
+import { resolveLaptopPrice } from '@/lib/discountPricing';
 import { NextResponse } from 'next/server';
 import { cartItemKey, CART_ITEM_TYPES, MAX_PRODUCT_QUANTITY } from '@/lib/clientCollectionState';
 import { prisma } from '@/lib/prisma';
@@ -69,7 +72,7 @@ export async function POST(request) {
         where: { id: { in: laptopIds } },
         select: {
           id: true, name: true, brand: true, model: true, cpu: true, ram: true, storage: true,
-          priceToman: true, weightKg: true, image: true, status: true, archivedAt: true, reservedOrderId: true,
+          priceToman: true, discountPolicy: true, weightKg: true, image: true, status: true, archivedAt: true, reservedOrderId: true,
         },
       }) : [],
       directProductLines.length ? resolvePublicProductCartLines(prisma, directProductLines, { forWishlist: body.purpose === 'wishlist' }) : [],
@@ -92,7 +95,8 @@ export async function POST(request) {
       }
       const laptop = laptopsById.get(item.id);
       if (!laptop) return { ...item, available: false, authoritative: true, code: 'NOT_FOUND' };
-      const available = laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
+      let pricing = null; try { pricing = resolveLaptopPrice(laptop); } catch {}
+      const available = Boolean(pricing) && laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
       return {
         ...item,
         available,
@@ -102,13 +106,16 @@ export async function POST(request) {
         brand: laptop.brand || '',
         spec: [laptop.model, laptop.cpu, laptop.ram, laptop.storage].filter(Boolean).join(' | '),
         image: laptop.image || '',
-        priceToman: laptop.priceToman ? Number(laptop.priceToman) : null,
+        priceToman: pricing ? Number(pricing.finalPriceToman) : null,
+        pricing,
         weight: laptop.weightKg ? Number(laptop.weightKg) : null,
         laptopId: laptop.id,
       };
     });
 
-    return NextResponse.json({ data: { items: resolved } });
+    const pricingSettings = resolved.some(x=>x.supplyMode==='EXTERNAL_DUBAI' && x.available) ? await getPricingSettings() : null;
+    const groups = resolveCartPricing(resolved, pricingSettings);
+    return NextResponse.json({ data: { items: resolved, pricingGroups: groups } });
   } catch (error) {
     if (error?.message === 'INVALID_INPUT') return NextResponse.json({ error: 'اقلام درخواست معتبر نیستند.' }, { status: 400 });
     console.error('Error resolving cart items:', error);

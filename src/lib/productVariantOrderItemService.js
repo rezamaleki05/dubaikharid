@@ -60,6 +60,7 @@ export async function buildProductVariantOrderItemSnapshot(
     productId,
     variantId,
     settings: pricingContext?.settings || null,
+    now: pricingContext?.now || new Date(),
   });
   const snapshot = buildProductVariantOrderItemSnapshotFromData({
     product: variant.product,

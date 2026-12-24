@@ -1,3 +1,4 @@
+import { publicPricing } from './discountPricing.js';
 import { publicProductHref } from './productUrl.js';
 import { cartItemKey } from './clientCollectionState.js';
 import { buildSelectedOptionsSnapshot } from './productVariantOrderItemDomain.js';
@@ -78,7 +79,7 @@ export function serializeResolvedProductCartLine({ product, variant, pricing, qu
   const inventoryAvailable = variant.inventory
     ? Math.max(0, variant.inventory.stock - variant.inventory.reserved)
     : null;
-  let code = null;
+  let code = pricing.requiresPriceReview ? 'PRICE_REVIEW_REQUIRED' : null;
   if (product.supplyMode === 'IRAN_STOCK' && !variant.inventory) code = 'INVENTORY_NOT_INITIALIZED';
   else if (product.supplyMode === 'IRAN_STOCK' && inventoryAvailable < quantity) code = 'INSUFFICIENT_STOCK';
   const selectedColor = options.find(option => option.attributeCode === 'color')?.labelFa || null;
@@ -118,6 +119,7 @@ export function serializeResolvedProductCartLine({ product, variant, pricing, qu
       options,
     },
     pricing: {
+      ...publicPricing(pricing),
       currencySource: pricing.currencySource,
       basePrice: pricing.basePrice,
       discountPercent: pricing.discountPercent,
@@ -132,7 +134,7 @@ export function serializeResolvedProductCartLine({ product, variant, pricing, qu
   };
 }
 
-export function resolveProductCartLineFromData({ product, line, settings = null }) {
+export function resolveProductCartLineFromData({ product, line, settings = null, now = new Date() }) {
   if (product?.status && product.status !== 'active') throw unavailable('این محصول در حال حاضر قابل خرید نیست.', 'PRODUCT_UNAVAILABLE');
   const variant = resolveProductCartVariantFromData({
     product,
@@ -140,7 +142,7 @@ export function resolveProductCartLineFromData({ product, line, settings = null 
     selectedColor: line.selectedColor,
     selectedSize: line.selectedSize,
   });
-  const pricing = resolveProductVariantPriceFromData({ product, variant, settings });
+  const pricing = resolveProductVariantPriceFromData({ product, variant, settings, now });
   return serializeResolvedProductCartLine({
     product,
     variant,
