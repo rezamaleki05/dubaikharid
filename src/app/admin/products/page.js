@@ -1,4 +1,5 @@
 'use client';
+import AdminDiscountSummary from '@/components/pricing/AdminDiscountSummary';
 
 import React, { useCallback, useEffect, useState } from 'react';
 import AdminShell, { useAdminShellData } from '@/components/admin/AdminShell';
@@ -6,6 +7,7 @@ import { useAdminAccess } from '@/components/admin/AdminAccessProvider';
 import AdminProductConfigurator from '@/components/admin/products/AdminProductConfigurator';
 import { ADMIN_PERMISSIONS } from '@/lib/adminPermissions';
 import { useSiteSettings } from '@/context/SiteSettingsContext';
+import {resolveProductVariantPriceFromData} from '@/lib/productSupplyPricingDomain';
 import { calculateProductPricing } from '@/lib/pricing';
 import styles from './Products.module.css';
 
@@ -47,6 +49,7 @@ export default function AdminProductsPage() {
   const [productConfigurator, setProductConfigurator] = useState(null);
   const [adminProducts, setAdminProducts] = useState([]);
   const [productSearchQuery, setProductSearchQuery] = useState('');
+  const [discountState,setDiscountState]=useState('ANY');
   const [productStatusFilter, setProductStatusFilter] = useState('همه');
   const [productBrandFilter, setProductBrandFilter] = useState('همه');
   const [productCategoryFilter, setProductCategoryFilter] = useState('همه');
@@ -63,6 +66,7 @@ export default function AdminProductsPage() {
     setIsLoadingProducts(true);
     setProductsError('');
     const params = new URLSearchParams({ page: String(requestedPage), limit: '20' });
+    if(discountState!=='ANY')params.set('discountState',discountState);
     if (productSearchQuery.trim()) params.set('search', productSearchQuery.trim());
     if (productStatusFilter !== 'همه') params.set('status', productStatusFilter);
     if (productBrandFilter !== 'همه') params.set('brandId', productBrandFilter);
@@ -83,7 +87,7 @@ export default function AdminProductsPage() {
     } finally {
       setIsLoadingProducts(false);
     }
-  }, [productBrandFilter, productCategoryFilter, productSearchQuery, productStatusFilter, productStoreFilter]);
+  }, [discountState, productBrandFilter, productCategoryFilter, productSearchQuery, productStatusFilter, productStoreFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => loadProducts(1), 250);
@@ -201,7 +205,11 @@ export default function AdminProductsPage() {
                 const priceAed = getProductAedPrice(prod);
                 const weight = parseFloat(getProductWeight(prod)) || 1.0;
                 let pricing;
-                try { pricing = calculateProductPricing({ priceAed, weight }, siteCtxSettings); } catch { return null; }
+                try {
+                  const chosen=prod.variants?.find(v=>v.isActive) || null;
+                  const resolved=resolveProductVariantPriceFromData({product:prod,variant:chosen,settings:siteCtxSettings});
+                  pricing=prod.supplyMode==='IRAN_STOCK'?{billableWeight:weight,shippingAed:0,commissionAed:0,exchangeRate:0,totalToman:Number(resolved.finalPriceToman),commissionPercent:0}:calculateProductPricing({priceAed:resolved.discountedBasePrice,weight},siteCtxSettings);
+                } catch { return null; }
                 return {
                   priceAed,
                   weight,
@@ -285,6 +293,7 @@ export default function AdminProductsPage() {
                   style={{ flex: 1, padding: '8px 14px', background: 'var(--admin-light-control-bg, rgba(255,255,255,0.04))', border: '1px solid var(--admin-light-border, rgba(255,255,255,0.08))', borderRadius: '8px', color: 'var(--admin-white)', fontSize: '12.5px', outline: 'none' }}
                 />
                 
+                <label>تخفیف <select aria-label="فیلتر تخفیف" value={discountState} onChange={e=>setDiscountState(e.target.value)}>{[['ANY','همه محصولات'],['HAS','دارای تخفیف'],['NONE','بدون تخفیف'],['ACTIVE','تخفیف فعال'],['SCHEDULED','تخفیف زمان‌بندی‌شده'],['EXPIRED','تخفیف منقضی‌شده']].map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
                 <select
                   value={productStatusFilter || ""}
                   onChange={e => setProductStatusFilter(e.target.value)}
@@ -379,7 +388,7 @@ export default function AdminProductsPage() {
                             <td style={{ padding: '12px 16px', color: 'var(--admin-light-muted, #8b92a5)' }}>
                               <span style={{ background: 'var(--admin-light-surface-muted, rgba(255,255,255,0.03))', padding: '2px 6px', borderRadius: '4px', fontSize: '10px' }}>{store}</span>
                             </td>
-                            <td style={{ padding: '12px 16px', color: 'var(--admin-white)', fontWeight: 'bold' }}>{priceAed} AED</td>
+                            <td style={{ padding: '12px 16px', color: 'var(--admin-white)', fontWeight: 'bold' }}>{p.supplyMode === 'IRAN_STOCK' ? `${Number(p.priceToman).toLocaleString('fa-IR')} تومان` : `${priceAed} AED`}<br/><AdminDiscountSummary entity={p} /></td>
                             <td style={{ padding: '12px 16px', color: 'var(--admin-light-text, #c0c8d8)' }}>{weight} kg</td>
                             <td style={{ padding: '12px 16px' }}>
                               <span style={{

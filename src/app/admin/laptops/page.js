@@ -1,4 +1,7 @@
 'use client';
+import AdminDiscountSummary from '@/components/pricing/AdminDiscountSummary';
+import DiscountEditor from '@/components/pricing/DiscountEditor';
+import {resolveLaptopPrice} from '@/lib/discountPricing';
 import LaptopTelegramStatus from '@/components/admin/telegram/LaptopTelegramStatus';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -71,6 +74,7 @@ function StockLaptopsContent() {
       ram: String(product.ram || '').replace(/\s*GB$/i, ''), gpu: product.gpu || '',
       isTouchscreen: product.isTouchscreen ?? null, displayResolution: product.displayResolution || '',
       screenSize: String(product.screen || '').replace(/[^\d.]/g, ''), weight: product.weight ? String(product.weight) : '',
+      discountPolicy: product.discountPolicy ?? null,
       sellingPrice: product.priceToman ? String(product.priceToman) : '', customerNotes: product.description || '',
       stockStatus: product.stockStatus || 'available', internalSku: product.internalSku || '',
     };
@@ -152,8 +156,10 @@ function StockLaptopsContent() {
       'حافظه اصلی',
       'کارت گرافیک (GPU)',
       'قیمت خرید (درهم)',
-      'قیمت فروش (تومان)',
-      'سود (تومان)',
+      'قیمت اصلی فروش (تومان)',
+      'قیمت موثر فروش (تومان)',
+      'صرفه‌جویی مشتری (تومان)',
+      'حاشیه فعلی فروش (تومان)',
       'وضعیت موجودی'
     ];
     const csvRows = [headers.join(',')];
@@ -170,7 +176,8 @@ function StockLaptopsContent() {
       const extraVal = parseFloat(parsed.extraCosts) || 0;
       const costDirhams = buyingVal + extraVal;
       const costToman = costDirhams * aedRate;
-      const profitToman = priceToman - costToman;
+      const effectivePrice = Number(resolveLaptopPrice({priceToman:String(priceToman),discountPolicy:p.discountPolicy}).finalPriceToman);
+      const profitToman = effectivePrice - costToman;
 
       const statusValue = p.stockStatus || 'available';
       let statusText = 'موجود';
@@ -188,6 +195,8 @@ function StockLaptopsContent() {
         parsed.gpu,
         buyingVal,
         Math.round(priceToman),
+        Math.round(effectivePrice),
+        Math.round(priceToman-effectivePrice),
         Math.round(profitToman),
         statusText
       ];
@@ -337,7 +346,8 @@ function StockLaptopsContent() {
   const extraVal = parseFloat(laptopForm.extraCosts) || 0;
   const sellingVal = parseFloat(laptopForm.sellingPrice) || 0;
   const calculatedCostToman = (buyingVal + extraVal) * aedRate;
-  const calculatedProfit = sellingVal - calculatedCostToman;
+  let effectiveSelling = sellingVal; try { effectiveSelling = Number(resolveLaptopPrice({priceToman: laptopForm.sellingPrice, discountPolicy: laptopForm.discountPolicy}).finalPriceToman); } catch {}
+  const calculatedProfit = effectiveSelling - calculatedCostToman;
 
   const fmtToman = (value) => Math.round(parseFloat(value)).toLocaleString('fa-IR');
 
@@ -616,7 +626,7 @@ function StockLaptopsContent() {
                             <td style={{ padding: '18px 10px', fontSize: '11.5px', color: 'var(--admin-light-text, #c4c8d4)' }}>{parsedSpecs.cpu}</td>
                             <td style={{ padding: '18px 10px', fontSize: '11.5px', color: 'var(--admin-light-muted, #8b92a5)' }}>{parsedSpecs.gpu}</td>
                             <td style={{ padding: '18px 10px', fontWeight: '700', color: 'var(--admin-white)', fontSize: '12.5px', textAlign: 'left', fontFamily: 'var(--font-vazirmatn)' }}>
-                              {Math.round(priceToman).toLocaleString('fa-IR')}
+                              {Math.round(priceToman).toLocaleString('fa-IR')}<br/><AdminDiscountSummary kind="laptop" entity={laptop} />
                             </td>
                             <td style={{ padding: '18px 10px', textAlign: 'center' }}>
                               <span 
@@ -1339,7 +1349,8 @@ function StockLaptopsContent() {
                   />
                 </div>
 
-                {/* Profit Green box exactly matching mockup math */}
+                <DiscountEditor originalPrice={laptopForm.sellingPrice} currency="TOMAN" value={laptopForm.discountPolicy} onChange={value => setLaptopForm(prev => ({...prev, discountPolicy:value}))} />
+                {/* Margin preview uses the effective selling price; procurement stays intact. */}
                 <div className={styles.profitContainer}>
                   <span className={styles.profitLabel}>سود (تومان)</span>
                   <div className={styles.profitVal}>

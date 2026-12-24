@@ -1,4 +1,5 @@
 'use client';
+import DiscountEditor from '@/components/pricing/DiscountEditor';
 import { exactProductSourceInput, productSourceLink, officialSourceDomainWarning } from '@/lib/productSourceDomain';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -24,6 +25,7 @@ const EMPTY_FORM = {
   originalLink: '',
   gender: '',
   discountPercent: '0',
+  discountPolicy: null,
   hasDiscount: false,
   isBestSeller: false,
   status: 'active',
@@ -93,6 +95,7 @@ function blankDraft(existing = null) {
     priceAedOverride: existing?.priceAedOverride ?? '',
     priceTomanOverride: existing?.priceTomanOverride ?? '',
     discountPercentOverride: existing?.discountPercentOverride ?? '',
+    discountPolicy: existing?.discountPolicy ?? null,
     weightOverride: existing?.weightOverride ?? '',
     inventory: {
       stock: existing?.inventory?.stock ?? '0',
@@ -145,6 +148,7 @@ function initialForm(product, seed) {
       gender: product.gender || '',
       discountPercent: String(product.discountPercent ?? 0),
       hasDiscount: Boolean(product.hasDiscount),
+      discountPolicy: product.discountPolicy ?? null,
       isBestSeller: Boolean(product.isBestSeller),
       status: product.status || 'active',
     };
@@ -292,7 +296,7 @@ function DynamicAttributeField({ assignment, value, onChange }) {
   );
 }
 
-function VariantEditor({ row, draft, onChange, supplyMode }) {
+function VariantEditor({ row, draft, onChange, supplyMode, parentPrice, parentPolicy, parentLegacyPercent, parentWeight }) {
   const set = (field, value) => onChange({ ...draft, [field]: value });
   const setInventory = (field, value) => onChange({
     ...draft,
@@ -306,6 +310,7 @@ function VariantEditor({ row, draft, onChange, supplyMode }) {
         </div>
         {draft.id && <span className={styles.preserved}>شناسه موجود حفظ می‌شود</span>}
       </div>
+      <DiscountEditor variant currency={supplyMode === 'EXTERNAL_DUBAI' ? 'AED' : 'TOMAN'} originalPrice={(supplyMode === 'EXTERNAL_DUBAI' ? draft.priceAedOverride : draft.priceTomanOverride) || parentPrice} value={draft.discountPolicy} parentPolicy={parentPolicy} parentPrice={parentPrice} parentLegacyPercent={parentLegacyPercent} weight={draft.weightOverride || parentWeight} legacyPercent={draft.discountPercentOverride === '' ? null : draft.discountPercentOverride} onChange={value => set('discountPolicy', value)} />
       <div className={styles.variantFields}>
         <label>
           <span>SKU اختیاری</span>
@@ -580,6 +585,7 @@ export default function AdminProductConfigurator({
           priceAedOverride: draft.priceAedOverride === '' ? null : draft.priceAedOverride,
           priceTomanOverride: draft.priceTomanOverride === '' ? null : draft.priceTomanOverride,
           discountPercentOverride: draft.discountPercentOverride === '' ? null : draft.discountPercentOverride,
+          discountPolicy: draft.discountPolicy ?? null,
           weightOverride: draft.weightOverride === '' ? null : draft.weightOverride,
           inventory: null,
         };
@@ -612,6 +618,7 @@ export default function AdminProductConfigurator({
         gender: form.gender || null,
         discountPercent: form.hasDiscount ? Number(form.discountPercent) : 0,
         hasDiscount: form.hasDiscount,
+        discountPolicy: form.discountPolicy ?? null,
         isBestSeller: form.isBestSeller,
         status: form.status,
       };
@@ -718,10 +725,11 @@ export default function AdminProductConfigurator({
             <div className={styles.threeColumns}>
               <label><span>{form.supplyMode === 'EXTERNAL_DUBAI' ? 'قیمت پایه (AED) *' : 'قیمت پایه (تومان) *'}</span><input className={styles.input} required type="number" min="1" step={form.supplyMode === 'EXTERNAL_DUBAI' ? '0.01' : '1'} value={form.supplyMode === 'EXTERNAL_DUBAI' ? form.priceAed : form.priceToman} onChange={event => setForm({ ...form, [form.supplyMode === 'EXTERNAL_DUBAI' ? 'priceAed' : 'priceToman']: event.target.value })} /></label>
               <label><span>وزن پایه (کیلوگرم) *</span><input className={styles.input} required type="number" min="0.01" step="any" value={form.weight} onChange={event => setForm({ ...form, weight: event.target.value })} /></label>
-              <label><span>درصد تخفیف</span><input className={styles.input} disabled={!form.hasDiscount} type="number" min="0" max="100" value={form.discountPercent} onChange={event => setForm({ ...form, discountPercent: event.target.value })} /></label>
+              <label><span>درصد تخفیف</span><input className={styles.input} disabled={Boolean(form.discountPolicy) || !form.hasDiscount} type="number" min="0" max="100" value={form.discountPercent} onChange={event => setForm({ ...form, discountPercent: event.target.value })} /></label>
             </div>
+            <DiscountEditor currency={form.supplyMode === 'EXTERNAL_DUBAI' ? 'AED' : 'TOMAN'} originalPrice={form.supplyMode === 'EXTERNAL_DUBAI' ? form.priceAed : form.priceToman} value={form.discountPolicy} legacyPercent={form.hasDiscount ? form.discountPercent : 0} weight={form.weight} onChange={value => setForm(previous => ({...previous, discountPolicy: value}))} />
             <div className={styles.checkRow}>
-              <label><input type="checkbox" checked={form.hasDiscount} onChange={event => setForm({ ...form, hasDiscount: event.target.checked })} /> دارای تخفیف</label>
+              <label><input type="checkbox" disabled={Boolean(form.discountPolicy)} checked={form.hasDiscount} onChange={event => setForm({ ...form, hasDiscount: event.target.checked })} /> دارای تخفیف</label>
               <label><input type="checkbox" checked={form.isBestSeller} onChange={event => setForm({ ...form, isBestSeller: event.target.checked })} /> پرفروش</label>
             </div>
           </section>
@@ -753,7 +761,7 @@ export default function AdminProductConfigurator({
                 return (
                   <div className={selected ? styles.variantSelected : styles.variantRow} key={row.key}>
                     {axes.length > 0 && <label className={styles.variantToggle}><input type="checkbox" checked={selected} onChange={() => setSelectedKeys(previous => selected ? previous.filter(key => key !== row.key) : [...previous, row.key])} /><span>{row.labels.join(' / ')}</span></label>}
-                    {selected && <VariantEditor row={row} draft={draft} supplyMode={form.supplyMode} onChange={next => setDrafts(previous => ({ ...previous, [row.key]: next }))} />}
+                    {selected && <VariantEditor row={row} draft={draft} parentPrice={form.supplyMode === 'EXTERNAL_DUBAI' ? form.priceAed : form.priceToman} parentPolicy={form.discountPolicy} parentLegacyPercent={form.hasDiscount ? form.discountPercent : 0} parentWeight={form.weight} supplyMode={form.supplyMode} onChange={next => setDrafts(previous => ({ ...previous, [row.key]: next }))} />}
                   </div>
                 );
               })}

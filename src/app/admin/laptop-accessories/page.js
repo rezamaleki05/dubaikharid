@@ -1,4 +1,6 @@
 "use client";
+import AdminDiscountSummary from "@/components/pricing/AdminDiscountSummary";
+import DiscountEditor from "@/components/pricing/DiscountEditor";
 /* eslint-disable @next/next/no-img-element */
 import { upload as uploadBlob } from "@vercel/blob/client";
 import { useCallback, useEffect, useState } from "react";
@@ -61,11 +63,12 @@ function fromRow(p) {
     ),
     offers: p.variants
       .filter((v) => v.accessoryOffer)
-      .map((v) => ({
+      .map((v, index) => ({
         ...v.accessoryOffer,
         isActive: v.isActive,
-        isDefault: v.isDefault,
+        isDefault: index === 0,
         price: String(v.priceTomanOverride || ""),
+        discountPolicy: v.discountPolicy ?? null,
         stock: v.inventory?.stock || 0,
         sku: v.sku || "",
         manufactureDate: v.accessoryOffer.manufactureDate?.slice(0, 10) || "",
@@ -427,7 +430,7 @@ function Content() {
                       <td>
                         {prices.length
                           ? `${Math.min(...prices).toLocaleString("fa-IR")} – ${Math.max(...prices).toLocaleString("fa-IR")}`
-                          : "—"}
+                          : "—"}<br/><AdminDiscountSummary entity={p} />
                       </td>
                       <td>
                         {p.status === "active" ? "منتشرشده" : "پنهان"} /{" "}
@@ -645,6 +648,7 @@ function Content() {
                     />
                     انتخاب پیش‌فرض در صورت موجودی
                   </label>
+                  <DiscountEditor originalPrice={o.price} value={o.discountPolicy} currency="TOMAN" onChange={value => setOffer(i, "discountPolicy", value)} />
                   <div className={styles.fields}>
                     {[
                       ["price", "قیمت تومان"],
