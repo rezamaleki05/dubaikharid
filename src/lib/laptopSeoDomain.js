@@ -1,3 +1,4 @@
+import { resolveLaptopPrice } from './discountPricing.js';
 import { laptopDisplayName, laptopIdentityName } from './laptopIdentity.js';
 import { meaningfulSearchTerms, normalizeSearchText, searchTokens } from './searchNormalization.js';
 
@@ -42,8 +43,9 @@ export function isPublicLaptopUnit(laptop) {
     && laptopModelIdentity(laptop.brand, laptop.model, laptop.series));
 }
 
-export function isSellableLaptopUnit(laptop) {
-  return laptop?.status === 'AVAILABLE'
+export function isSellableLaptopUnit(laptop, now = new Date()) {
+  let validPrice=false;try{validPrice=BigInt(resolveLaptopPrice(laptop, now).finalPriceToman)>0n}catch{}
+  return validPrice && laptop?.status === 'AVAILABLE'
     && !laptop.archivedAt
     && !laptop.reservedOrderId
     && Number(laptop.priceToman) > 0
@@ -60,8 +62,9 @@ export function publicImageList(laptop) {
   return [...new Set(images)];
 }
 
-function serializeUnit(laptop) {
+function serializeUnit(laptop, now) {
   const images = publicImageList(laptop);
+  let pricing = null; try { pricing = resolveLaptopPrice(laptop, now); } catch {}
   return {
     id: laptop.id,
     brand: String(laptop.brand || '').trim(),
@@ -88,7 +91,9 @@ function serializeUnit(laptop) {
     accessories: laptop.accessories && typeof laptop.accessories === 'object' ? laptop.accessories : null,
     condition: laptop.condition || null,
     description: laptop.description || null,
-    priceToman: String(laptop.priceToman),
+    priceToman: pricing?.finalPriceToman || String(laptop.priceToman),
+    originalPriceToman: pricing?.originalFinalPriceToman || String(laptop.priceToman),
+    pricing,
     image: images[0] || '/images/product-placeholder.svg',
     images,
     updatedAt: laptop.updatedAt,
@@ -96,23 +101,23 @@ function serializeUnit(laptop) {
     category: 'electronics',
     store: 'انبار ایران',
     status: laptop.status,
-    inStock: isSellableLaptopUnit(laptop),
-    available: isSellableLaptopUnit(laptop),
+    inStock: isSellableLaptopUnit(laptop, now),
+    available: isSellableLaptopUnit(laptop, now),
   };
 }
 
-export function buildLaptopModelGroups(laptops) {
+export function buildLaptopModelGroups(laptops, now = new Date()) {
   const grouped = new Map();
   for (const laptop of laptops || []) {
     if (!isPublicLaptopUnit(laptop)) continue;
     const identity = laptopModelIdentity(laptop.brand, laptop.model, laptop.series);
     const units = grouped.get(identity) || [];
-    units.push(serializeUnit(laptop));
+    units.push(serializeUnit(laptop, now));
     grouped.set(identity, units);
   }
 
   const groups = [...grouped.entries()].map(([identity, units]) => {
-    units.sort((left, right) => Number(left.priceToman) - Number(right.priceToman) || left.id.localeCompare(right.id));
+    units.sort((left, right) => {const l=/^\d+$/.test(left.priceToman)?BigInt(left.priceToman):0n,r=/^\d+$/.test(right.priceToman)?BigInt(right.priceToman):0n;return (l<r?-1:l>r?1:0)||left.id.localeCompare(right.id)});
     const representative = units.find(unit => unit.image !== '/images/product-placeholder.svg') || units[0];
     const availableUnits = units.filter(unit => unit.available);
     const prices = availableUnits.map(unit => BigInt(unit.priceToman));
@@ -133,6 +138,7 @@ export function buildLaptopModelGroups(laptops) {
       lowPriceToman: lowPrice?.toString() ?? null,
       highPriceToman: highPrice?.toString() ?? null,
       priceVaries: lowPrice !== highPrice,
+      startingPricing: availableUnits[0]?.pricing ? {...availableUnits[0].pricing, nextPriceChangeAt: availableUnits.map(u=>u.pricing?.nextPriceChangeAt).filter(Boolean).sort()[0]||null} : null,
       availableCount: availableUnits.length,
       available: availableUnits.length > 0,
       updatedAt: units.reduce((latest, unit) => unit.updatedAt > latest ? unit.updatedAt : latest, units[0].updatedAt),

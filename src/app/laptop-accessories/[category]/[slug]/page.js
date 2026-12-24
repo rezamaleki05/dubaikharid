@@ -55,6 +55,7 @@ export default async function AccessoryPage({ params }) {
       "@type": "Offer",
       url: absoluteUrl(p.publicHref),
       sku: v.sku || undefined,
+      ...(v.pricing?.discountEndsAt ? {priceValidUntil:v.pricing.discountEndsAt.slice(0,10)} : {}),
       priceCurrency: "IRR",
       price: (BigInt(v.priceTomanOverride) * 10n).toString(),
       availability: `https://schema.org/${v.available > 0 ? "InStock" : "OutOfStock"}`,

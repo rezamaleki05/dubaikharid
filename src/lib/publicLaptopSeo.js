@@ -1,3 +1,4 @@
+import { getPricingClock } from './pricingClock';
 import 'server-only';
 
 import { laptopPath } from './laptopUrl';
@@ -30,6 +31,7 @@ export const PUBLIC_LAPTOP_MODEL_SELECT = Object.freeze({
   accessories: true,
   condition: true,
   priceToman: true,
+  discountPolicy: true,
   image: true,
   images: true,
   description: true,
@@ -50,7 +52,7 @@ export const getPublicLaptopModelGroups = cache(async () => {
     select: PUBLIC_LAPTOP_MODEL_SELECT,
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
   });
-  return buildLaptopModelGroups(laptops);
+  return buildLaptopModelGroups(laptops, getPricingClock());
 });
 
 export const getPublicLaptopModelBySlug = cache(async slug => {

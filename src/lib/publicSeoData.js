@@ -1,3 +1,4 @@
+import { getPricingClock } from './pricingClock';
 import 'server-only';
 import { laptopDisplayName } from './laptopIdentity.js';
 
@@ -17,7 +18,8 @@ export const getSeoProduct = cache(async id => {
       accessoryProfile: { select: { categorySlug: true } },
       status: true, id: true, slug: true, nameFa: true, nameEn: true, description: true, image: true,
       priceAed: true, priceToman: true, supplyMode: true, weight: true,
-      discountPercent: true, hasDiscount: true, updatedAt: true,
+      discountPercent: true,
+  discountPolicy: true, hasDiscount: true, updatedAt: true,
       images: {
         where: { colorOptionId: null },
         orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
@@ -33,6 +35,7 @@ export const getSeoProduct = cache(async id => {
           priceAedOverride: true,
           priceTomanOverride: true,
           discountPercentOverride: true,
+      discountPolicy: true,
           weightOverride: true,
           inventory: { select: { stock: true, reserved: true } },
         },
@@ -43,7 +46,7 @@ export const getSeoProduct = cache(async id => {
     const settings = product.supplyMode === 'EXTERNAL_DUBAI' ? await getPricingSettings() : null;
     const pricedVariants = product.variants.flatMap(variant => {
       try {
-        return [{ ...resolveProductVariantPriceFromData({ product, variant, settings }), available: product.status === 'active' && (product.supplyMode === 'EXTERNAL_DUBAI' || Boolean(variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)) }];
+        return [{ ...resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }), available: !resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }).requiresPriceReview && product.status === 'active' && (product.supplyMode === 'EXTERNAL_DUBAI' || Boolean(variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)) }];
       } catch {
         return [];
       }
@@ -60,6 +63,7 @@ export const getSeoProduct = cache(async id => {
       image: getProductCoverImage(product, null),
       inStock,
       availableOfferCount: purchasable.length,
+      priceValidUntil: purchasable.length && purchasable.every(p=>p.discountEndsAt && p.discountEndsAt === purchasable[0].discountEndsAt) ? purchasable[0].discountEndsAt.slice(0,10) : null,
       seoPriceRange: lowPrice === null ? null : {
         lowPriceToman: lowPrice.toString(),
         highPriceToman: highPrice.toString(),

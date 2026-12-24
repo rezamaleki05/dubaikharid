@@ -72,6 +72,7 @@ export default async function ProductSeoLayout({ children, params }) {
         availability: item.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       } : {
         '@type': 'Offer',
+        ...(item.priceValidUntil ? {priceValidUntil:item.priceValidUntil} : {}),
         url: absoluteUrl(productPath(item.id)),
         priceCurrency: 'IRR',
         price: (BigInt(item.seoPriceRange.lowPriceToman) * 10n).toString(),
