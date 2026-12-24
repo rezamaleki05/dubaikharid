@@ -45,6 +45,7 @@ function displaySnapshot(item) {
     spec: cleanText(source?.spec, 500),
     image: cleanText(source?.image || source?.img, 2048),
     originalLink: cleanText(source?.originalLink || source?.link, 2048),
+    finalPriceToman: finiteNumber(source?.finalPriceToman ?? source?.pricing?.finalPriceToman),
     priceAed: finiteNumber(source?.priceAed),
     priceToman: finiteNumber(source?.priceToman ?? source?.price),
     weight: finiteNumber(source?.weight ?? source?.weightKg),

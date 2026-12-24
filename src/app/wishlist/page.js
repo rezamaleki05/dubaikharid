@@ -1,4 +1,5 @@
 'use client';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import { publicProductHref } from '@/lib/productUrl';
 import { useSiteSettings, getProductTomanPrice } from '@/context/SiteSettingsContext';
 
@@ -47,7 +48,7 @@ export default function WishlistPage() {
                 const tomanPrice = getProductTomanPrice(item, settings);
                 const isAccessory = item.publicHref?.startsWith('/laptop-accessories/');
                 return (
-                  <div 
+                  <div
                     key={item.key}
                     className={styles.wishItemCard}
                     onClick={() => { if (!item.unavailable || isAccessory) router.push(publicProductHref(item)); }}
@@ -55,14 +56,10 @@ export default function WishlistPage() {
                     <div className={`${styles.imageWrap} ${item.type === 'PRODUCT' ? styles.catalogImageWrap : ''}`}>
                       <img src={item.image || item.img} alt={item.name} className={`${styles.productImg} ${item.type === 'PRODUCT' ? styles.catalogProductImg : ''}`} />
                       <span className={styles.storeBadge}>{item.store}</span>
-                      {item.discountPercent && item.discountPercent > 0 && (
-                        <div style={{ position: 'absolute', top: '12px', right: '12px', background: '#ff3333', color: '#fff', fontSize: '11px', fontWeight: '850', padding: '3px 8px', borderRadius: '4px', boxShadow: '0 0 10px #ff3333', zIndex: 5, direction: 'ltr' }}>
-                          {item.discountPercent}%-
-                        </div>
-                      )}
-                      
+
+
                       {/* Unlike absolute button */}
-                      <button 
+                      <button
                         className={styles.unlikeBtn}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -81,22 +78,9 @@ export default function WishlistPage() {
                       <h3 className={styles.productName}>{isAccessory ? <Link href={publicProductHref(item)}>{item.name}</Link> : item.name}</h3>
                       <p className={styles.productSpec}>{item.spec || ''}</p>
                       {item.unavailable && <p style={{ color: '#d93025', fontSize: '12px', fontWeight: '700' }}>این کالا در حال حاضر قابل سفارش نیست.</p>}
-                      
+
                       <div className={styles.priceRow}>
-                        {item.discountPercent && item.discountPercent > 0 ? (
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-start', width: '100%' }}>
-                            <span style={{ fontSize: '12px', textDecoration: 'line-through', color: '#8b92a5' }}>{fmtToman(tomanPrice)} تومان</span>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                              <span className={styles.priceToman} style={{ color: '#ff3333' }}>{fmtToman(tomanPrice * (1 - item.discountPercent / 100))} تومان</span>
-                              <span style={{ fontSize: '11px', color: '#ff3333', fontWeight: '600' }}>تحویل درب منزل</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <span className={styles.priceLabel}>قیمت تحویلی:</span>
-                            <span className={styles.priceToman}>{fmtToman(tomanPrice)} تومان</span>
-                          </>
-                        )}
+                        <PriceDisplay pricing={item.pricing || {finalPriceToman:tomanPrice}} available={!item.unavailable} />
                       </div>
 
                       <button className={styles.cartBtn} disabled={item.unavailable && !isAccessory}>

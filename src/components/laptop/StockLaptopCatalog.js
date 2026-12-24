@@ -1,3 +1,4 @@
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import { laptopPath } from '@/lib/laptopUrl';
 import Link from 'next/link';
 import styles from '@/app/stock-laptops/StockLaptops.module.css';
@@ -21,7 +22,7 @@ export default function StockLaptopCatalog({ groups }) {
               </p>
               <div className={styles.priceRow}>
                 <span className={styles.priceToman}>
-                  {group.priceVaries ? 'از ' : ''}{fmtToman(group.lowPriceToman)} تومان
+                  <PriceDisplay pricing={group.startingPricing || {finalPriceToman:group.lowPriceToman}} starting={group.priceVaries} />
                 </span>
               </div>
               <span className={styles.cartBtn}>مشاهده مشخصات و انتخاب دستگاه</span>

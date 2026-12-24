@@ -1,4 +1,5 @@
 'use client';
+import {usePricingRevision} from './usePricingRevision';
 
 import { useEffect, useMemo, useState } from 'react';
 
@@ -10,9 +11,11 @@ export function usePublicCatalog({
   sale = false, bestSeller = false, limit = 24, enabled = true,
   initialCatalog = null,
 } = {}) {
+  const pricingRevision=usePricingRevision();
   const [pageState, setPageState] = useState({ filterKey: '', page: 1 });
   const [result, setResult] = useState(() => initialCatalog ? {
     key: initialCatalog.key,
+    pricingRevision:0,
     products: initialCatalog.payload.data || [],
     laptopModels: [],
     availableBrands: initialCatalog.payload.filters?.brands || [],
@@ -33,7 +36,7 @@ export function usePublicCatalog({
     if (!enabled) return undefined;
     // The server snapshot is already painted. Do not replace it with a loading
     // state or immediately fetch the same catalog again during hydration.
-    if (result.key === requestKey) return undefined;
+    if (result.key === requestKey && (result.pricingRevision || 0) === pricingRevision) return undefined;
     const controller = new AbortController();
     const params = new URLSearchParams({ page: String(page), limit: String(limit), scope, sort });
     if (category && category !== 'all') params.set('category', category);
@@ -48,7 +51,7 @@ export function usePublicCatalog({
         const payload = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(payload.error || 'دریافت محصولات با خطا مواجه شد.');
         setResult({
-          key: requestKey,
+          key: requestKey, pricingRevision,
           products: Array.isArray(payload.data) ? payload.data : [],
           laptopModels: Array.isArray(payload.laptopModels) ? payload.laptopModels : [],
           availableBrands: Array.isArray(payload.filters?.brands) ? payload.filters.brands : [],
@@ -60,12 +63,12 @@ export function usePublicCatalog({
       .catch(fetchError => {
         if (fetchError.name === 'AbortError') return;
         setResult({
-          key: requestKey, products: [], laptopModels: [], availableBrands: [], discovery: EMPTY_DISCOVERY,
+          key: requestKey, pricingRevision, products: [], laptopModels: [], availableBrands: [], discovery: EMPTY_DISCOVERY,
           pagination: EMPTY_PAGINATION, error: fetchError.message || 'دریافت محصولات با خطا مواجه شد.',
         });
       });
     return () => controller.abort();
-  }, [bestSeller, brandKey, category, enabled, limit, page, requestKey, result.key, sale, scope, search, sort, store]);
+  }, [pricingRevision, bestSeller, brandKey, category, enabled, limit, page, requestKey, result.key, result.pricingRevision, sale, scope, search, sort, store]);
 
   if (!enabled) {
     return {

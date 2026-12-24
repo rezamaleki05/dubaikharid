@@ -1,3 +1,4 @@
+import PriceDisplay from "@/components/pricing/PriceDisplay";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -21,8 +22,7 @@ export default function AccessoryCard({ product: p }) {
       <h3>{p.nameFa}</h3>
       <p dir="ltr">{p.accessoryProfile.partNumber}</p>
       <p>
-        {p.priceVaries ? "از " : ""}
-        {p.priceFrom?.toLocaleString("fa-IR")} تومان ·{" "}
+        <PriceDisplay pricing={p.startingPricing || {finalPriceToman:p.priceFrom}} starting={p.priceVaries} available={p.variants.some(v=>v.available>0)} /> ·{" "}
         {p.variants.some((v) => v.available > 0) ? "موجود" : "ناموجود"}
       </p>
       <small>

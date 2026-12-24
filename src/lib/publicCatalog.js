@@ -1,3 +1,6 @@
+import { getPricingClock } from './pricingClock';
+import { productDiscountWhere } from './discountQuery';
+import { publicPricing } from './discountPricing.js';
 import { publicProductHref } from './productUrl';
 import 'server-only';
 
@@ -54,6 +57,7 @@ export const PUBLIC_PRODUCT_SELECT = Object.freeze({
   },
   gender: true,
   discountPercent: true,
+  discountPolicy: true,
   hasDiscount: true,
   isBestSeller: true,
   createdAt: true,
@@ -69,6 +73,7 @@ export const PUBLIC_PRODUCT_SELECT = Object.freeze({
       priceAedOverride: true,
       priceTomanOverride: true,
       discountPercentOverride: true,
+      discountPolicy: true,
       weightOverride: true,
       inventory: { select: { stock: true, reserved: true } },
     },
@@ -291,7 +296,8 @@ export function publicProductCardPriceSummary(product, settings) {
       || (variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0);
     if (!available) return [];
     try {
-      return [serializePublicVariantPricing(product, variant, settings)];
+      const pricing = serializePublicVariantPricing(product, variant, settings);
+      return pricing.requiresPriceReview ? [] : [pricing];
     } catch {
       return [];
     }
@@ -309,6 +315,7 @@ export function publicProductCardPriceSummary(product, settings) {
     maximumFinalPriceToman: maximum.finalPriceToman,
     minimumOriginalPriceToman: minimum.originalFinalPriceToman,
     discountPercent: minimum.discountPercent,
+    nextPriceChangeAt: priced.map(p=>p.nextPriceChangeAt).filter(Boolean).sort()[0] || null,
     varies: minimum.finalPriceToman !== maximum.finalPriceToman,
     availableVariantCount: priced.length,
   };
@@ -355,16 +362,7 @@ function serializeInformationalAttributes(values) {
 }
 
 function serializePublicVariantPricing(product, variant, settings) {
-  const pricing = resolveProductVariantPriceFromData({ product, variant, settings });
-  if (pricing.discountPercent === 0) {
-    return { ...pricing, originalFinalPriceToman: pricing.finalPriceToman };
-  }
-  const original = resolveProductVariantPriceFromData({
-    product: { ...product, hasDiscount: false, discountPercent: 0 },
-    variant: { ...variant, discountPercentOverride: 0 },
-    settings,
-  });
-  return { ...pricing, originalFinalPriceToman: original.finalPriceToman };
+  return publicPricing(resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }));
 }
 
 export function normalizePublicCatalogOptions(options = {}) {
@@ -398,10 +396,22 @@ function publicProductWhere(options, { includeBrand = true } = {}) {
     includeBrand ? brandWhere(options.brands) : null,
     storeWhere(options.store),
     searchWhere(options.search),
-    options.sale ? { hasDiscount: true, discountPercent: { gt: 0 } } : null,
+    options.sale ? productDiscountWhere('ACTIVE') : null,
     options.bestSeller ? { isBestSeller: true } : null,
   ].filter(Boolean);
   return { ...PUBLIC_PRODUCT_VISIBILITY, ...(clauses.length ? { AND: clauses } : {}) };
+}
+
+// Effective-price sorts use a single bounded bulk pricing projection and the same engine,
+// then hydrate only the requested page. No per-product queries or independent SQL formula.
+async function pricedCatalogPage(where, options, settingsPromise) {
+  const [rows,settings]=await Promise.all([prisma.product.findMany({where,take:10001,select:{id:true,supplyMode:true,priceAed:true,priceToman:true,weight:true,hasDiscount:true,discountPercent:true,discountPolicy:true,variants:{where:{isActive:true},select:{id:true,priceAedOverride:true,priceTomanOverride:true,weightOverride:true,discountPercentOverride:true,discountPolicy:true,inventory:{select:{stock:true,reserved:true}}}}}}),settingsPromise]);
+  if(rows.length>10000)throw new Error('PRICED_SORT_CAPACITY_EXCEEDED');
+  const ranked=rows.map(p=>({id:p.id,price:publicProductCardPriceSummary(p,p.supplyMode==='EXTERNAL_DUBAI'?settings:null)}));
+  ranked.sort((a,b)=>{if(!a.price||!b.price)return a.price?-1:b.price?1:a.id.localeCompare(b.id);if(options.sort==='discount')return b.price.discountPercent-a.price.discountPercent||a.id.localeCompare(b.id);const l=BigInt(a.price.minimumFinalPriceToman),r=BigInt(b.price.minimumFinalPriceToman);const cmp=l<r?-1:l>r?1:0;return (options.sort==='price_desc'?-cmp:cmp)||a.id.localeCompare(b.id)});
+  const ids=ranked.slice((options.page-1)*options.limit,options.page*options.limit).map(x=>x.id);
+  const products=ids.length?await prisma.product.findMany({where:{...where,id:{in:ids}},select:PUBLIC_PRODUCT_SELECT}):[];
+  const byId=new Map(products.map(p=>[p.id,p]));return ids.map(id=>byId.get(id)).filter(Boolean);
 }
 
 export async function getPublicCatalog(rawOptions = {}) {
@@ -411,8 +421,9 @@ export async function getPublicCatalog(rawOptions = {}) {
   const facetWhere = publicProductWhere(options, { includeBrand: false });
   const skip = (options.page - 1) * options.limit;
 
+  const settingsPromise=getPricingSettings();
   const [products, total, brands, settings] = await Promise.all([
-    prisma.product.findMany({
+    ['price_asc','price_desc','discount'].includes(options.sort) ? pricedCatalogPage(where, options, settingsPromise) : prisma.product.findMany({
       where,
       select: PUBLIC_PRODUCT_SELECT,
       orderBy: orderByFor(options.sort),
@@ -425,16 +436,14 @@ export async function getPublicCatalog(rawOptions = {}) {
       select: { id: true, name: true, faName: true },
       orderBy: { name: 'asc' },
     }),
-    getPricingSettings(),
+    settingsPromise,
   ]);
 
   return {
-    data: products.map(product => ({
-      ...serializePublicProduct(product),
-      priceSummary: publicProductCardPriceSummary(product, product.supplyMode === 'EXTERNAL_DUBAI' ? settings : null),
-      available: (product.variants || []).some(variant => product.supplyMode === 'EXTERNAL_DUBAI'
-        || (variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)),
-    })),
+    data: products.map(product => {
+      const priceSummary=publicProductCardPriceSummary(product, product.supplyMode === 'EXTERNAL_DUBAI' ? settings : null);
+      return {...serializePublicProduct(product),priceSummary,available:Boolean(priceSummary)};
+    }),
     pagination: {
       page: options.page,
       limit: options.limit,
@@ -532,6 +541,7 @@ export async function getPublicProduct(identifier) {
           priceAedOverride: true,
           priceTomanOverride: true,
           discountPercentOverride: true,
+      discountPolicy: true,
           weightOverride: true,
           options: {
             orderBy: { attribute: { code: 'asc' } },

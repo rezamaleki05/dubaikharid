@@ -1,4 +1,5 @@
 'use client';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import { useSiteSettings, getProductCardPricing } from '@/context/SiteSettingsContext';
 
 import { useState, useEffect, Suspense } from 'react';
@@ -202,20 +203,7 @@ export function BagsAccessoriesContent({ preset = 'accessories' }) {
                         <p className={styles.productSpec}>{product.spec}</p>
                         
                         <div className={styles.priceRow}>
-                          {cardPricing.discountPercent > 0 ? (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', alignItems: 'flex-start', width: '100%' }}>
-                              <span style={{ fontSize: '12px', textDecoration: 'line-through', color: '#8b92a5' }}>{fmtToman(cardPricing.originalPriceToman)} تومان</span>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
-                                <span className={styles.priceToman} style={{ color: '#ff3333' }}>{cardPricing.varies ? 'از ' : ''}{fmtToman(cardPricing.finalPriceToman)} تومان</span>
-                                <span style={{ fontSize: '11px', color: '#ff3333', fontWeight: '600' }}>تحویل درب منزل</span>
-                              </div>
-                            </div>
-                          ) : (
-                            <>
-                              <span className={styles.priceLabel}>تحویل درب منزل:</span>
-                              <span className={styles.priceToman}>{cardPricing.varies ? 'از ' : ''}{fmtToman(cardPricing.finalPriceToman)} تومان</span>
-                            </>
-                          )}
+                          <PriceDisplay pricing={cardPricing} starting={cardPricing.varies} available={cardPricing.available} />
                         </div>
 
                         <button className={styles.cartBtn}>

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import { calculateProductPricing } from '@/lib/pricing';
+import {resolveProductVariantPriceFromData} from '@/lib/productSupplyPricingDomain';
 
 const SiteSettingsContext = createContext();
 
@@ -121,6 +122,7 @@ export function useSiteSettings() {
 
 // Global price calculation helper
 export function getProductTomanPrice(product, settings) {
+  if (product?.pricing?.finalPriceToman != null) return Number(product.pricing.finalPriceToman);
   if (product?.priceToman !== null && product?.priceToman !== undefined) {
     return Number(product.priceToman) || 0;
   }
@@ -149,24 +151,23 @@ export function getProductTomanPrice(product, settings) {
 
 export function getProductCardPricing(product, settings) {
   const summary = product?.priceSummary;
+  if(product && Object.hasOwn(product, 'priceSummary') && summary===null)return {finalPriceToman:null,originalPriceToman:null,discountPercent:0,available:false,varies:false};
   if (summary?.minimumFinalPriceToman != null) {
     return {
-      finalPriceToman: Number(summary.minimumFinalPriceToman),
-      originalPriceToman: Number(summary.minimumOriginalPriceToman ?? summary.minimumFinalPriceToman),
+      finalPriceToman: summary.minimumFinalPriceToman,
+      originalPriceToman: summary.minimumOriginalPriceToman ?? summary.minimumFinalPriceToman,
       discountPercent: Number(summary.discountPercent || 0),
+      nextPriceChangeAt: summary.nextPriceChangeAt,
       varies: summary.varies === true,
       available: Number(summary.availableVariantCount || 0) > 0,
     };
   }
-  const originalPriceToman = getProductTomanPrice(product, settings);
-  const discountPercent = Number(product?.discountPercent || 0);
-  return {
-    finalPriceToman: discountPercent > 0
-      ? originalPriceToman * (1 - discountPercent / 100)
-      : originalPriceToman,
-    originalPriceToman,
-    discountPercent,
-    varies: false,
-    available: product?.available !== false,
-  };
+  if (product?.pricing?.finalPriceToman != null) return {...product.pricing, originalPriceToman: product.pricing.originalFinalPriceToman, available: product.available !== false, varies:false};
+  try {
+    const priced = resolveProductVariantPriceFromData({product:{...product, supplyMode:product.supplyMode || (product.product_type === 'laptop_stock' ? 'IRAN_STOCK' : 'EXTERNAL_DUBAI'), hasDiscount:product.hasDiscount ?? Number(product.discountPercent)>0}, settings});
+    return {...priced,discountPercent:priced.customerDiscountPercent,originalPriceToman:priced.originalFinalPriceToman,varies:false,available:!priced.requiresPriceReview&&product.available!==false};
+  } catch {
+    const originalPriceToman = getProductTomanPrice(product, settings);
+    return {finalPriceToman:originalPriceToman,originalPriceToman,discountPercent:0,varies:false,available:false};
+  }
 }

@@ -1,4 +1,5 @@
 "use client";
+import PriceDisplay from "@/components/pricing/PriceDisplay";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
@@ -67,7 +68,7 @@ export default function AccessoryDetail({ product: p }) {
             <>
               <p aria-live="polite">
                 <strong>
-                  {Number(v.priceTomanOverride) > 0 ? `${Number(v.priceTomanOverride).toLocaleString("fa-IR")} تومان` : "قیمت معتبر ثبت نشده است"}
+                  <PriceDisplay pricing={v.pricing} details available={v.available > 0} />
                 </strong>{" "}
                 · {v.available > 0 ? `${v.available} عدد موجود` : "ناموجود؛ آخرین قیمت ثبت‌شده و غیرقابل خرید"}
               </p>
@@ -119,7 +120,8 @@ export default function AccessoryDetail({ product: p }) {
                       nameFa: p.nameFa,
                       nameEn: p.nameEn,
                       image: images[0]?.url,
-                      priceToman: v.priceTomanOverride,
+                      priceToman: v.originalPriceToman ?? v.priceTomanOverride,
+                      pricing:v.pricing,
                       supplyMode: "IRAN_STOCK",
                     });
                     setMessage(

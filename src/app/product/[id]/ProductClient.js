@@ -1,7 +1,8 @@
 'use client';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import Link from 'next/link';
 import SimilarProducts from '@/components/product/SimilarProducts';
-import { useSiteSettings, getProductTomanPrice } from '@/context/SiteSettingsContext';
+import { useSiteSettings, getProductTomanPrice, getProductCardPricing } from '@/context/SiteSettingsContext';
 
 import { use, useState, useEffect, useRef } from 'react';
 import Header from '@/components/Header';
@@ -129,9 +130,7 @@ export default function ProductClient({ params, initialProduct, recommendations 
 
     const finalTomanPrice = isCatalogProduct
       ? Number(activeProductPricing.finalPriceToman)
-      : (product.discountPercent && product.discountPercent > 0
-          ? tomanPrice * (1 - product.discountPercent / 100)
-          : tomanPrice);
+      : Number(legacyPricing.finalPriceToman ?? tomanPrice);
 
     const orderData = {
       link: product.originalLink || product.link || '',
@@ -339,6 +338,7 @@ export default function ProductClient({ params, initialProduct, recommendations 
       addToCart({
         ...product,
         productVariantId: selectedProductVariant.id,
+        pricing: activeProductPricing,
         discountPercent: activeProductPricing.discountPercent,
         priceToman: product.supplyMode === 'IRAN_STOCK' ? activeProductPricing.basePrice : null,
         priceAed: product.supplyMode === 'EXTERNAL_DUBAI' ? Number(activeProductPricing.basePrice) : null,
@@ -368,6 +368,7 @@ export default function ProductClient({ params, initialProduct, recommendations 
   };
 
   const tomanPrice = getProductTomanPrice(product, settings);
+  const legacyPricing = getProductCardPricing(product,settings);
   const purchaseDisabled = isCatalogProduct ? !catalogProductPurchasable : product.inStock === false;
   const purchaseButtonLabel = isCatalogProduct
     ? (!selectedProductVariant ? 'ابتدا مشخصات را انتخاب کنید' : (purchaseDisabled ? 'ناموجود' : 'افزودن به سبد خرید'))
@@ -526,27 +527,12 @@ export default function ProductClient({ params, initialProduct, recommendations 
 
             {product.inStock === false || selectedProductVariant?.available === false ? <p className={styles.unavailableNotice} role="status">{product.inStock === false ? 'این محصول در حال حاضر ناموجود است.' : 'این تنوع در حال حاضر ناموجود است.'}</p> : null}
             <div className={styles.priceSection}>
+              {selectedProductVariant?.unavailableCode === 'PRICE_REVIEW_REQUIRED' ? <p role="status">تخفیف فروشگاه منقضی شده است؛ قیمت مبدا پیش از سفارش نیاز به بررسی مجدد دارد.</p> : null}
               {isCatalogProduct ? (
                 activeProductPricing ? (
                   <div aria-live="polite">
                     <div className={styles.priceLabel}>{product.inStock === false || selectedProductVariant?.available === false ? 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست:' : 'قیمت نهایی این تنوع:'}</div>
-                    {activeProductPricing.discountPercent > 0 ? (
-                      <div className={styles.discountPriceBlock}>
-                        <div className={styles.originalPriceRow}>
-                          <span className={styles.originalPrice}>{fmtToman(Number(activeProductPricing.originalFinalPriceToman))} تومان</span>
-                          <span className={styles.discountPercent}>{activeProductPricing.discountPercent}% تخفیف</span>
-                        </div>
-                        <div className={`${styles.priceValue} ${styles.discountedPrice}`}>
-                          {fmtToman(Number(activeProductPricing.finalPriceToman))}
-                          <span className={styles.priceUnit}>تومان</span>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className={styles.priceValue}>
-                        {fmtToman(Number(activeProductPricing.finalPriceToman))}
-                        <span className={styles.priceUnit}>تومان</span>
-                      </div>
-                    )}
+                    <PriceDisplay pricing={activeProductPricing} details available={product.inStock !== false && selectedProductVariant?.available !== false} />
                   </div>
                 ) : product.priceRange ? (
                   <div aria-live="polite">
@@ -573,27 +559,7 @@ export default function ProductClient({ params, initialProduct, recommendations 
               ) : (
                 <>
                   <div className={styles.priceLabel}>قیمت نهایی با احتساب هزینه‌های ارسال:</div>
-                  {product.discountPercent && product.discountPercent > 0 ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ fontSize: '18px', textDecoration: 'line-through', color: '#8b92a5' }}>
-                          {fmtToman(tomanPrice)} تومان
-                        </span>
-                        <span style={{ background: '#ff3333', color: '#fff', fontSize: '14px', fontWeight: 'bold', padding: '3px 8px', borderRadius: '4px', boxShadow: '0 0 10px #ff3333' }}>
-                          {product.discountPercent}% تخفیف
-                        </span>
-                      </div>
-                      <div className={styles.priceValue} style={{ color: '#ff3333' }}>
-                        {fmtToman(tomanPrice * (1 - product.discountPercent / 100))}
-                        <span className={styles.priceUnit} style={{ color: '#ff3333' }}>تومان</span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className={styles.priceValue}>
-                      {fmtToman(tomanPrice)}
-                      <span className={styles.priceUnit}>تومان</span>
-                    </div>
-                  )}
+                  <PriceDisplay pricing={legacyPricing} details available={product.inStock!==false} />
                 </>
               )}
             </div>

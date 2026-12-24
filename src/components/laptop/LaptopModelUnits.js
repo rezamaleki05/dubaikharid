@@ -1,4 +1,5 @@
 'use client';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 
 import LaptopGallery from './LaptopGallery';
 import { useCart } from '@/context/CartContext';
@@ -33,7 +34,7 @@ export default function LaptopModelUnits({ units }) {
               {passedTests.length ? <div className={styles.tests}><strong>تست‌شده:</strong> {passedTests.join('، ')}</div> : null}
               {!unit.available ? <p role="status">این محصول در حال حاضر ناموجود است. {statusLabel(unit)}</p> : null}
               <div className={styles.unitFooter}>
-                <div><small>{unit.available ? 'قیمت قطعی' : 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست'}</small>{Number(unit.priceToman) > 0 ? <span className={styles.unitPrice}>{fmtToman(unit.priceToman)} تومان</span> : <span>قیمت ثبت نشده است</span>}</div>
+                <div><small>{unit.available ? 'قیمت قطعی' : 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست'}</small>{Number(unit.priceToman) > 0 ? <PriceDisplay pricing={unit.pricing || {finalPriceToman:unit.priceToman}} details available={unit.available} /> : <span>قیمت ثبت نشده است</span>}</div>
                 <button type="button" className={styles.buyButton} disabled={!unit.available} onClick={() => { if (unit.available) addToCart(unit); }}>
                   {unit.available ? 'افزودن این دستگاه به سبد خرید' : 'ناموجود — خرید غیرفعال'}
                 </button>

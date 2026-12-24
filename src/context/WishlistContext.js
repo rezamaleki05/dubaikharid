@@ -1,4 +1,5 @@
 'use client';
+import {usePricingRevision} from '@/hooks/usePricingRevision';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
@@ -12,6 +13,7 @@ import {
 const WishlistContext = createContext(null);
 
 export function WishlistProvider({ children }) {
+  const pricingRevision=usePricingRevision();
   const [storedItems, setStoredItems] = useState([]);
   const [resolvedItems, setResolvedItems] = useState(new Map());
   const [hydrated, setHydrated] = useState(false);
@@ -41,7 +43,7 @@ export function WishlistProvider({ children }) {
 
   useEffect(() => {
     if (hydrated) localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(storedItems));
-  }, [hydrated, storedItems]);
+  }, [hydrated, storedItems, pricingRevision]);
 
   useEffect(() => {
     if (!hydrated || storedItems.length === 0) {
@@ -60,7 +62,7 @@ export function WishlistProvider({ children }) {
       setResolvedItems(new Map((payload.data?.items || []).map(item => [`${item.type}:${encodeURIComponent(item.id)}`, item])));
     }).catch(() => {});
     return () => controller.abort();
-  }, [hydrated, storedItems]);
+  }, [hydrated, storedItems, pricingRevision]);
 
   const wishlistItems = useMemo(() => storedItems.map(item => {
     const current = resolvedItems.get(item.key) || {};

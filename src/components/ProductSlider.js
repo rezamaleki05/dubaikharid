@@ -1,4 +1,6 @@
 'use client';
+import {usePricingRevision} from '@/hooks/usePricingRevision';
+import PriceDisplay from '@/components/pricing/PriceDisplay';
 import { publicProductHref } from '@/lib/productUrl';
 import { laptopPath } from '@/lib/laptopUrl';
 import { publicImageDelivery } from '@/lib/publicImageDelivery';
@@ -12,6 +14,7 @@ import styles from './ProductSlider.module.css';
 
 export default function ProductSlider({ onSelectProduct }) {
   const { settings } = useSiteSettings();
+  const pricingRevision=usePricingRevision();
   const router = useRouter();
   const { addToCart } = useCart();
   const { toggleWishlist, isInWishlist } = useWishlist();
@@ -40,7 +43,7 @@ export default function ProductSlider({ onSelectProduct }) {
         if (error.name !== 'AbortError') console.error('Error fetching catalog products for ProductSlider:', error);
       });
     return () => controller.abort();
-  }, []);
+  }, [pricingRevision]);
 
   // Replaced hardcoded exchange rate
 
@@ -84,7 +87,7 @@ export default function ProductSlider({ onSelectProduct }) {
           <div className={styles.brandName}>{product.brand}</div>
           <div className={styles.productName}>{product.name}</div>{!isCatalogProduct && product.displayNameEn && <small lang="en" dir="ltr">{product.displayNameEn}</small>}
           <div className={styles.priceRow} style={{justifyContent: 'flex-start'}}>
-            <span className={styles.priceToman} style={{color: '#fff', fontSize: '1.1rem'}}>{cardPricing?.varies ? 'از ' : ''}{fmtToman(tomanPrice)} تومان</span>
+            <span className={styles.priceToman} style={{color: '#fff', fontSize: '1.1rem'}}><PriceDisplay pricing={cardPricing || product.pricing || {finalPriceToman:tomanPrice}} starting={cardPricing?.varies} /></span>
           </div>
           <button className={styles.cartBtn} onClick={(e) => {
             e.stopPropagation();
