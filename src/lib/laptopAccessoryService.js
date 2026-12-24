@@ -146,7 +146,7 @@ export async function saveAccessory(
         where: { productId: product.id },
         data: { isDefault: false, isActive: false },
       });
-      for (const offer of data.offers) {
+      for (const [sortOrder, offer] of [...data.offers].sort((a,b)=>Number(b.isDefault)-Number(a.isDefault)).entries()) {
         const options = ["accessory_authenticity", "accessory_condition"].map(
           (code, index) => {
             const a = assignments.find(
@@ -180,9 +180,12 @@ export async function saveAccessory(
         const values = {
           sku: offer.sku,
           isActive: true,
-          isDefault: offer.isDefault,
-          sortOrder: offer.sortOrder,
+          // Typed accessory offers use ordering for preference; isDefault is reserved
+          // by the database for the optionless __default__ signature.
+          isDefault: false,
+          sortOrder,
           priceTomanOverride: offer.priceTomanOverride,
+          ...(offer.discountPolicy !== undefined ? { discountPolicy: offer.discountPolicy } : {}),
         };
         const variant = await tx.productVariant.upsert({
           where: {

@@ -1,3 +1,4 @@
+import { assertProductDiscountPolicies, validateDiscountPolicy, DiscountPricingError } from '@/lib/discountPricing';
 import { captureIndexNowState, scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleTelegramPublication } from '@/lib/telegram/service';
 import { NextResponse } from 'next/server';
@@ -82,7 +83,13 @@ export async function PATCH(request, { params }) {
     }
 
     await prepareProductSourceData(prisma, validated.data, previous);
-    const product = await prisma.product.update({ where: { id }, data: validated.data, include: adminProductInclude });
+    const product = await prisma.$transaction(async tx => {
+      const current = await tx.product.findUnique({where: {id}, include: {variants: true}});
+      if (!current) throw new DiscountPricingError('محصول پیدا نشد.', 'PRODUCT_NOT_FOUND', 404);
+      if (Object.hasOwn(validated.data,'discountPolicy')) {const merged={...current,...validated.data};validated.data.discountPolicy=validateDiscountPolicy(validated.data.discountPolicy,{currency:merged.supplyMode==='IRAN_STOCK'?'TOMAN':'AED',originalPrice:merged.supplyMode==='IRAN_STOCK'?merged.priceToman:merged.priceAed});}
+      assertProductDiscountPolicies({...current, ...validated.data}, current.variants);
+      return tx.product.update({ where: { id }, data: validated.data, include: adminProductInclude });
+    }, {isolationLevel: 'Serializable'});
     const changedFields = Object.keys(validated.data).filter(key => key !== 'sourceUrlKey');
     const deactivated = validated.data.status === 'hidden' && previous.status !== 'hidden';
     await logAdminActivity({
@@ -101,6 +108,7 @@ export async function PATCH(request, { params }) {
     if (product.status === 'active') scheduleTelegramPublication(product.id);
     return NextResponse.json(serializeAdminProduct(product));
   } catch (error) {
+    if (error instanceof DiscountPricingError) return NextResponse.json({error: error.message, code: error.code}, {status: error.status});
     if (error?.code === 'P2002') {
       return NextResponse.json({ error: 'محصولی با این لینک، اسلاگ یا کد قبلاً ثبت شده است.' }, { status: 409 });
     }

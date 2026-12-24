@@ -1,3 +1,4 @@
+import { DiscountPricingError } from './discountPricing.js';
 import { NextResponse } from 'next/server';
 import { AdminProductConfigurationError } from '@/lib/adminProductConfigurationService';
 import { CatalogAttributeDomainError } from '@/lib/adminCatalogAttributeService';
@@ -15,7 +16,8 @@ export async function readAdminProductConfigurationJson(request) {
 }
 
 export function adminProductConfigurationApiError(error, context) {
-  if (error instanceof AdminProductConfigurationError
+  if (error instanceof DiscountPricingError
+    || error instanceof AdminProductConfigurationError
     || error instanceof CatalogAttributeDomainError
     || error instanceof ProductInventoryError
     || error instanceof ProductSupplyPricingError) {

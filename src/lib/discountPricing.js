@@ -17,6 +17,7 @@ export function fractionString(n, d, scale = 2) {
   return scale ? s.slice(0, -scale) + '.' + s.slice(-scale) : s;
 }
 export function normalizeMoney(value, currency) {
+  if(!['AED','TOMAN'].includes(currency)) fail('واحد پول پشتیبانی نمی‌شود.', 'INVALID_CURRENCY');
   const raw = normalizePricingDigits(value); const scale = currency === 'AED' ? 2 : 0;
   if (!/^\d+(?:\.\d+)?$/.test(raw) || (raw.split('.')[1]?.length || 0) > scale) fail('دقت مبلغ با واحد پول سازگار نیست.');
   const f = decimalFraction(raw); if (f.n <= 0n) fail('قیمت باید بیشتر از صفر باشد.');
@@ -27,6 +28,8 @@ export function normalizeMoney(value, currency) {
 function date(value) {
   if (value == null || value === '') return null;
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,3})?)?(?:Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(Date.parse(value))) fail('زمان تخفیف باید تاریخ معتبر همراه منطقه زمانی باشد.');
+  const [y,m,d]=value.slice(0,10).split('-').map(Number); const check=new Date(Date.UTC(y,m-1,d));
+  if(check.getUTCFullYear()!==y||check.getUTCMonth()!==m-1||check.getUTCDate()!==d)fail('تاریخ تخفیف معتبر نیست.');
   return new Date(value).toISOString();
 }
 export function validateDiscountPolicy(input, { variant = false, currency = null, originalPrice = null } = {}) {
@@ -75,7 +78,7 @@ export function resolveDiscount({ originalPrice, currency, policy = null, legacy
   if (e.n <= 0n) fail('قیمت نهایی صفر یا منفی مجاز نیست.', 'ZERO_EFFECTIVE_PRICE');
   const savingsN = b.n * e.d - e.n * b.d; const savingsD = b.d * e.d;
   const discountPercent = Number(fractionString(savingsN * 100n, b.n * e.d, 2));
-  return { originalPrice: original, effectivePrice: effective, discountPercent, savings: fractionString(savingsN, savingsD, currency === 'AED' ? 2 : 0), hasDiscount: savingsN > 0n, discountMode: p?.mode || 'LEGACY', discountStatus: status, discountEndsAt: status === 'ACTIVE' ? p?.endsAt || null : null, requiresPriceReview: currency === 'AED' && status === 'EXPIRED' };
+  return { originalPrice: original, effectivePrice: effective, discountPercent, savings: fractionString(savingsN, savingsD, currency === 'AED' ? 2 : 0), hasDiscount: savingsN > 0n, discountMode: p?.mode || 'LEGACY', discountStatus: status, discountEndsAt: status === 'ACTIVE' ? p?.endsAt || null : null, nextPriceChangeAt: status === 'SCHEDULED' ? p?.startsAt : status === 'ACTIVE' ? p?.endsAt || null : null, requiresPriceReview: currency === 'AED' && status === 'EXPIRED' };
 }
 export function effectiveVariantPolicy(product, variant, currency, basePrice) {
   const own = variant?.discountPolicy;
@@ -91,11 +94,11 @@ export function effectiveVariantPolicy(product, variant, currency, basePrice) {
 }
 export function resolveLaptopPrice(laptop, now = new Date()) {
   const result = resolveDiscount({ originalPrice: laptop.priceToman, currency: 'TOMAN', policy: laptop.discountPolicy, now });
-  return { ...result, originalFinalPriceToman: result.originalPrice, finalPriceToman: result.effectivePrice, savingsToman: result.savings };
+  return { ...result, currencySource:'TOMAN', discountPolicy:laptop.discountPolicy??null, originalFinalPriceToman: result.originalPrice, finalPriceToman: result.effectivePrice, savingsToman: result.savings };
 }
 // Public projection deliberately excludes commission, shipping internals, exchange rate and supplier costs.
 export function publicPricing(pricing) {
-  return Object.fromEntries(['currencySource','customerDiscountPercent','basePrice','discountedBasePrice','finalPriceToman','originalFinalPriceToman','discountPercent','retailerDiscountPercent','savingsToman','hasDiscount','discountMode','discountStatus','discountEndsAt','requiresPriceReview','variantId'].filter(k => pricing[k] !== undefined).map(k => [k, k === 'discountPercent' ? (pricing.customerDiscountPercent ?? pricing[k]) : pricing[k]]));
+  return Object.fromEntries(['currencySource','customerDiscountPercent','basePrice','discountedBasePrice','finalPriceToman','originalFinalPriceToman','discountPercent','retailerDiscountPercent','savingsToman','hasDiscount','discountMode','discountStatus','discountEndsAt','requiresPriceReview','nextPriceChangeAt','variantId'].filter(k => pricing[k] !== undefined).map(k => [k, k === 'discountPercent' ? (pricing.customerDiscountPercent ?? pricing[k]) : pricing[k]]));
 }
 export function pricingSnapshot(pricing) {
   return JSON.parse(JSON.stringify({ version: 1, ...pricing }));
@@ -110,4 +113,13 @@ export function assertProductDiscountPolicies(product, variants = []) {
     const p = effectiveVariantPolicy(product, v, currency, original);
     if (p) validateDiscountPolicy(p, { currency, originalPrice: original });
   }
+}
+export function sumDecimalLines(lines) {
+  const denominator=10n**12n;
+  const numerator=lines.reduce((sum,{value,quantity=1})=>{const f=decimalFraction(value);if(!Number.isSafeInteger(quantity)||quantity<1)fail('تعداد معتبر نیست.');return sum+f.n*(denominator/f.d)*BigInt(quantity)},0n);
+  return fractionString(numerator,denominator,12).replace(/\.?0+$/,'')||'0';
+}
+export function assertExpectedPrice(expected, actual) {
+  if(expected==null)return;
+  if(!/^\d+$/.test(String(expected))||BigInt(expected)!==BigInt(actual)){const e=new DiscountPricingError('قیمت تغییر کرده است؛ مبلغ تازه را بررسی و دوباره تأیید کنید.', 'PRICE_CHANGED',409);e.details={totalToman:String(actual)};throw e;}
 }

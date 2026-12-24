@@ -81,7 +81,7 @@ export function validateProductSupplyPricingPayload(body) {
 }
 
 export function getEffectiveDiscountPercent(product, variant = null) {
-  if (variant?.discountPercentOverride !== null && variant?.discountPercentOverride !== undefined) {
+  if (variant?.discountPolicy?.mode !== 'INHERIT' && variant?.discountPercentOverride !== null && variant?.discountPercentOverride !== undefined) {
     const parsed = normalizeNullableDiscount(variant.discountPercentOverride);
     if (parsed.error) throw new ProductSupplyPricingError(parsed.error, 400, 'INVALID_DISCOUNT');
     return parsed.value;
@@ -134,6 +134,7 @@ export function resolveProductVariantPriceFromData({ product, variant = null, se
       currencySource: 'AED',
       basePrice,
       ...discount,
+      discountPolicy: policy,
       discountPercent: Math.round(discount.discountPercent),
       customerDiscountPercent: customerPercent,
       retailerDiscountPercent: discount.discountPercent,
@@ -163,6 +164,7 @@ export function resolveProductVariantPriceFromData({ product, variant = null, se
     currencySource: 'TOMAN',
     basePrice,
     ...discount,
+    discountPolicy: policy,
     discountPercent: Math.round(discount.discountPercent),
     customerDiscountPercent: discount.discountPercent,
     originalFinalPriceToman: basePrice,

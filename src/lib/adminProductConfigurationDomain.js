@@ -42,7 +42,7 @@ export function normalizeAdminProductConfigurationPayload(body) {
   for (const candidate of body.variants) {
     const variantShape = strictObject(candidate, new Set([
       'id', 'optionIds', 'sku', 'isActive', 'sortOrder',
-      'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride',
+      'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride', 'discountPolicy',
       'inventory',
     ]), 'فیلد غیرمجاز در تنظیمات تنوع وجود دارد.');
     if (variantShape) return variantShape;

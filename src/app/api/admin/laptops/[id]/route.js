@@ -1,3 +1,4 @@
+import { validateDiscountPolicy, DiscountPricingError } from '@/lib/discountPricing';
 import { captureIndexNowState, scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleLaptopTelegramPublication } from '@/lib/telegram/laptopService';
 import { NextResponse } from 'next/server';
@@ -18,7 +19,7 @@ import { buildLaptopModelGroups, laptopModelIdentity } from '@/lib/laptopSeoDoma
 import { prisma } from '@/lib/prisma';
 
 function domainError(error, fallback) {
-  if (error instanceof LaptopDomainError) {
+  if (error instanceof LaptopDomainError || error instanceof DiscountPricingError) {
     return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
   }
   if (error?.code === 'P2002') return NextResponse.json({ error: 'شماره سریال یا کد داخلی قبلاً ثبت شده است.' }, { status: 409 });
@@ -68,6 +69,7 @@ export async function PATCH(request, { params }) {
           series: next.series,
         });
       }
+      if (next.discountPolicy) validateDiscountPolicy(next.discountPolicy, {currency:'TOMAN', originalPrice: next.priceToman});
       assertLaptopTransition(previous.status, nextStatus);
       const data = {
         ...validated.data,

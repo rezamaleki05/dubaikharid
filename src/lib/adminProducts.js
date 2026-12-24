@@ -1,3 +1,4 @@
+import { validateDiscountPolicy } from './discountPricing.js';
 import 'server-only';
 
 import { sameSourceHomepage } from './productSourceDomain.js';
@@ -19,6 +20,7 @@ export const PRODUCT_STATUSES = Object.freeze(['active', 'hidden', 'needs_update
 export const PRODUCT_STATUS_SET = new Set(PRODUCT_STATUSES);
 
 export const adminProductInclude = Object.freeze({
+  variants: {select:{id:true,productId:true,isActive:true,priceAedOverride:true,priceTomanOverride:true,discountPercentOverride:true,discountPolicy:true,weightOverride:true}},
   brand: { select: { id: true, name: true, faName: true, url: true } },
   category: { select: { id: true, name: true, query: true } },
   store: { select: { id: true, name: true, url: true } },
@@ -27,7 +29,7 @@ export const adminProductInclude = Object.freeze({
 
 const EDITABLE_FIELDS = new Set([
   'nameFa', 'nameEn', 'description', 'slug', 'code', 'brandId', 'categoryId', 'storeId', 'priceAed', 'weight',
-  'originalLink', 'image', 'gender', 'discountPercent', 'hasDiscount', 'isBestSeller', 'status',
+  'originalLink', 'image', 'gender', 'discountPercent', 'discountPolicy', 'hasDiscount', 'isBestSeller', 'status',
 ]);
 
 function cleanOptionalString(value, maxLength) {
@@ -73,6 +75,9 @@ export function validateProductPayload(body, { partial = false, allowSupplyPrici
 
   const data = {};
   const relationIds = {};
+  if (Object.hasOwn(body, 'discountPolicy')) {
+    try { data.discountPolicy = validateDiscountPolicy(body.discountPolicy, { currency: body.supplyMode === 'IRAN_STOCK' ? 'TOMAN' : (body.priceAed != null ? 'AED' : null), originalPrice: body.supplyMode === 'IRAN_STOCK' ? body.priceToman : body.priceAed }); } catch (e) { return { error: e.message }; }
+  }
 
   const names = validateProductNames(body, { partial });
   if (names.error) return names;
@@ -257,6 +262,7 @@ export function serializeAdminProduct(product) {
   const primaryImage = getProductPrimaryImage(product);
   return {
     id: product.id,
+    variants: product.variants ? JSON.parse(JSON.stringify(product.variants)) : [],
     code: product.code,
     ...productNameApiFields(product),
     description: product.description,
@@ -273,6 +279,7 @@ export function serializeAdminProduct(product) {
     gender: product.gender,
     discountPercent: product.discountPercent,
     hasDiscount: product.hasDiscount,
+    discountPolicy: product.discountPolicy ?? null,
     isBestSeller: product.isBestSeller,
     status: product.status,
     brandId: product.brandId,

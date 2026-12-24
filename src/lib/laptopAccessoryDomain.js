@@ -1,3 +1,4 @@
+import { validateDiscountPolicy } from './discountPricing.js';
 export const ACCESSORY_AUTHENTICITY = Object.freeze({
   ORIGINAL: "اصلی",
   OEM: "OEM",
@@ -230,6 +231,7 @@ export function validateAccessory(input) {
       fail("وضعیت فعال نامعتبر است.");
     return {
       key,
+      ...(Object.hasOwn(offer, "discountPolicy") ? { discountPolicy: validateDiscountPolicy(offer.discountPolicy, {currency: "TOMAN", originalPrice: offer.price}) } : {}),
       sku,
       sortOrder,
       isDefault: offer.isDefault === true,

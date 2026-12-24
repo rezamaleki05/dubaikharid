@@ -1,3 +1,4 @@
+import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
 import {
@@ -48,6 +49,7 @@ export function serializeProductVariant(variant) {
     priceAedOverride: variant.priceAedOverride == null ? null : variant.priceAedOverride.toFixed(2),
     priceTomanOverride: variant.priceTomanOverride == null ? null : variant.priceTomanOverride.toFixed(0),
     discountPercentOverride: variant.discountPercentOverride,
+    discountPolicy: variant.discountPolicy ?? null,
     weightOverride: variant.weightOverride,
     options: (variant.options || []).map(row => ({
       attributeId: row.attributeId,
@@ -92,7 +94,7 @@ export async function listProductVariants(client, productId) {
 async function loadVariantContext(client, productId, optionIds) {
   const product = await client.product.findUnique({
     where: { id: productId },
-    select: { id: true, categoryId: true, supplyMode: true, priceToman: true },
+    select: { id: true, categoryId: true, supplyMode: true, priceToman: true, priceAed: true, discountPolicy: true },
   });
   if (!product) throw notFound('محصول پیدا نشد.', 'PRODUCT_NOT_FOUND');
 
@@ -190,6 +192,7 @@ export async function createProductVariant(client, { productId, data }) {
     const variant = await client.$transaction(async tx => {
       const resolved = await loadVariantContext(tx, productId, data.optionIds);
       assertIranVariantPricing(resolved.product, data);
+      assertProductDiscountPolicies(resolved.product, [data]);
       if (data.sku) {
         const skuConflict = await tx.productVariant.findUnique({ where: { sku: data.sku }, select: { id: true } });
         if (skuConflict) throw conflict('این SKU قبلاً برای تنوع دیگری ثبت شده است.', 'VARIANT_SKU_EXISTS');
@@ -221,6 +224,7 @@ export async function createProductVariant(client, { productId, data }) {
           priceAedOverride: data.priceAedOverride ?? null,
           priceTomanOverride: data.priceTomanOverride ?? null,
           discountPercentOverride: data.discountPercentOverride ?? null,
+          ...(data.discountPolicy !== undefined ? { discountPolicy: data.discountPolicy } : {}),
           weightOverride: data.weightOverride ?? null,
           ...(resolved.selections.length ? {
             options: {
@@ -288,7 +292,10 @@ export async function updateProductVariant(client, id, data) {
           id: true,
           isActive: true,
           priceTomanOverride: true,
-          product: { select: { supplyMode: true, priceToman: true } },
+          product: { select: { supplyMode: true, priceToman: true, priceAed: true, discountPolicy: true } },
+          discountPolicy: true,
+          priceAedOverride: true,
+          discountPercentOverride: true,
           inventory: {
             select: {
               reservations: { where: { status: 'ACTIVE' }, select: { id: true }, take: 1 },
@@ -298,6 +305,7 @@ export async function updateProductVariant(client, id, data) {
       });
       if (!current) throw notFound('تنوع محصول پیدا نشد.', 'VARIANT_NOT_FOUND');
       assertIranVariantPricing(current.product, { ...current, ...data });
+      assertProductDiscountPolicies(current.product, [{ ...current, ...data }]);
       if (data.isActive === false && current.isActive && current.inventory?.reservations.length) {
         throw conflict('تنوع دارای رزرو فعال است و قابل غیرفعال‌سازی نیست.', 'VARIANT_ACTIVE_RESERVATION');
       }

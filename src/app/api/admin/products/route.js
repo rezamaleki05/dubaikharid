@@ -1,3 +1,4 @@
+import { productDiscountWhere } from '@/lib/discountQuery';
 import { scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleTelegramPublication } from '@/lib/telegram/service';
 import { NextResponse } from 'next/server';
@@ -51,7 +52,10 @@ export async function GET(request) {
     return NextResponse.json({ error: 'پارامترهای فیلتر محصول معتبر نیستند.' }, { status: 400 });
   }
 
+  const discountState=searchParams.get('discountState')||'ANY';
+  if(!['ANY','NONE','HAS','ACTIVE','SCHEDULED','EXPIRED'].includes(discountState))return NextResponse.json({error:'فیلتر تخفیف معتبر نیست.'},{status:400});
   const where = {
+    AND:[productDiscountWhere(discountState)],
     accessoryProfile: {is:null},
     ...(status ? { status } : {}),
     ...(brandId ? { brandId } : {}),

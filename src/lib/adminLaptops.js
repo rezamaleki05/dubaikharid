@@ -1,3 +1,4 @@
+import { validateDiscountPolicy, resolveLaptopPrice } from './discountPricing.js';
 import 'server-only';
 import { laptopDisplayName, suggestedLaptopNames } from './laptopIdentity.js';
 
@@ -137,6 +138,7 @@ export function validateLaptopPayload(body, { partial = false } = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return { error: 'بدنه درخواست معتبر نیست.' };
   try {
     const data = {};
+    if (hasOwn(body, 'discountPolicy')) data.discountPolicy = validateDiscountPolicy(body.discountPolicy, { currency: 'TOMAN', originalPrice: body.sellingPrice ?? null });
     const assignText = (inputKey, dbKey, label, maximum, required = false) => {
       if (hasOwn(body, inputKey)) data[dbKey] = textValue(body[inputKey], label, maximum, { required });
       else if (!partial && required) throw new LaptopDomainError(`${label} الزامی است.`);
@@ -212,7 +214,7 @@ export function validateLaptopPayload(body, { partial = false } = {}) {
     if (partial && Object.keys(data).length === 0) throw new LaptopDomainError('هیچ فیلد معتبری برای به‌روزرسانی ارسال نشده است.');
     return { data };
   } catch (error) {
-    if (error instanceof LaptopDomainError) return { error: error.message };
+    if (error instanceof LaptopDomainError || error?.name === 'DiscountPricingError') return { error: error.message };
     throw error;
   }
 }
@@ -263,6 +265,7 @@ export function serializeLaptop(laptop) {
     manufactureYear: laptop.manufactureYear == null ? '' : String(laptop.manufactureYear), color: laptop.color || '',
     batteryHealth: laptop.batteryHealth == null ? '' : String(laptop.batteryHealth),
     weight: laptop.weightKg == null ? '' : decimalString(laptop.weightKg, 2).replace(/\.?0+$/, ''),
+    discountPolicy: laptop.discountPolicy ?? null,
     buyingPrice, extraCosts, sellingPrice, internalNotes: laptop.internalNotes || '', customerNotes: laptop.description || '',
     hardwareTests, accessories, physicalStatus: PHYSICAL_STATUSES.has(laptop.condition) ? laptop.condition : 'good',
     stockStatus: statusToClient(laptop.status), dateEntered: laptop.dateEntered || '', internalSku: laptop.internalSku || '',
@@ -274,6 +277,7 @@ export function serializeLaptop(laptop) {
     id: laptop.id, name: laptopDisplayName(laptop), series: laptop.series || null, displayNameFa: laptop.displayNameFa || null, displayNameEn: laptop.displayNameEn || null, brand: laptop.brand || '', model: laptop.model || '', serial: laptop.serialNumber,
     cpu: laptop.cpu, ram: laptop.ram, storage: laptop.storage, gpu: laptop.gpu, screen: laptop.screen,
     isTouchscreen: laptop.isTouchscreen ?? null, displayResolution: laptop.displayResolution || null,
+    discountPolicy: laptop.discountPolicy ?? null,
     condition: laptop.condition, priceToman: sellingPrice, status: laptop.status, stockStatus: statusToClient(laptop.status),
     image, images, description: laptop.description, internalSku: laptop.internalSku, soldAt: laptop.soldAt,
     archivedAt: laptop.archivedAt, createdAt: laptop.createdAt, updatedAt: laptop.updatedAt,
@@ -286,7 +290,8 @@ export function serializeLaptop(laptop) {
 
 export function serializePublicLaptop(laptop) {
   const serialized = serializeLaptop(laptop);
-  const inStock = laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
+  let pricing=null;try{if(laptop.priceToman)pricing=resolveLaptopPrice(laptop)}catch{}
+  const inStock = Boolean(pricing) && laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
   return {
     id: serialized.id,
     name: serialized.name,
@@ -305,7 +310,8 @@ export function serializePublicLaptop(laptop) {
     manufactureYear: laptop.manufactureYear ?? null,
     batteryHealth: laptop.batteryHealth ?? null,
     condition: serialized.condition,
-    priceToman: serialized.priceToman,
+    priceToman: pricing?.finalPriceToman ?? null,
+    pricing,
     image: serialized.image || '/images/product-placeholder.svg',
     images: serialized.images,
     description: serialized.description,

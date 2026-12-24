@@ -1,3 +1,4 @@
+import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
 import { serializeProductColorGalleries } from '@/lib/productColorGallery';
@@ -106,6 +107,7 @@ function serializeVariant(variant) {
     priceAedOverride: decimalString(variant.priceAedOverride, 2),
     priceTomanOverride: decimalString(variant.priceTomanOverride, 0),
     discountPercentOverride: variant.discountPercentOverride,
+    discountPolicy: variant.discountPolicy ?? null,
     weightOverride: variant.weightOverride,
     options: variant.options.map(row => ({
       attributeId: row.attributeId,
@@ -248,6 +250,7 @@ function resolveVariantRows(variants, assignments) {
 }
 
 function validateInventoryAndPricing(productData, variants) {
+  assertProductDiscountPolicies(productData, variants);
   if (productData.supplyMode === 'EXTERNAL_DUBAI') {
     if (variants.some(variant => variant.inventory !== null)) {
       throw configurationError('برای محصول با تأمین دبی موجودی فیزیکی ثبت نمی‌شود.', 'EXTERNAL_INVENTORY_NOT_ALLOWED', 400);
@@ -334,6 +337,7 @@ function variantUpdateData(variant) {
     priceAedOverride: variant.priceAedOverride ?? null,
     priceTomanOverride: variant.priceTomanOverride ?? null,
     discountPercentOverride: variant.discountPercentOverride ?? null,
+    ...(variant.discountPolicy !== undefined ? { discountPolicy: variant.discountPolicy } : {}),
     weightOverride: variant.weightOverride ?? null,
   };
 }
@@ -414,7 +418,7 @@ export async function saveAdminProductConfiguration(
       await validateRelations(tx, productData);
       const current = productId ? await tx.product.findUnique({
         where: { id: productId },
-        select: { id: true, categoryId: true, supplyMode: true, originalLink: true, brandId: true, storeId: true },
+        select: { id: true, categoryId: true, supplyMode: true, originalLink: true, brandId: true, storeId: true, discountPolicy: true, priceAed: true, priceToman: true, variants:{select:{id:true,discountPolicy:true}} },
       }) : null;
       if (productId && !current) throw configurationError('محصول پیدا نشد.', 'PRODUCT_NOT_FOUND', 404);
       if (current) await assertEditSafety(tx, current, productData);
@@ -455,7 +459,7 @@ export async function saveAdminProductConfiguration(
       if (hasAxes && resolvedVariants.some(variant => variant.isDefault)) {
         throw configurationError('برای محصول دارای محور تنوع، ترکیب کامل گزینه‌ها الزامی است.', 'VARIANT_OPTIONS_REQUIRED', 400);
       }
-      validateInventoryAndPricing(productData, resolvedVariants);
+      validateInventoryAndPricing({ ...current, ...productData }, resolvedVariants.map(v=>({...(current?.variants?.find(old=>old.id===v.id)||{}),...v})));
       await assertSkuSafety(tx, resolvedVariants, productId);
 
       const data = { ...productData };

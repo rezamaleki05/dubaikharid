@@ -1,10 +1,11 @@
+import { DiscountPricingError } from './discountPricing.js';
 import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { ProductVariantDomainError } from '@/lib/adminProductVariantService';
 
 export function productVariantApiError(error, fallbackMessage) {
-  if (error instanceof ProductVariantDomainError) {
+  if (error instanceof ProductVariantDomainError || error instanceof DiscountPricingError) {
     return NextResponse.json({ error: error.message, code: error.code }, { status: error.status });
   }
   if (error?.code === 'P2002') {

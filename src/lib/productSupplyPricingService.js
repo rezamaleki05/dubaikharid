@@ -1,3 +1,4 @@
+import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
 import {
@@ -10,12 +11,14 @@ import { getPricingSettings } from '@/lib/settings';
 
 const productPricingSelect = Object.freeze({
   id: true,
+  status: true,
   supplyMode: true,
   priceAed: true,
   priceToman: true,
   weight: true,
   hasDiscount: true,
   discountPercent: true,
+  discountPolicy: true,
 });
 
 const variantPricingSelect = Object.freeze({
@@ -26,6 +29,7 @@ const variantPricingSelect = Object.freeze({
   priceAedOverride: true,
   priceTomanOverride: true,
   discountPercentOverride: true,
+      discountPolicy: true,
   weightOverride: true,
 });
 
@@ -58,6 +62,7 @@ function positive(value, normalizer) {
 }
 
 function assertProductPricingState(product, variants) {
+  assertProductDiscountPolicies(product, variants);
   if (product.supplyMode === 'EXTERNAL_DUBAI') {
     if (!positive(product.priceAed, normalizeNullableAedPrice)) {
       throw new ProductSupplyPricingError(
@@ -123,9 +128,10 @@ export async function updateProductSupplyPricing(client, productId, data) {
   }
 }
 
-export async function resolveAuthoritativeProductVariantPrice(client, { productId, variantId = null, settings = null }) {
+export async function resolveAuthoritativeProductVariantPrice(client, { productId, variantId = null, settings = null, now = new Date() }) {
   const product = await client.product.findUnique({ where: { id: productId }, select: productPricingSelect });
   if (!product) throw new ProductSupplyPricingError('محصول پیدا نشد.', 404, 'PRODUCT_NOT_FOUND');
+  if(product.status && product.status!=='active')throw new ProductSupplyPricingError('محصول در حال حاضر قابل سفارش نیست.',409,'PRODUCT_UNAVAILABLE');
   const variant = variantId
     ? await client.productVariant.findUnique({ where: { id: variantId }, select: variantPricingSelect })
     : await client.productVariant.findFirst({
@@ -139,7 +145,9 @@ export async function resolveAuthoritativeProductVariantPrice(client, { productI
   const authoritativeSettings = product.supplyMode === 'EXTERNAL_DUBAI'
     ? (settings || await getPricingSettings())
     : null;
-  return resolveProductVariantPriceFromData({ product, variant, settings: authoritativeSettings });
+  const pricing = resolveProductVariantPriceFromData({ product, variant, settings: authoritativeSettings, now });
+  if (pricing.requiresPriceReview) throw new ProductSupplyPricingError('تخفیف فروشگاه منقضی شده است؛ قیمت مبدا نیاز به تأیید مدیر دارد.', 409, 'PRICE_REVIEW_REQUIRED');
+  return pricing;
 }
 
 export async function getProductSupplyPricing(client, productId) {

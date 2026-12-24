@@ -1,3 +1,4 @@
+import { validateDiscountPolicy } from './discountPricing.js';
 import {
   normalizeNullableAedPrice,
   normalizeNullableDiscount,
@@ -74,7 +75,7 @@ export function buildProductVariantSignature(selections) {
 export function validateCreateProductVariantPayload(body) {
   const allowed = new Set([
     'optionIds', 'sku', 'isActive', 'sortOrder',
-    'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride',
+    'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride', 'discountPolicy',
   ]);
   const shapeError = strictObject(body, allowed);
   if (shapeError) return shapeError;
@@ -103,7 +104,7 @@ export function validateCreateProductVariantPayload(body) {
 export function validateUpdateProductVariantPayload(body) {
   const allowed = new Set([
     'sku', 'isActive', 'sortOrder',
-    'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride',
+    'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride', 'discountPolicy',
   ]);
   const shapeError = strictObject(body, allowed);
   if (shapeError) return shapeError;
@@ -131,6 +132,9 @@ export function validateUpdateProductVariantPayload(body) {
 
 function normalizeVariantPricingFields(body) {
   const data = {};
+  if (Object.hasOwn(body, 'discountPolicy')) {
+    try { data.discountPolicy = validateDiscountPolicy(body.discountPolicy, { variant: true }); } catch (e) { return { error: e.message }; }
+  }
   const fields = [
     ['priceAedOverride', normalizeNullableAedPrice, 'قیمت درهم تنوع'],
     ['priceTomanOverride', normalizeNullableTomanPrice, 'قیمت تومان تنوع'],
