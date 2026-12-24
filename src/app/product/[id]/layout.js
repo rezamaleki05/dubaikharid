@@ -1,3 +1,4 @@
+import { plainProductDescription, productSnippet } from '@/lib/plainProductDescription';
 import { publicProductHref } from '@/lib/productUrl';
 import { productPath } from '@/lib/productUrl';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -5,11 +6,11 @@ import JsonLd from '@/components/seo/JsonLd';
 import { getSeoProduct } from '@/lib/publicSeoData';
 import { absoluteUrl, breadcrumbSchema, publicPageMetadata } from '@/lib/seo';
 
-function descriptionFor(item) {
+function descriptionFor(item, snippet = true) {
   if (item.kind === 'laptop') {
     return [item.brand, item.series, item.model, item.cpu, item.ram, item.storage].filter(Boolean).join('، ');
   }
-  if (item.description?.trim()) return item.description.trim().replace(/\s+/g, ' ').slice(0, 220);
+  if (item.description?.trim()) return snippet ? productSnippet(item.description) : plainProductDescription(item.description);
   const brand = item.brand?.faName || item.brand?.name;
   const originalName = item.nameEn ? ` (${item.nameEn})` : '';
   return `مشاهده ${item.name}${originalName}${brand ? ` از برند ${brand}` : ''}، بررسی مشخصات و ثبت سفارش با قیمت معتبر سرور در دبی خرید.`;
@@ -57,7 +58,7 @@ export default async function ProductSeoLayout({ children, params }) {
     name: item.name,
     ...(item.nameEn ? { alternateName: item.nameEn } : {}),
     url: absoluteUrl(productPath(item.id)),
-    description: descriptionFor(item),
+    description: descriptionFor(item, false),
     ...(item.image ? { image: [absoluteUrl(item.image)] } : {}),
     ...(brandName ? { brand: { '@type': 'Brand', name: brandName } } : {}),
     ...(item.seoPriceRange ? {

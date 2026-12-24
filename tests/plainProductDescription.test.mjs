@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {plainProductDescription as clean,productSnippet} from '../src/lib/plainProductDescription.js';
+test('Persian Markdown becomes clean metadata without losing link labels or joiners',()=>{assert.equal(clean('# کفش اصلی\n\n**راحت و باکیفیت**\n- [فروشگاه رسمی](https://example.test/item)\n۱. مناسب پیاده‌روی'), 'کفش اصلی راحت و باکیفیت فروشگاه رسمی مناسب پیاده‌روی');});
+test('concise snippet is bounded at a word boundary; complete JSON-LD description remains available',()=>{const value='## توضیحات\n'+('کیف چرمی باکیفیت و کاربردی '.repeat(20));assert.ok(productSnippet(value).length<=220);assert.ok(productSnippet(value).endsWith('باکیفیت')||productSnippet(value).endsWith('کاربردی')||productSnippet(value).endsWith('کیف')||productSnippet(value).endsWith('چرمی')||productSnippet(value).endsWith('و'));assert.ok(clean(value).length>220);assert.ok(value.startsWith('##'));});
+test('formatting/HTML artifacts do not leak into snippets',()=>{assert.equal(clean('`مدل` __اصلی__ <b>نو</b> &amp; تمیز'),'مدل اصلی نو & تمیز');assert.equal(clean(''), '');});
