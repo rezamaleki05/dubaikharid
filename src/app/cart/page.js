@@ -229,7 +229,7 @@ export default function CartPage() {
                 
                 <div className={styles.summaryRow}>
                   <span>هزینه ارسال:</span>
-                  <span>رایگان</span>
+                  <span>{billableItems.some(item => item.type === 'PRODUCT' && item.supplyMode === 'EXTERNAL_DUBAI') ? 'در مبلغ نهایی محاسبه شده' : 'رایگان'}</span>
                 </div>
                 
                 <div className={styles.summaryTotalRow}>
