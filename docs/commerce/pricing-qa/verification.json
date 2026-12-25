@@ -1,0 +1,96 @@
+{
+  "preview": {
+    "id": "dpl_GXevNQuyfqyDqBAeQwtVRPPCyfUQ",
+    "url": "https://dubaikharid-aw3pnntyl-rezamaleki05s-projects.vercel.app",
+    "sha": "a2f289269f0d26c5cf5263420b01bb51da9fb470",
+    "state": "READY",
+    "unauthenticatedStatus": 302,
+    "xRobotsTag": "noindex",
+    "authenticatedQA": "PENDING_OWNER_PASSKEY"
+  },
+  "tests": {
+    "total": 785,
+    "pass": 772,
+    "skip": 13,
+    "fail": 0
+  },
+  "prismaValidate": "PASS",
+  "prismaGenerate": "PASS",
+  "build": "PASS",
+  "integratedTypeScript": "PASS",
+  "eslint": {
+    "errors": 0,
+    "existingWarnings": 48
+  },
+  "isolatedDatabase": {
+    "branch": "preview-unified-pricing-discounts-v1",
+    "id": "br-odd-morning-aseii2h4",
+    "appliedMigrations": 32,
+    "failedMigrations": 0,
+    "tls": true
+  },
+  "performance": [
+    {
+      "name": "baseline",
+      "device": "mobile",
+      "path": "/product/cmvdz3xu3000007le3wbmpu5t",
+      "chunks": 15,
+      "jsBytes": 894578,
+      "gzipJsBytes": 267568,
+      "score": 0.77,
+      "LCPms": 6307.822349999999,
+      "CLS": 0,
+      "TBTms": 18,
+      "TTFBms": 1641,
+      "transferBytes": 851515
+    },
+    {
+      "name": "baseline",
+      "device": "desktop",
+      "path": "/product/cmvdz3xu3000007le3wbmpu5t",
+      "chunks": 15,
+      "jsBytes": 894578,
+      "gzipJsBytes": 267568,
+      "score": 0.99,
+      "LCPms": 747.7120000000002,
+      "CLS": 0,
+      "TBTms": 0,
+      "TTFBms": 1616,
+      "transferBytes": 1245796
+    },
+    {
+      "name": "candidate",
+      "device": "mobile",
+      "path": "/product/cmvdz3xu3000007le3wbmpu5t",
+      "chunks": 16,
+      "jsBytes": 906990,
+      "gzipJsBytes": 271704,
+      "score": 0.88,
+      "LCPms": 3762.0715,
+      "CLS": 0,
+      "TBTms": 5,
+      "TTFBms": 1660,
+      "transferBytes": 1229087
+    },
+    {
+      "name": "candidate",
+      "device": "desktop",
+      "path": "/product/cmvdz3xu3000007le3wbmpu5t",
+      "chunks": 16,
+      "jsBytes": 906990,
+      "gzipJsBytes": 271704,
+      "score": 0.99,
+      "LCPms": 746.7301999999997,
+      "CLS": 0,
+      "TBTms": 0,
+      "TTFBms": 1629,
+      "transferBytes": 1254944
+    }
+  ],
+  "sqlQueries": {
+    "baselineProduct": 26,
+    "candidateProduct": 26
+  },
+  "productionUnchanged": true,
+  "productionSha": "4f267e79aace472bbdfbd24bdc4e54d770dff400"
+}

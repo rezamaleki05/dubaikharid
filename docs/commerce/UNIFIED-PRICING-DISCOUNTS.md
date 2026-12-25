@@ -1,6 +1,6 @@
 # Unified pricing and discounts
 
-Status: implementation and isolated Preview QA; NOT a Production release.
+Status: implementation/local QA complete; protected Vercel Preview READY; authenticated deployed-Preview QA requires owner Passkey. NOT a Production release.
 Branch: codex/unified-pricing-discount-system-v1.
 Verified Production baseline: 4f267e79aace472bbdfbd24bdc4e54d770dff400, READY deployment dpl_FsWwczvHT29hRgSusWcEKs983Efc. This includes the previous out-of-stock feature and a newer Amazon store introduction. Feature branch starts at this exact commit. Existing untracked generated_images/ is preserved.
 
@@ -102,7 +102,7 @@ The [exact official Wesley source](https://www.michaelkors.ae/en/wesley-suede-lo
 
 ## Performance and limitations
 
-A controlled local comparison uses the unchanged Production commit4f267e79 and this candidate, same isolated database and existing Cassey Product, mobile/desktop Lighthouse. Lab observations are not field INP/CWV proof; remote image and Neon wake/connection variance must be disclosed. Final measurements are recorded below after QA settles. No additional performance package or unrelated SEO optimization was introduced.
+A controlled local comparison uses the unchanged Production commit4f267e79 and this candidate, same isolated database and existing Cassey Product, mobile/desktop Lighthouse. Lab observations are not field INP/CWV proof; remote image and Neon wake/connection variance must be disclosed. Final measurements are recorded below. No additional performance package or unrelated SEO optimization was introduced.
 
 - Effective-price sorting uses one bounded price-only projection (maximum10,000 matching candidates), then hydrates the requested page; no per-card N+1 or parallel SQL price formula. Above the bound, sorting returns PRICED_SORT_CAPACITY_EXCEEDED. Normal pagination is unaffected. Larger catalogs need an explicitly designed indexed price projection.
 - No new coupon stacking system. PurchaseRequest/manual quotes and legacy Warehouse/history are preserved.
@@ -153,4 +153,145 @@ Production deployment, migration, catalog changes, environment changes and main 
 
 Thirteen existing tests require their original dedicated fixture databases or HTTP harnesses and were not redirected to unrelated records: accessory database replay/outbox(2), Product source round trip(1), prior out-of-stock Preview fixture suite(2), Laptop publication database(1), Laptop HTTP/canonical fixtures(4), SEO guide HTTP(1), prior P1 SEO runtime(2). Their endpoint/fixture guards remain intact. New unified Preview tests independently cover actual stock concurrency, retained unavailable pages, hidden/archived404, accessory constraints, canonical/schema, protected saves and financial snapshots on the current isolated branch. No assertion or regression test was removed to make a suite pass.
 
-Preview release preparation: automatic Git deployments are disabled only for this feature branch in vercel.json. A manual exact-Git-archive Preview receives explicit build/runtime database and integration overrides; existing project/Production environment variables are not edited. Cloud deployment evidence is pending below.
+Preview release preparation: automatic Git deployments are disabled only for this feature branch in vercel.json. A manual exact-Git-archive Preview receives explicit build/runtime database and integration overrides; existing project/Production environment variables are not edited. Cloud deployment evidence is recorded below; authenticated content checks remain pending owner sign-in.
+
+
+## Final local performance evidence
+
+Unchanged baseline4f267e79 versus candidatea2f28926, production builds, identical isolated clone, Cassey Product `/product/cmvdz3xu3000007le3wbmpu5t`. One Lighthouse navigation per profile after warmup; this is a diagnostic sample, not a statistical performance guarantee. Network/image timing varies (the baseline mobile run transferred fewer image bytes), so the LCP difference must not be presented as a proven code improvement.
+
+|Metric|Baseline mobile|Candidate mobile|Baseline desktop|Candidate desktop|
+|---|---:|---:|---:|---:|
+|Performance score|77|88|99|99|
+|LCP ms|6308|3762|748|747|
+|CLS|0|0|0|0|
+|TBT ms|18|5|0|0|
+|TTFB ms|1641|1660|1616|1629|
+
+Product HTML script set:15->16 chunks,894,578->906,990 raw bytes;267,568->271,704 gzip bytes (**+4,136 bytes /1.55%**). Initial Product HTTP query count **26->26** (multiple sequential requests), measured by temporary local Node/pg instrumentation outside application code. No per-variant N+1 was added to this route. No field INP was available; TBT is reported as a separate lab metric, not INP. The observed13-19ms TTFB differences are not a proven regression under remote Neon/image variability. No broad performance rewrite was attempted.
+
+## Protected Vercel Preview evidence
+
+- Preview source SHA: **a2f289269f0d26c5cf5263420b01bb51da9fb470**.
+- Deployment: **dpl_GXevNQuyfqyDqBAeQwtVRPPCyfUQ**.
+- URL: **https://dubaikharid-aw3pnntyl-rezamaleki05s-projects.vercel.app**.
+- Project prj_gbrXXb1uKlTrpyKKHU0an4kSs0R2; target Preview (Vercel API uses null for the default Preview target); **READY**.
+- Uploaded a clean archive of the exact Git commit, excluding all untracked generated_images/, private QA files and local .env files. Feature branch push has automatic deployment disabled; no unintended inherited-environment build was triggered.
+- Explicit per-deployment build/runtime overrides point DATABASE_URL/DIRECT_URL at the pinned existing isolated endpoint, use independent session secrets, disable Telegram/IndexNow/analytics and clear inherited OAuth/Blob/receipt credentials/store identifiers. Existing project/Production environment variables were not modified. Owner API confirms all critical override keys exist in both build and runtime environments; values are kept private.
+- Cloud build logs: Prisma Client7.8.0 generated; Next compiled successfully; integrated TypeScript completed; READY confirms build completion. No migration command is in the build or deployment workflow.
+- Direct unauthenticated requests to Preview `/` and `/api/health` return302 to owner authentication, with **X-Robots-Tag:noindex**. Vercel Authentication remains enabled. No public share link was created.
+- **NOT YET VERIFIED:** authenticated deployed content/health, runtime database identity via QA fixture reads, cloud Admin save/reopen, deployed Cart/schema/variant/device checks. Normal owner sign-in reached Vercel “Verify Your Identity” (Passkey/security key). This is the exact remaining owner action; do not mark phases19/22/23 cloud-runtime portions complete.
+- An automatic approval review rejected a temporary share-link request because anyone holding that URL could access this protected clone. No share link or alternative protection bypass was created. Continue through normal owner authentication only.
+
+## Final safety evidence and next step
+
+Latest Production remains **4f267e79aace472bbdfbd24bdc4e54d770dff400**, READY deployment **dpl_FsWwczvHT29hRgSusWcEKs983Efc**. Production `/api/health` and `/api/health/ready` both200 (ok/ready). origin/main remains9422d4f8ee004da3c5f2b45b34ceb264a8b032a4. No Production migration, environment change, price/visibility change, real order/payment, Telegram request, main merge or Production deployment was performed.
+
+Reverified existing Preview ledger32/failed0/TLS/read-only identity before further QA; all four additive columns present. Five cloned Telegram flags remain false. New orders and pending Payment records are **synthetic isolated fixtures only**, never real gateway operations. Original migration fingerprint proof was completed before fixtures in the previous run; temporary raw logs were lost at interruption, so it was not represented as a new post-QA fingerprint comparison.
+
+Final full local suite: **785 total;772 PASS;13 guarded SKIP;0 FAIL**, including actual database/HTTP integration. Final Prisma validate/generate, ESLint0 errors/48 existing warnings, production webpack build and integrated TypeScript PASS. All thirteen requested shoes are hidden; a separate RAM accessory matching “530” was excluded from that named-shoe set. Full private correction CSV lives in `.pricing-qa/CATALOG-OWNER-REVIEW.csv`; no current hidden catalog prices were committed publicly.
+
+Additional responsive evidence: [accessory desktop](pricing-qa/accessory-desktop.png), [accessory mobile](pricing-qa/accessory-mobile.png), [Laptop desktop](pricing-qa/laptop-desktop.png), [Laptop mobile](pricing-qa/laptop-mobile.png). Both inspected mobile forms have document width382 within viewport390; no horizontal overflow. Real QA-only Product browser save/reopen and protected accessory/device API save/reopen passed.
+
+Next: owner completes Vercel Passkey sign-in, then verify the already-created Preview through the normal authenticated session. Do not create a duplicate deployment/branch/migration. Complete its authenticated checks before any request for Production approval. Remaining broader limits:12 unverified external source prices, field INP not measured,10,000-candidate effective-sort ceiling, no real gateway/Telegram send by design.
+
+## Complete release file inventory
+
+- `docs/commerce/UNIFIED-PRICING-DISCOUNTS.md`
+- `docs/commerce/pricing-homepage-exceptions.json`
+- `docs/commerce/pricing-qa/accessory-desktop.png`
+- `docs/commerce/pricing-qa/accessory-mobile.png`
+- `docs/commerce/pricing-qa/admin-desktop.png`
+- `docs/commerce/pricing-qa/admin-mobile.png`
+- `docs/commerce/pricing-qa/admin-tablet.png`
+- `docs/commerce/pricing-qa/laptop-desktop.png`
+- `docs/commerce/pricing-qa/laptop-mobile.png`
+- `docs/commerce/pricing-qa/product-mobile.png`
+- `prisma/migrations/20261222000000_unified_discount_policies/migration.sql`
+- `prisma/schema.prisma`
+- `src/app/admin/laptop-accessories/page.js`
+- `src/app/admin/laptops/page.js`
+- `src/app/admin/products/page.js`
+- `src/app/api/admin/laptops/[id]/route.js`
+- `src/app/api/admin/pricing-context/route.js`
+- `src/app/api/admin/products/[id]/route.js`
+- `src/app/api/admin/products/route.js`
+- `src/app/api/cart/resolve/route.js`
+- `src/app/bags-accessories/page.js`
+- `src/app/best-sellers/page.js`
+- `src/app/cart/page.js`
+- `src/app/kids/page.js`
+- `src/app/laptop-accessories/[category]/[slug]/page.js`
+- `src/app/men/page.js`
+- `src/app/product/[id]/ProductClient.js`
+- `src/app/product/[id]/layout.js`
+- `src/app/search/page.js`
+- `src/app/wishlist/page.js`
+- `src/app/women/page.js`
+- `src/components/CheckoutModal.js`
+- `src/components/ProductSlider.js`
+- `src/components/accessories/AccessoryCard.js`
+- `src/components/accessories/AccessoryDetail.js`
+- `src/components/admin/products/AdminProductConfigurator.js`
+- `src/components/laptop/LaptopModelUnits.js`
+- `src/components/laptop/StockLaptopCatalog.js`
+- `src/components/pricing/AdminDiscountSummary.js`
+- `src/components/pricing/DiscountEditor.js`
+- `src/components/pricing/DiscountEditor.module.css`
+- `src/components/pricing/PriceDisplay.js`
+- `src/components/pricing/PriceDisplay.module.css`
+- `src/components/product/SimilarProducts.js`
+- `src/context/CartContext.js`
+- `src/context/SiteSettingsContext.js`
+- `src/context/WishlistContext.js`
+- `src/hooks/usePricingRevision.js`
+- `src/hooks/usePublicCatalog.js`
+- `src/lib/adminLaptops.js`
+- `src/lib/adminOrders.js`
+- `src/lib/adminProductConfigurationApi.js`
+- `src/lib/adminProductConfigurationDomain.js`
+- `src/lib/adminProductConfigurationService.js`
+- `src/lib/adminProductVariantService.js`
+- `src/lib/adminProducts.js`
+- `src/lib/cartPricing.js`
+- `src/lib/clientCollectionState.js`
+- `src/lib/discountPricing.js`
+- `src/lib/discountQuery.js`
+- `src/lib/laptopAccessoryDomain.js`
+- `src/lib/laptopAccessoryService.js`
+- `src/lib/laptopForm.js`
+- `src/lib/laptopSeoDomain.js`
+- `src/lib/plainProductDescription.js`
+- `src/lib/pricing.js`
+- `src/lib/pricingClock.js`
+- `src/lib/pricingDeadline.js`
+- `src/lib/pricingTime.js`
+- `src/lib/productCartDomain.js`
+- `src/lib/productCartService.js`
+- `src/lib/productSupplyPricingDomain.js`
+- `src/lib/productSupplyPricingService.js`
+- `src/lib/productVariantApi.js`
+- `src/lib/productVariantDomain.js`
+- `src/lib/productVariantOrderItemDomain.js`
+- `src/lib/productVariantOrderItemService.js`
+- `src/lib/productVariantOrderTransactionService.js`
+- `src/lib/publicAccessories.js`
+- `src/lib/publicCatalog.js`
+- `src/lib/publicLaptopSeo.js`
+- `src/lib/publicOrders.js`
+- `src/lib/publicRecommendations.js`
+- `src/lib/publicSeoData.js`
+- `tests/catalogSearchSeoFoundation.test.mjs`
+- `tests/discountPricing.test.mjs`
+- `tests/laptopModelNaming.test.mjs`
+- `tests/laptopOptionalFields.test.mjs`
+- `tests/orderStatusAndPurchasePricing.test.mjs`
+- `tests/plainProductDescription.test.mjs`
+- `tests/pricingDeadline.test.mjs`
+- `tests/publicProductVariantSelectors.test.mjs`
+- `tests/schemaDriftReconciliation.test.mjs`
+- `tests/seoGrowthFoundation.test.mjs`
+- `tests/unifiedPricingPreview.test.mjs`
+- `vercel.json`
+
+Report/evidence-only follow-up commits do not change the deployed application source. The final delivery SHA may therefore follow the Preview source SHA above.
