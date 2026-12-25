@@ -10,6 +10,7 @@ async function importLaptopValidation() {
   const jalaliHelpers = (await source('../src/lib/jalaliDate.js')).replaceAll('export ', '');
   const contents = (await source('../src/lib/adminLaptops.js'))
     .replace("import 'server-only';", '')
+    .replace("'./discountPricing.js'", JSON.stringify(new URL('../src/lib/discountPricing.js', import.meta.url).href))
     .replace("'./laptopIdentity.js'", JSON.stringify(new URL('../src/lib/laptopIdentity.js', import.meta.url).href))
     .replace("import { normalizeJalaliDate, validateJalaliDate } from '@/lib/jalaliDate';", jalaliHelpers)
     .replace(

@@ -126,7 +126,7 @@ test('authoritative pricing carries original and final Toman values without clie
   assert.match(catalog, /originalFinalPriceToman/);
   assert.match(catalog, /resolveProductVariantPriceFromData/);
   assert.match(page, /activeProductPricing\.finalPriceToman/);
-  assert.match(page, /activeProductPricing\.discountPercent > 0/);
+  assert.match(page, /<PriceDisplay pricing=\{activeProductPricing\}/);
 });
 
 test('explicit zero percent Variant discount hides public discount UI', () => {

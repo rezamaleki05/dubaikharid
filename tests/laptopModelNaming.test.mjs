@@ -9,6 +9,7 @@ import { buildLaptopModelGroups, resolveLaptopModelSlug, searchLaptopModelGroups
 const require = createRequire(import.meta.url);
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const moduleSource = read('src/lib/adminLaptops.js').replace("import 'server-only';", '')
+    .replace("'./discountPricing.js'", JSON.stringify(new URL('../src/lib/discountPricing.js', import.meta.url).href))
   .replace("import { Prisma } from '@/generated/prisma/client';", `import { Decimal } from ${JSON.stringify(pathToFileURL(require.resolve('@prisma/client/runtime/client')).href)}; const Prisma = { Decimal };`)
   .replace("'@/lib/jalaliDate'", JSON.stringify(new URL('../src/lib/jalaliDate.js', import.meta.url).href))
   .replace("'./laptopIdentity.js'", JSON.stringify(new URL('../src/lib/laptopIdentity.js', import.meta.url).href));

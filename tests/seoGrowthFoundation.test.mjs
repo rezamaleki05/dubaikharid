@@ -10,6 +10,11 @@ test('Homepage design, content, H1, metadata, canonical and shared dependencies 
  const manifest = JSON.parse(read('docs/seo/homepage-freeze.json'));
  for (const [path, expected] of Object.entries(manifest)) {
    let source = read(path);
+   // Explicit unified-pricing scope changes only; original Homepage copy/layout digest remains intact.
+   const pricingExceptions=JSON.parse(read('docs/commerce/pricing-homepage-exceptions.json'));
+   for(const change of [...(pricingExceptions[path]||[])].reverse()){
+     if(change.after){assert.ok(source.includes(change.after),`Pricing exception drift: ${path}`);source=source.replace(change.after,change.before);}
+   }
    if(path==='src/components/Header.js') source=source.replace("import AccessoryNavigation from '@/components/accessories/AccessoryNavigation';\n",'').replace('<AccessoryNavigation onNavigate={closeMobileMenu} />','<li><Link href="/stock-laptops" aria-current={isActive(\'/stock-laptops\') ? \'page\' : undefined} onClick={closeMobileMenu} className={isActive(\'/stock-laptops\') ? styles.navActive : \'\'}>لپتاپ استوک</Link></li>'); // Exact Phase 4A Laptop navigation exception; original digest retained.
    if(path==='src/components/ProductSlider.js') source=source.replace("import { publicProductHref } from '@/lib/productUrl';\n",'').replace('publicProductHref(product)','`/product/${product.id}`'); // Exact centralized URL reuse, ordinary Product/Laptop behavior unchanged.
    if(path==='src/context/WishlistContext.js') source=source.replace("body: JSON.stringify({ purpose: 'wishlist', items: resolverPayload(storedItems) }),",'body: JSON.stringify({ items: resolverPayload(storedItems) }),'); // Wishlist-only resolver intent; original Homepage digest and rendering retained.

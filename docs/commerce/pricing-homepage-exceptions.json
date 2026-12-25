@@ -1,0 +1,90 @@
+{
+  "src/components/ProductSlider.js": [
+    {
+      "before": "",
+      "after": "import {usePricingRevision} from '@/hooks/usePricingRevision';\nimport PriceDisplay from '@/components/pricing/PriceDisplay';\n"
+    },
+    {
+      "before": "",
+      "after": "  const pricingRevision=usePricingRevision();\n"
+    },
+    {
+      "before": "  }, []);\n",
+      "after": "  }, [pricingRevision]);\n"
+    },
+    {
+      "before": "            <span className={styles.priceToman} style={{color: '#fff', fontSize: '1.1rem'}}>{cardPricing?.varies ? 'از ' : ''}{fmtToman(tomanPrice)} تومان</span>\n",
+      "after": "            <span className={styles.priceToman} style={{color: '#fff', fontSize: '1.1rem'}}><PriceDisplay pricing={cardPricing || product.pricing || {finalPriceToman:tomanPrice}} starting={cardPricing?.varies} /></span>\n"
+    }
+  ],
+  "src/context/CartContext.js": [
+    {
+      "before": "",
+      "after": "import {schedulePricingDeadline} from '@/lib/pricingDeadline';\n"
+    },
+    {
+      "before": "",
+      "after": "    (snapshot.finalPriceToman != null && Number(current.pricing?.finalPriceToman) !== Number(snapshot.finalPriceToman)) ||\n"
+    },
+    {
+      "before": "",
+      "after": "  const [pricingGroups,setPricingGroups]=useState([]);\n  const [pricingRefresh,setPricingRefresh]=useState(0);\n  useEffect(()=>{const refresh=()=>setPricingRefresh(x=>x+1);window.addEventListener('pricing-expired',refresh);window.addEventListener('focus',refresh);return()=>{window.removeEventListener('pricing-expired',refresh);window.removeEventListener('focus',refresh)}},[]);\n"
+    },
+    {
+      "before": "",
+      "after": "      setPricingGroups(payload.data?.pricingGroups || []);\n"
+    },
+    {
+      "before": "  }, [hydrated, replaceStoredItems, storedItems]);\n",
+      "after": "  }, [hydrated, replaceStoredItems, storedItems, pricingRefresh]);\n\n  useEffect(()=>{\n    const times=[...resolvedItems.values()].map(x=>Date.parse(x.pricing?.nextPriceChangeAt||'')).filter(t=>Number.isFinite(t)&&t>Date.now());\n    if(!times.length)return;return schedulePricingDeadline(new Date(Math.min(...times)).toISOString(),()=>setPricingRefresh(x=>x+1));\n  },[resolvedItems]);\n"
+    },
+    {
+      "before": "    <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, decrementQuantity, removeFromCart, removePurchasedItems, clearCart, hasItem, cartCount, hydrated, resolveError }}>\n",
+      "after": "    <CartContext.Provider value={{ cartItems, addToCart, updateQuantity, decrementQuantity, removeFromCart, removePurchasedItems, clearCart, hasItem, cartCount, hydrated, resolveError, pricingGroups }}>\n"
+    }
+  ],
+  "src/context/SiteSettingsContext.js": [
+    {
+      "before": "",
+      "after": "import {resolveProductVariantPriceFromData} from '@/lib/productSupplyPricingDomain';\n"
+    },
+    {
+      "before": "",
+      "after": "  if (product?.pricing?.finalPriceToman != null) return Number(product.pricing.finalPriceToman);\n"
+    },
+    {
+      "before": "",
+      "after": "  if(product && Object.hasOwn(product, 'priceSummary') && summary===null)return {finalPriceToman:null,originalPriceToman:null,discountPercent:0,available:false,varies:false};\n"
+    },
+    {
+      "before": "      finalPriceToman: Number(summary.minimumFinalPriceToman),\n      originalPriceToman: Number(summary.minimumOriginalPriceToman ?? summary.minimumFinalPriceToman),\n",
+      "after": "      finalPriceToman: summary.minimumFinalPriceToman,\n      originalPriceToman: summary.minimumOriginalPriceToman ?? summary.minimumFinalPriceToman,\n"
+    },
+    {
+      "before": "",
+      "after": "      nextPriceChangeAt: summary.nextPriceChangeAt,\n"
+    },
+    {
+      "before": "  const originalPriceToman = getProductTomanPrice(product, settings);\n  const discountPercent = Number(product?.discountPercent || 0);\n  return {\n    finalPriceToman: discountPercent > 0\n      ? originalPriceToman * (1 - discountPercent / 100)\n      : originalPriceToman,\n    originalPriceToman,\n    discountPercent,\n    varies: false,\n    available: product?.available !== false,\n  };\n",
+      "after": "  if (product?.pricing?.finalPriceToman != null) return {...product.pricing, originalPriceToman: product.pricing.originalFinalPriceToman, available: product.available !== false, varies:false};\n  try {\n    const priced = resolveProductVariantPriceFromData({product:{...product, supplyMode:product.supplyMode || (product.product_type === 'laptop_stock' ? 'IRAN_STOCK' : 'EXTERNAL_DUBAI'), hasDiscount:product.hasDiscount ?? Number(product.discountPercent)>0}, settings});\n    return {...priced,discountPercent:priced.customerDiscountPercent,originalPriceToman:priced.originalFinalPriceToman,varies:false,available:!priced.requiresPriceReview&&product.available!==false};\n  } catch {\n    const originalPriceToman = getProductTomanPrice(product, settings);\n    return {finalPriceToman:originalPriceToman,originalPriceToman,discountPercent:0,varies:false,available:false};\n  }\n"
+    }
+  ],
+  "src/context/WishlistContext.js": [
+    {
+      "before": "",
+      "after": "import {usePricingRevision} from '@/hooks/usePricingRevision';\n"
+    },
+    {
+      "before": "",
+      "after": "  const pricingRevision=usePricingRevision();\n"
+    },
+    {
+      "before": "  }, [hydrated, storedItems]);\n",
+      "after": "  }, [hydrated, storedItems, pricingRevision]);\n"
+    },
+    {
+      "before": "  }, [hydrated, storedItems]);\n",
+      "after": "  }, [hydrated, storedItems, pricingRevision]);\n"
+    }
+  ]
+}

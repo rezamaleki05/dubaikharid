@@ -185,7 +185,8 @@ test('search results expose one Laptop model result and search stays noindex fol
 
 test('shared Product listing DTO exposes authoritative variant price summary', () => {
   const source = read('src/lib/publicCatalog.js');
-  assert.match(source, /priceSummary: publicProductCardPriceSummary/);
+  assert.match(source, /const priceSummary\s*=\s*publicProductCardPriceSummary/);
+  assert.match(source, /serializePublicProduct\(product\),priceSummary/);
   assert.match(source, /minimumFinalPriceToman/);
   assert.match(source, /maximumFinalPriceToman/);
   assert.match(source, /availableVariantCount/);
