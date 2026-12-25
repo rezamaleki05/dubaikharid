@@ -1,0 +1,10 @@
+{
+  "id": "dpl_FvWyW2Z8zLm4fJkccvNWfbRZ8gfc",
+  "sha": "11bc8d19e54db4b58bcf0e3818907506a9e7a3d4",
+  "state": "READY",
+  "target": "preview",
+  "expectedBranch": "br-odd-morning-aseii2h4",
+  "databaseOverridePresent": true,
+  "integrationOverridesPresent": true,
+  "sourceHostGuard": true
+}

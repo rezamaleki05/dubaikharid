@@ -1,0 +1,37 @@
+{
+  "mode": "Production policy on local isolated build only",
+  "robots": "public routes allowed; private paths excluded",
+  "sitemap": "public/retained unavailable present; hidden excluded; all apex",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "canonical": "https://dubaikharid.shop",
+      "accidentalNoindex": false
+    },
+    {
+      "path": "/buy-from-dubai",
+      "status": 200,
+      "canonical": "https://dubaikharid.shop/buy-from-dubai",
+      "accidentalNoindex": false
+    },
+    {
+      "path": "/product/cmy1l3q690001uonfbn81pivz",
+      "status": 200,
+      "canonical": "https://dubaikharid.shop/product/cmy1l3q690001uonfbn81pivz",
+      "accidentalNoindex": false
+    },
+    {
+      "path": "/product/cmy1l5abn000auonfd4fs3x9v",
+      "status": 200,
+      "canonical": "https://dubaikharid.shop/product/cmy1l5abn000auonfd4fs3x9v",
+      "accidentalNoindex": false
+    },
+    {
+      "path": "/laptops/dell-precision-5530",
+      "status": 200,
+      "canonical": "https://dubaikharid.shop/laptops/dell-precision-5530",
+      "accidentalNoindex": false
+    }
+  ]
+}

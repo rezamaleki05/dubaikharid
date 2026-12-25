@@ -1,0 +1,103 @@
+[
+  {
+    "canonical": "https://dubaikharid.shop/product/cmy1l3q690001uonfbn81pivz",
+    "description": "توضیحات آزمایشی متن فارسی برای محصول",
+    "path": "/product/cmy1l3q690001uonfbn81pivz",
+    "schema": [
+      {
+        "description": "توضیحات آزمایشی متن فارسی برای محصول",
+        "offers": {
+          "@type": "Offer",
+          "availability": "https://schema.org/InStock",
+          "price": "134493750",
+          "priceCurrency": "IRR",
+          "url": "https://dubaikharid.shop/product/cmy1l3q690001uonfbn81pivz"
+        }
+      }
+    ]
+  },
+  {
+    "path": "/product/cmy1l96dk000huonf8yfg59dd",
+    "variants": {
+      "inheritToman": 33474000,
+      "overrideToman": 38455250,
+      "normalToman": 53399000
+    },
+    "switching": "observed all three controls; explicit NORMAL hides strike/badge/savings"
+  },
+  {
+    "canonical": "https://dubaikharid.shop/laptops/qa-pricing-device",
+    "offers": {
+      "@type": "AggregateOffer",
+      "availability": "https://schema.org/InStock",
+      "highPrice": "580000000",
+      "itemCondition": "https://schema.org/UsedCondition",
+      "lowPrice": "480000000",
+      "offerCount": 3,
+      "priceCurrency": "IRR",
+      "url": "https://dubaikharid.shop/laptops/qa-pricing-device"
+    },
+    "path": "/laptops/qa-pricing-device"
+  },
+  {
+    "canonical": "https://dubaikharid.shop/laptop-accessories/ram/qa-discount-v1-accessory-c8233ef0",
+    "offers": [
+      {
+        "@type": "Offer",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "price": "49900000",
+        "priceCurrency": "IRR",
+        "url": "https://dubaikharid.shop/laptop-accessories/ram/qa-discount-v1-accessory-c8233ef0"
+      },
+      {
+        "@type": "Offer",
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition",
+        "price": "36000000",
+        "priceCurrency": "IRR",
+        "url": "https://dubaikharid.shop/laptop-accessories/ram/qa-discount-v1-accessory-c8233ef0"
+      }
+    ],
+    "path": "/laptop-accessories/ram/qa-discount-v1-accessory-c8233ef0"
+  },
+  {
+    "alternatives": [
+      "/product/cmy1l3q690001uonfbn81pivz",
+      "/product/cmy1l54c40005uonftcmdvhzt"
+    ],
+    "buyDisabled": true,
+    "canonical": "https://dubaikharid.shop/product/cmy1l5abn000auonfd4fs3x9v",
+    "offers": {
+      "@type": "Offer",
+      "availability": "https://schema.org/OutOfStock",
+      "price": "10000000",
+      "priceCurrency": "IRR",
+      "url": "https://dubaikharid.shop/product/cmy1l5abn000auonfd4fs3x9v"
+    },
+    "path": "/product/cmy1l5abn000auonfd4fs3x9v"
+  },
+  {
+    "path": "/product/cmy1mw0gr000rpxnfb8b17d20",
+    "view": "404 page",
+    "robots": "noindex, follow"
+  },
+  {
+    "deployedAccessorySave": "PASS",
+    "slug": "qa-discount-v1-accessory-c8233ef0",
+    "reopenedExact": "4990000",
+    "constraint": "typed preferred offer saved without SQL error"
+  },
+  {
+    "health": "ok",
+    "readiness": "ready",
+    "exactProductSaveReopen": "99.00",
+    "cartTotalToman": 13449375,
+    "checkoutTotalToman": 13449375,
+    "cloudOrderCreated": false,
+    "qaCartCleared": true,
+    "previewRobots": "User-Agent: *; Disallow: /",
+    "previewSitemap": "empty urlset",
+    "analyticsScripts": 0
+  }
+]

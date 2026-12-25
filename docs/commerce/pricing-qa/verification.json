@@ -1,16 +1,14 @@
 {
   "preview": {
-    "id": "dpl_GXevNQuyfqyDqBAeQwtVRPPCyfUQ",
-    "url": "https://dubaikharid-aw3pnntyl-rezamaleki05s-projects.vercel.app",
-    "sha": "a2f289269f0d26c5cf5263420b01bb51da9fb470",
+    "id": "dpl_FvWyW2Z8zLm4fJkccvNWfbRZ8gfc",
+    "url": "https://dubaikharid-5afmv31ip-rezamaleki05s-projects.vercel.app",
+    "sha": "11bc8d19e54db4b58bcf0e3818907506a9e7a3d4",
     "state": "READY",
-    "unauthenticatedStatus": 302,
-    "xRobotsTag": "noindex",
-    "authenticatedQA": "PENDING_OWNER_PASSKEY"
+    "authenticatedQA": "Shared pricing/storefront exercised on prior candidate; corrected shipping verified on acbec6a7; last available-device Admin margin visual delta unverified (browser unavailable)"
   },
   "tests": {
-    "total": 785,
-    "pass": 772,
+    "total": 786,
+    "pass": 773,
     "skip": 13,
     "fail": 0
   },
@@ -92,5 +90,6 @@
     "candidateProduct": 26
   },
   "productionUnchanged": true,
-  "productionSha": "4f267e79aace472bbdfbd24bdc4e54d770dff400"
+  "productionSha": "4f267e79aace472bbdfbd24bdc4e54d770dff400",
+  "recommendation": "CONDITIONAL GO"
 }

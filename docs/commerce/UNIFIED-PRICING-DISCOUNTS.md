@@ -1,6 +1,6 @@
 # Unified pricing and discounts
 
-Status: implementation/local QA complete; protected Vercel Preview READY; authenticated deployed-Preview QA requires owner Passkey. NOT a Production release.
+Status: implementation and isolated QA complete with documented limits; final protected Preview READY. Recommendation: CONDITIONAL GO for a separately approved controlled rollout; NOT deployed to Production.
 Branch: codex/unified-pricing-discount-system-v1.
 Verified Production baseline: 4f267e79aace472bbdfbd24bdc4e54d770dff400, READY deployment dpl_FsWwczvHT29hRgSusWcEKs983Efc. This includes the previous out-of-stock feature and a newer Amazon store introduction. Feature branch starts at this exact commit. Existing untracked generated_images/ is preserved.
 
@@ -82,7 +82,7 @@ QA created clearly labeled Preview-only Admin/catalog/device/accessory/customer/
 ## Verification evidence
 
 - Prisma validate/generate PASS; Next production webpack build and integrated TypeScript PASS.
-- Full suite: **785 tests;772 passed,13 existing guarded tests skipped,0 failed**. Preview integration ran against the real isolated PostgreSQL branch, not mocks. The final run includes the null-safe metadata fallback, real timed scheduling, device Admin modes and stable invoice/financial-report invariants.
+- Full suite: **786 tests;773 passed,13 existing guarded tests skipped,0 failed**. Preview integration ran against the real isolated PostgreSQL branch, not mocks. The final run includes the null-safe metadata fallback, real timed scheduling, device Admin modes and stable invoice/financial-report invariants.
 - ESLint:0 errors,48 existing warnings. `git diff --check` required before each final commit.
 - Actual protected Admin API save/reopen: exact99.00, independent variants300/350/500, accessory exact4,990,000 and percentage3,600,000; compatibility preserved; unauthorized writes rejected.
 - Real Cart/SSR/schema agreement, effective sorting/sale filtering, expired external review gate, all-unavailable model200, hidden/archived404 and stock-zero purchase blocking PASS.
@@ -121,7 +121,7 @@ Production deployment, migration, catalog changes, environment changes and main 
 
 ## 23-phase traceability checklist
 
-“Verified” below means the stated local/isolated evidence, not a Production rollout or a search-engine guarantee. Deployed-Preview evidence is appended separately once available.
+“Verified” below means the stated local/isolated evidence, not a Production rollout or a search-engine guarantee. Deployed-Preview evidence and final-delta limits are recorded below.
 
 | Phase | Scope | Implementation and evidence / limit |
 |---|---|---|
@@ -172,7 +172,7 @@ Product HTML script set:15->16 chunks,894,578->906,990 raw bytes;267,568->271,70
 
 ## Protected Vercel Preview evidence
 
-- Preview source SHA: **a2f289269f0d26c5cf5263420b01bb51da9fb470**.
+- Initial fully exercised cloud source SHA: **a2f289269f0d26c5cf5263420b01bb51da9fb470**. Superseded by the final Preview identified in the closeout below.
 - Deployment: **dpl_GXevNQuyfqyDqBAeQwtVRPPCyfUQ**.
 - URL: **https://dubaikharid-aw3pnntyl-rezamaleki05s-projects.vercel.app**.
 - Project prj_gbrXXb1uKlTrpyKKHU0an4kSs0R2; target Preview (Vercel API uses null for the default Preview target); **READY**.
@@ -180,7 +180,7 @@ Product HTML script set:15->16 chunks,894,578->906,990 raw bytes;267,568->271,70
 - Explicit per-deployment build/runtime overrides point DATABASE_URL/DIRECT_URL at the pinned existing isolated endpoint, use independent session secrets, disable Telegram/IndexNow/analytics and clear inherited OAuth/Blob/receipt credentials/store identifiers. Existing project/Production environment variables were not modified. Owner API confirms all critical override keys exist in both build and runtime environments; values are kept private.
 - Cloud build logs: Prisma Client7.8.0 generated; Next compiled successfully; integrated TypeScript completed; READY confirms build completion. No migration command is in the build or deployment workflow.
 - Direct unauthenticated requests to Preview `/` and `/api/health` return302 to owner authentication, with **X-Robots-Tag:noindex**. Vercel Authentication remains enabled. No public share link was created.
-- **NOT YET VERIFIED:** authenticated deployed content/health, runtime database identity via QA fixture reads, cloud Admin save/reopen, deployed Cart/schema/variant/device checks. Normal owner sign-in reached Vercel “Verify Your Identity” (Passkey/security key). This is the exact remaining owner action; do not mark phases19/22/23 cloud-runtime portions complete.
+- Owner completed normal authentication. Authenticated cloud health/readiness, isolated-only QA Admin login and fixture reads, Product exact save/reopen, Cart/checkout estimate, variants, physical devices, accessory switching/save/reopen, schema, hidden404 view, stock-zero retention/alternatives, empty Preview Sitemap and disallow-all Preview robots were subsequently verified. No share link was created. Latest narrow delta coverage is distinguished below.
 - An automatic approval review rejected a temporary share-link request because anyone holding that URL could access this protected clone. No share link or alternative protection bypass was created. Continue through normal owner authentication only.
 
 ## Final safety evidence and next step
@@ -189,11 +189,11 @@ Latest Production remains **4f267e79aace472bbdfbd24bdc4e54d770dff400**, READY de
 
 Reverified existing Preview ledger32/failed0/TLS/read-only identity before further QA; all four additive columns present. Five cloned Telegram flags remain false. New orders and pending Payment records are **synthetic isolated fixtures only**, never real gateway operations. Original migration fingerprint proof was completed before fixtures in the previous run; temporary raw logs were lost at interruption, so it was not represented as a new post-QA fingerprint comparison.
 
-Final full local suite: **785 total;772 PASS;13 guarded SKIP;0 FAIL**, including actual database/HTTP integration. Final Prisma validate/generate, ESLint0 errors/48 existing warnings, production webpack build and integrated TypeScript PASS. All thirteen requested shoes are hidden; a separate RAM accessory matching “530” was excluded from that named-shoe set. Full private correction CSV lives in `.pricing-qa/CATALOG-OWNER-REVIEW.csv`; no current hidden catalog prices were committed publicly.
+Final full local suite: **786 total;773 PASS;13 guarded SKIP;0 FAIL**, including actual database/HTTP integration. Final Prisma validate/generate, ESLint0 errors/48 existing warnings, production webpack build and integrated TypeScript PASS. All thirteen requested shoes are hidden; a separate RAM accessory matching “530” was excluded from that named-shoe set. Full private correction CSV lives in `.pricing-qa/CATALOG-OWNER-REVIEW.csv`; no current hidden catalog prices were committed publicly.
 
 Additional responsive evidence: [accessory desktop](pricing-qa/accessory-desktop.png), [accessory mobile](pricing-qa/accessory-mobile.png), [Laptop desktop](pricing-qa/laptop-desktop.png), [Laptop mobile](pricing-qa/laptop-mobile.png). Both inspected mobile forms have document width382 within viewport390; no horizontal overflow. Real QA-only Product browser save/reopen and protected accessory/device API save/reopen passed.
 
-Next: owner completes Vercel Passkey sign-in, then verify the already-created Preview through the normal authenticated session. Do not create a duplicate deployment/branch/migration. Complete its authenticated checks before any request for Production approval. Remaining broader limits:12 unverified external source prices, field INP not measured,10,000-candidate effective-sort ceiling, no real gateway/Telegram send by design.
+Next: await explicit Production approval, then follow the controlled rollout/rollback plan. Remaining limits: last current-margin panel delta not visually rechecked on cloud after browser access became unavailable;12 unverified external source prices; field INP not measured;10,000-candidate effective-sort ceiling; no real gateway/Telegram send by design. These are not marked complete.
 
 ## Complete release file inventory
 
@@ -295,3 +295,73 @@ Next: owner completes Vercel Passkey sign-in, then verify the already-created Pr
 - `vercel.json`
 
 Report/evidence-only follow-up commits do not change the deployed application source. The final delivery SHA may therefore follow the Preview source SHA above.
+
+
+## Final closeout — shipping, margins, deployed SHA and recommendation
+
+**Recommendation: CONDITIONAL GO.** No known failing pricing test or confirmed checkout/data-integrity defect remains in the executed scope. This is a recommendation for an owner-approved controlled rollout, never permission to deploy automatically. Conditions are a fresh Production backup/baseline review, explicit approval of the exact application SHA, normal Production-target rebuild and post-rollout smoke checks. If any newer Production change conflicts, stop and integrate/retest first. One narrow cloud visual check remains: the final current-margin panel described below.
+
+### Final Preview / commit match
+
+- Final implementation SHA: **11bc8d19e54db4b58bcf0e3818907506a9e7a3d4**.
+- Protected Preview: **https://dubaikharid-5afmv31ip-rezamaleki05s-projects.vercel.app**.
+- Deployment **dpl_FvWyW2Z8zLm4fJkccvNWfbRZ8gfc**, **READY**, existing dubaikharid project; owner API metadata matches the exact SHA above. Build/runtime overrides include pinned isolated database, independent authentication and disabled external integrations. No project/Production env change.
+- Evidence-only delivery commit may follow this SHA; its diff must contain only this report and QA artifacts. Deploy the application SHA above, or rebuild a subsequently approved docs-only descendant after verifying application trees match.
+
+### Last two presentation corrections
+
+1. External Cart previously included source shipping correctly in its authoritative total but labeled the separate row “رایگان”. Final text is **«در مبلغ نهایی محاسبه شده»** for EXTERNAL_DUBAI. Local-stock policy remains unchanged. No formula/fee/amount changed. Authenticated corrected cloud Previewacbec6a7 was verified: original53,299,375, exact-source99.00AED, effective13,449,375 and savings39,850,000Toman; Checkout displayed13,449,375. QA cart item was removed; no cloud Order/Payment submitted. [Corrected cloud Cart](pricing-qa/cloud-cart.png).
+2. The selected available Laptop's current Admin margin panel still used its original selling amount while the form/CSV used the effective amount. Commit11bc8d19 aligns only that available-device quote with resolveLaptopPrice. Sold/reserved/history and accounting queries are untouched. Example65m->55m at cloned cost83,685,000Toman gives current estimated margin-28,685,000, matching existing edit-form preview. Negative margins are not clamped into fake profit. Final build/regressions passed; final cloud panel visual recheck is **unverified** because Browser Use became unavailable in the latest chat. Do not claim that specific screenshot exists.
+
+Cloud functional evidence from the shared application before the one-line Cart wording fix and narrow current-margin delta is in [browser verification](pricing-qa/cloud-browser-verification.json), [desktop](pricing-qa/cloud-product-desktop.png), [mobile](pricing-qa/cloud-product-mobile.png). Full isolated HTTP/database regression was rerun after both changes; actual final Vercel state/SHA is verified separately in [final deployment](pricing-qa/final-deployment.json).
+
+### Normal / legacy / financial compatibility
+
+Explicit regression covers no-discount external499AED remaining499, legacy81% remaining94.81AED, legacy local60m at20% remaining48m, explicit NORMAL restoring60m and legacy variant0 disabling inherited percentage. Existing legacy precision is preserved before conversion; exact99 is never reconstructed from81%. No existing Product was converted automatically.
+
+The real isolated concurrent checkout test confirms one last-unit reservation, price-tampering409 before writes, locked pending Payment48m, original/final OrderItem60m/48m and idempotent replay after a catalog price change. Admin invoice DTO remains48m. Financial reports were compared before/after the QA Product edit with only generatedAt excluded: all stable report fields unchanged. Existing revenue/profit reports were not rewritten. Laptop procurement and serial identity stayed unchanged during policy save/reopen tests. No real gateway call or payment confirmation is represented as tested.
+
+### Production indexing proof (distinct build-time policy)
+
+Preview robots/sitemap are environment-dependent and can be generated during Build. Merely starting a Preview-built artifact with VERCEL_ENV=production does **not** prove Production robots behavior. A separate clean archive of the final implementation was therefore built locally with VERCEL_ENV=production, the pinned isolated database and all send guards still disabled. It passed Next/TypeScript and actual HTTP checks:
+
+- robots200: public `/` allowed; private Admin/API/account/Cart/payment paths excluded; apex Sitemap advertised.
+- sitemap200: apex URLs, `/buy-from-dubai`, retained unavailable5530 model and stock-zero Product included; hidden QA Product excluded.
+- Homepage, guide, exact Product, stock-zero Product and existing unavailable5530 model:200, correct unchanged apex canonical, no accidental noindex.
+- `robots.js`, `sitemap.js`, `seo.js`, `env.js` and Next configuration have no changes relative to4f267e79. [Production-policy evidence](pricing-qa/production-indexing-verification.json).
+
+Rollout must build the approved source for the **Production target**. Never promote/reuse a Preview artifact that contains generated Preview indexing restrictions. No Production indexing directive was changed.
+
+### Exact thirteen skipped tests and residual risk
+
+These original tests remain in the suite and keep their dedicated fixture/endpoint guards. Skipping them is not equivalent to passing them. Current isolated runtime tests replace much of their risk coverage, but do not reproduce every older fixture scenario.
+
+|#|Existing skipped test / file|Why skipped|Residual deployment risk / substitute evidence|
+|---:|---|---|---|
+|1|Accessory outbox separation, constraints/rollback — laptopAccessoriesDatabase|Original database URL absent; protected original fixture host differs.|Low for pricing: actual typed-offer SQL constraint/save/reopen tested. Real outbound delivery deliberately untested; Telegram must retain existing Production settings.|
+|2|Accessory catalog replay preserves existing system rows — same file|Original fixture database absent.|Migration replay proven additive with unchanged38-table fingerprints before QA. Catalog seeding/reconfiguration is not in rollout; never run seed.|
+|3|Laptop canonical5530 — laptopHttp|Original HTTP harness absent.|Final isolated Production-policy HTTP5530 returned200/correct canonical; current model/schema tests pass. No new URL/name change.|
+|4|Laptop canonical7510 — laptopHttp|Original HTTP harness absent.|Existing naming/gallery unit coverage passes; current model HTTP tested. Exact7510 fixture-specific gallery check was not rerun.|
+|5|Legacy Product/previous-slug permanent redirects — laptopHttp|Original fixture harness absent.|Out-of-stock/URL unit tests retained; redirect implementation untouched. Exact prior HTTP fixture coverage remains a low residual gap.|
+|6|Unknown Laptop noindex — laptopHttp|Original fixture harness absent.|Current isolated hidden/archive404 and existing route unit tests pass; no visibility rewrite.|
+|7|Laptop publication transaction/historical safety — laptopPublicationDatabase|Original guarded database absent.|No Telegram source change; publication unit suite passes and final isolated counts unchanged. Live publishing intentionally not exercised.|
+|8|Old OOS HTTP retention/variants/recommendations/SEO/restock — outOfStockPreview|Pinned original branch/port fixtures absent.|New runtime tests: stock-zero200, all-unavailable model200, OutOfStock, hidden/archive404, Cart rejection. Cloud zero-stock/available alternatives verified. Old restock fixture not rerun.|
+|9|Old real last-unit reservation — outOfStockPreview|Pinned original branch absent.|Replaced by real current isolated concurrent Order checkout:one201/one409, immutable Payment/snapshot and idempotency.|
+|10|Source correction round trip/four variants/galleries — productSourceRoundTrip|Original source fixture and Admin harness absent.|Source/galleries not changed; current variant IDs/compatibility/inventory preserved. No real source edit included; exact old source fixture not rerun.|
+|11|Guides/indexability/pagination/robots/sitemap HTTP — seoHttpFoundation|Original origin not supplied.|Final actual local Production-policy robots/sitemap/Homepage/guide checks passed; SEO unit suite intact.|
+|12|Shoe SSR/tab/API equality — seoP1Runtime|Original P1 HTTP harness absent.|P1 rendering implementation preserved; current Product/card pricing and final build tested. Exact P1 historical fixture not rerun.|
+|13|Guide canonical/FAQ/crawl/discovery — seoP1Runtime|Original P1 HTTP harness absent.|Final guide200/apex/noindex absence and existing FAQ/internal-link tests pass. No guide content/indexing changes.|
+
+**No skipped test proves a known defect**, but low residual fixture-specific coverage gaps remain. Live notifications/payments are intentionally excluded; future delivery/gateway changes would require their own integration QA. The older guarded tests must not be repointed blindly at Production to remove skips.
+
+### Genuinely incomplete or deferred requirements
+
+- Last current Admin margin panel cloud visual recheck after11bc8d19: unverified. Final cloud build/SHA, local regression and form's already observed matching amount are evidence, not a substitute claim of visual verification.
+- Field INP / long-term CWV: not measurable in this isolated session; local lab LCP/CLS/TBT/TTFB, bundle and query counts recorded. No performance guarantee from one sample.
+-12 externally inaccessible exact shoe source prices: remain owner/source-review items. Read-only audit/correction proposals completed; no authorization to change any existing Product.
+- Real gateway settlement, live Telegram delivery and Production migration/rollout: intentionally not executed. Synthetic isolated checkout/reservations/pending Payments were tested; no real order/payment.
+- Effective sort above10,000 matching candidates is explicitly bounded and errors; current catalog24 Products is well below it. Scale expansion needs a price projection design before that bound is reached.
+
+These limits justify **CONDITIONAL GO**, not an unconditional Production-ready claim. No additional implementation branch, migration, hidden publication, source-price conversion or broad SEO change is required in this phase.
+
+Final regression run after11bc8d19:786 total,773 passed,13 guarded skips,0 failures. Tracked worktree will be clean after this documentation commit; pre-existing untracked generated_images/ is retained and excluded from every deployment/commit.
