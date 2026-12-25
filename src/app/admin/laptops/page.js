@@ -710,6 +710,10 @@ function StockLaptopsContent() {
                 const extraVal = parseFloat(parsed.extraCosts) || 0;
                 const costDirhams = buyingVal + extraVal;
                 const costToman = costDirhams * aedRate;
+                // This panel is a current quote, never a historical transaction report.
+                if ((selectedLaptop.stockStatus || 'available') === 'available') {
+                  try { priceToman = Number(resolveLaptopPrice({ priceToman: String(priceToman), discountPolicy: selectedLaptop.discountPolicy }).finalPriceToman); } catch {}
+                }
                 const profitToman = priceToman - costToman;
 
                 const statusValue = selectedLaptop.stockStatus || 'available';

@@ -20,3 +20,12 @@ test('calendar-invalid dates and unsupported currency are rejected',()=>{assert.
 test('same-device discounted minimum excludes sold and reserved units',async()=>{const{buildLaptopModelGroups}=await import('../src/lib/laptopSeoDomain.js');const row=(id,p,policy,status='AVAILABLE')=>({id,brand:'Dell',series:'Precision',model:'5570',priceToman:p,discountPolicy:policy,status,updatedAt:new Date()});const[g]=buildLaptopModelGroups([row('a','60000000',percent(20)),row('b','65000000',exact(55000000)),row('c','58000000',null),row('sold','1000000',null,'SOLD'),row('reserved','2000000',null,'RESERVED')]);assert.equal(g.lowPriceToman,'48000000');assert.equal(g.startingPricing.originalFinalPriceToman,'60000000');assert.equal(g.availableCount,3);});
 test('business timezone conversion handles Tehran/Dubai midnight and rejects DST ambiguity',async()=>{const{zonedInputToUtc,timeInZone}=await import('../src/lib/pricingTime.js');assert.equal(zonedInputToUtc('2026-12-01T00:00','Asia/Dubai'),'2026-11-30T20:00:00.000Z');assert.equal(timeInZone('2026-11-30T20:30:00.000Z','Asia/Tehran'),'2026-12-01T00:00');assert.throws(()=>zonedInputToUtc('2026-11-01T01:30','America/New_York'));});
 test('explicit variant inheritance ignores a stale legacy percentage override',()=>{const product={id:'p',supplyMode:'EXTERNAL_DUBAI',priceAed:'100',weight:1,hasDiscount:true,discountPercent:10};const variant={id:'v',discountPercentOverride:30,discountPolicy:{version:1,mode:'INHERIT'}};assert.equal(price({product,variant,settings}).discountedBasePrice,'90');});
+test('normal and legacy adapters retain existing external/local selling rules',()=>{
+ const external={id:'p',supplyMode:'EXTERNAL_DUBAI',priceAed:'499',weight:1,hasDiscount:false,discountPercent:81};
+ assert.equal(price({product:external,settings}).discountedBasePrice,'499');
+ assert.equal(price({product:{...external,hasDiscount:true},settings}).discountedBasePrice,'94.81');
+ const local={id:'l',supplyMode:'IRAN_STOCK',priceToman:'60000000',hasDiscount:true,discountPercent:20};
+ assert.equal(price({product:local}).finalPriceToman,'48000000');
+ assert.equal(price({product:{...local,discountPolicy:{version:1,mode:'NORMAL'}}}).finalPriceToman,'60000000');
+ assert.equal(price({product:local,variant:{id:'v',discountPercentOverride:0}}).finalPriceToman,'60000000');
+});
