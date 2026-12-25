@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
       p.accessoryProfile.shortTechnicalName ||
       p.nameFa,
     path: p.publicHref,
-    image: accessoryCoverImage(p)?.url || p.image,
+    image: accessoryCoverImage(p)?.url || p.image || undefined,
   });
 }
 export default async function AccessoryPage({ params }) {

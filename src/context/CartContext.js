@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {schedulePricingDeadline} from '@/lib/pricingDeadline';
 import { trackAddToCart, trackRemoveFromCart } from '@/lib/analytics';
 import {
   CART_STORAGE_KEY,
@@ -167,7 +168,7 @@ export function CartProvider({ children }) {
 
   useEffect(()=>{
     const times=[...resolvedItems.values()].map(x=>Date.parse(x.pricing?.nextPriceChangeAt||'')).filter(t=>Number.isFinite(t)&&t>Date.now());
-    if(!times.length)return;const timer=setTimeout(()=>setPricingRefresh(x=>x+1),Math.min(Math.min(...times)-Date.now()+100,2147483647));return()=>clearTimeout(timer);
+    if(!times.length)return;return schedulePricingDeadline(new Date(Math.min(...times)).toISOString(),()=>setPricingRefresh(x=>x+1));
   },[resolvedItems]);
 
   const cartItems = useMemo(
