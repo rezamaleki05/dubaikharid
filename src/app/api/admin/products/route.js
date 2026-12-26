@@ -1,3 +1,4 @@
+import { guardProduct } from '@/lib/profitService';
 import { productDiscountWhere } from '@/lib/discountQuery';
 import { scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleTelegramPublication } from '@/lib/telegram/service';
@@ -131,6 +132,7 @@ export async function POST(request) {
       await prepareProductSourceData(tx, validated.data);
       const created = await tx.product.create({ data: validated.data, include: adminProductInclude });
       await ensureDefaultProductVariant(tx, created.id);
+      await guardProduct(tx,null,created.id,class extends Error{code='UNSAFE_PRICE'});
       return created;
     }, { isolationLevel: 'Serializable' });
     await logAdminActivity({
@@ -149,6 +151,7 @@ export async function POST(request) {
     if (product.status === 'active') scheduleTelegramPublication(product.id);
     return NextResponse.json(serializeAdminProduct(product), { status: 201 });
   } catch (error) {
+    if (error?.code==='UNSAFE_PRICE') return NextResponse.json({error:error.message},{status:409});
     if (error?.code === 'P2002') {
       return NextResponse.json({ error: 'محصولی با این لینک، اسلاگ یا کد قبلاً ثبت شده است.' }, { status: 409 });
     }

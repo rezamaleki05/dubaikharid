@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { profitContext } from '@/lib/profitService';
 import { getPricingClock } from './pricingClock';
 import { productDiscountWhere } from './discountQuery';
 import { publicPricing } from './discountPricing.js';
@@ -29,6 +31,7 @@ export const PUBLIC_PRODUCT_PAGE_VISIBILITY = Object.freeze({ status: { in: ['ac
 export const PUBLIC_PRODUCT_PLACEHOLDER = '/images/product-placeholder.svg';
 
 export const PUBLIC_PRODUCT_SELECT = Object.freeze({
+  categoryId:true,
   status: true,
   accessoryProfile: { select: { categorySlug: true, partNumber: true, modelNumber: true } },
   id: true,
@@ -290,11 +293,11 @@ export function serializePublicProduct(product) {
   };
 }
 
-export function publicProductCardPriceSummary(product, settings) {
+export function publicProductCardPriceSummary(product, settings, context) {
   const priced = (product.variants || []).flatMap(variant => {
     const available = product.supplyMode === 'EXTERNAL_DUBAI'
       || (variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0);
-    if (!available) return [];
+    if (!available || (context && assess(product,variant,context,getPricingClock()).blocked)) return [];
     try {
       const pricing = serializePublicVariantPricing(product, variant, settings);
       return pricing.requiresPriceReview ? [] : [pricing];
@@ -405,9 +408,10 @@ function publicProductWhere(options, { includeBrand = true } = {}) {
 // Effective-price sorts use a single bounded bulk pricing projection and the same engine,
 // then hydrate only the requested page. No per-product queries or independent SQL formula.
 async function pricedCatalogPage(where, options, settingsPromise) {
-  const [rows,settings]=await Promise.all([prisma.product.findMany({where,take:10001,select:{id:true,supplyMode:true,priceAed:true,priceToman:true,weight:true,hasDiscount:true,discountPercent:true,discountPolicy:true,variants:{where:{isActive:true},select:{id:true,priceAedOverride:true,priceTomanOverride:true,weightOverride:true,discountPercentOverride:true,discountPolicy:true,inventory:{select:{stock:true,reserved:true}}}}}}),settingsPromise]);
+  const [rows,settings]=await Promise.all([prisma.product.findMany({where,take:10001,select:{categoryId:true,id:true,supplyMode:true,priceAed:true,priceToman:true,weight:true,hasDiscount:true,discountPercent:true,discountPolicy:true,variants:{where:{isActive:true},select:{id:true,priceAedOverride:true,priceTomanOverride:true,weightOverride:true,discountPercentOverride:true,discountPolicy:true,inventory:{select:{stock:true,reserved:true}}}}}}),settingsPromise]);
   if(rows.length>10000)throw new Error('PRICED_SORT_CAPACITY_EXCEEDED');
-  const ranked=rows.map(p=>({id:p.id,price:publicProductCardPriceSummary(p,p.supplyMode==='EXTERNAL_DUBAI'?settings:null)}));
+  const ctx=await profitContext(prisma,rows);
+  const ranked=rows.map(p=>({id:p.id,price:publicProductCardPriceSummary(p,p.supplyMode==='EXTERNAL_DUBAI'?settings:null,ctx)}));
   ranked.sort((a,b)=>{if(!a.price||!b.price)return a.price?-1:b.price?1:a.id.localeCompare(b.id);if(options.sort==='discount')return b.price.discountPercent-a.price.discountPercent||a.id.localeCompare(b.id);const l=BigInt(a.price.minimumFinalPriceToman),r=BigInt(b.price.minimumFinalPriceToman);const cmp=l<r?-1:l>r?1:0;return (options.sort==='price_desc'?-cmp:cmp)||a.id.localeCompare(b.id)});
   const ids=ranked.slice((options.page-1)*options.limit,options.page*options.limit).map(x=>x.id);
   const products=ids.length?await prisma.product.findMany({where:{...where,id:{in:ids}},select:PUBLIC_PRODUCT_SELECT}):[];
@@ -439,9 +443,10 @@ export async function getPublicCatalog(rawOptions = {}) {
     settingsPromise,
   ]);
 
+  const context=await profitContext(prisma,products);
   return {
     data: products.map(product => {
-      const priceSummary=publicProductCardPriceSummary(product, product.supplyMode === 'EXTERNAL_DUBAI' ? settings : null);
+      const priceSummary=publicProductCardPriceSummary(product, product.supplyMode === 'EXTERNAL_DUBAI' ? settings : null,context);
       return {...serializePublicProduct(product),priceSummary,available:Boolean(priceSummary)};
     }),
     pagination: {
@@ -461,7 +466,7 @@ export async function getPublicProduct(identifier) {
   const product = await prisma.product.findFirst({
     where: { OR: [{ id: identifier }, { slug: identifier }], ...PUBLIC_PRODUCT_PAGE_VISIBILITY },
     select: {
-      ...PUBLIC_PRODUCT_SELECT,
+      ...PUBLIC_PRODUCT_SELECT,categoryId:true,
       images: { orderBy: PUBLIC_PRODUCT_SELECT.images.orderBy, select: PUBLIC_PRODUCT_SELECT.images.select },
       brand: { select: { id: true, name: true, faName: true, url: true, showInBrandDirectory: true } },
       category: {
@@ -562,6 +567,7 @@ export async function getPublicProduct(identifier) {
   const variantAxes = publicVariantAxes(product.variants, variantAssignments);
   const variantAxisCount = variantAssignments.length;
   const settings = product.supplyMode === 'EXTERNAL_DUBAI' ? await getPricingSettings() : null;
+  const context=await profitContext(prisma,[product]);
   const resolutionProduct = { ...product, variantAxisCount };
   const variants = product.variants.map(variant => {
     let line;
@@ -572,6 +578,7 @@ export async function getPublicProduct(identifier) {
       settings,
     });
     line.pricing = serializePublicVariantPricing(resolutionProduct, variant, settings);
+    if(line.available&&assess(product,variant,context,getPricingClock()).blocked){line.available=false;line.code='PRICE_REVIEW';line.pricing.requiresPriceReview=true;}
     } catch {
       return { id: variant.id, sku: variant.sku || null, optionSignature: variant.optionSignature, isDefault: variant.isDefault, options: publicVariantOptions(variant), pricing: null, inventory: null, available: false, unavailableCode: 'PRICE_UNAVAILABLE' };
     }

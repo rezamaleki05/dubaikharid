@@ -266,7 +266,7 @@ export function serializeLaptop(laptop) {
     batteryHealth: laptop.batteryHealth == null ? '' : String(laptop.batteryHealth),
     weight: laptop.weightKg == null ? '' : decimalString(laptop.weightKg, 2).replace(/\.?0+$/, ''),
     discountPolicy: laptop.discountPolicy ?? null,
-    buyingPrice, extraCosts, sellingPrice, internalNotes: laptop.internalNotes || '', customerNotes: laptop.description || '',
+    buyingPrice:laptop.purchasePriceAed==null?'':buyingPrice, extraCosts:laptop.extraCostsAed==null?'':extraCosts, sellingPrice, internalNotes: laptop.internalNotes || '', customerNotes: laptop.description || '',
     hardwareTests, accessories, physicalStatus: PHYSICAL_STATUSES.has(laptop.condition) ? laptop.condition : 'good',
     stockStatus: statusToClient(laptop.status), dateEntered: laptop.dateEntered || '', internalSku: laptop.internalSku || '',
     warrantyDays: laptop.warrantyDays === null ? '' : String(laptop.warrantyDays), warrantyExpiry: laptop.warrantyExpiry || '',
@@ -291,7 +291,7 @@ export function serializeLaptop(laptop) {
 export function serializePublicLaptop(laptop) {
   const serialized = serializeLaptop(laptop);
   let pricing=null;try{if(laptop.priceToman)pricing=resolveLaptopPrice(laptop)}catch{}
-  const inStock = Boolean(pricing) && laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
+  const inStock = !laptop.priceReview && Boolean(pricing) && laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
   return {
     id: serialized.id,
     name: serialized.name,

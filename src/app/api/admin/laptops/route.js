@@ -1,3 +1,4 @@
+import { guardLaptop } from '@/lib/profitService';
 import { captureIndexNowState, scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleLaptopTelegramPublication } from '@/lib/telegram/laptopService';
 import { NextResponse } from 'next/server';
@@ -141,12 +142,15 @@ export async function POST(request) {
   try {
     await assertLaptopCatalogSelection(prisma, { brandName: validated.data.brand, modelName: validated.data.model, series: validated.data.series });
     const indexNowBefore = await captureIndexNowState('laptop', null);
-    const laptop = await prisma.laptop.create({
+    const laptop = await prisma.$transaction(async tx=>{
+      await guardLaptop(tx,null,validated.data,LaptopDomainError);
+      return tx.laptop.create({
       data: {
         ...validated.data,
         ...(validated.data.status === 'SOLD' ? { soldAt: new Date() } : {}),
       },
     });
+    },{isolationLevel:'Serializable'});
     scheduleIndexNowChange(indexNowBefore);
     scheduleLaptopTelegramPublication(laptop.id);
     await logAdminActivity({

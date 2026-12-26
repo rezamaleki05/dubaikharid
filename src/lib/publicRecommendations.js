@@ -1,3 +1,4 @@
+import {profitContext} from './profitService';
 import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { PUBLIC_PRODUCT_SELECT, serializePublicProduct, publicProductCardPriceSummary } from '@/lib/publicCatalog';
@@ -12,7 +13,8 @@ export async function similarProductCards(product) {
   if (!product.categoryId) return [];
   const rows=await prisma.product.findMany({where:{status:'active',id:{not:product.id},categoryId:product.categoryId,accessoryProfile:{is:null}},select:PUBLIC_PRODUCT_SELECT,orderBy:[{updatedAt:'desc'},{id:'asc'}],take:100});
   const settings=rows.some(p=>p.supplyMode==='EXTERNAL_DUBAI') ? await getPricingSettings() : null;
-  const candidates=rows.map(p=>{const card=serializePublicProduct(p), price=publicProductCardPriceSummary(p,settings);return {...card,status:p.status,available:Boolean(price),priceToman:price?.minimumFinalPriceToman,pricing:price ? {finalPriceToman:price.minimumFinalPriceToman,originalFinalPriceToman:price.minimumOriginalPriceToman,discountPercent:price.discountPercent}:null,href:card.publicHref};});
+  const ctx=await profitContext(prisma,rows);
+  const candidates=rows.map(p=>{const card=serializePublicProduct(p), price=publicProductCardPriceSummary(p,settings,ctx);return {...card,status:p.status,available:Boolean(price),priceToman:price?.minimumFinalPriceToman,pricing:price ? {finalPriceToman:price.minimumFinalPriceToman,originalFinalPriceToman:price.minimumOriginalPriceToman,discountPercent:price.discountPercent}:null,href:card.publicHref};});
   return rankSimilarProducts(product,candidates);
 }
 export async function similarAccessoryCards(product) {

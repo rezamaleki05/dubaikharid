@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { profitContext } from '@/lib/profitService';
 import { getPricingClock } from './pricingClock';
 import { resolveProductVariantPriceFromData } from './productSupplyPricingDomain.js';
 import { publicPricing } from './discountPricing.js';
@@ -15,7 +17,7 @@ const imageSelect = {
   altEn: true,
 };
 export const PUBLIC_ACCESSORY_SELECT = {
-  supplyMode: true, priceToman: true, priceAed: true, weight: true, hasDiscount: true, discountPercent: true, discountPolicy: true,
+  categoryId:true,supplyMode: true, priceToman: true, priceAed: true, weight: true, hasDiscount: true, discountPercent: true, discountPolicy: true,
   status: true,
   id: true,
   slug: true,
@@ -91,7 +93,7 @@ export const PUBLIC_ACCESSORY_SELECT = {
     },
   },
 };
-export function serializeAccessory(row) {
+export function serializeAccessory(row,context) {
   const variants = row.variants
     .filter((x) => x.accessoryOffer)
     .map((v) => {
@@ -101,7 +103,7 @@ export function serializeAccessory(row) {
       originalPriceToman: v.priceTomanOverride == null ? null : String(v.priceTomanOverride),
       pricing,
       priceTomanOverride: pricing?.finalPriceToman ?? null,
-      available: Boolean(pricing) && row.status === "active" && Number(v.priceTomanOverride) > 0 ? accessoryAvailable(v) : 0,
+      available: context && !assess(row,v,context,getPricingClock()).blocked && Boolean(pricing) && row.status === "active" && Number(v.priceTomanOverride) > 0 ? accessoryAvailable(v) : 0,
     }); });
   const available = variants.filter((v) => v.available > 0);
   const prices = (available.length ? available : variants).map(v => Number(v.priceTomanOverride)).filter(price => Number.isFinite(price) && price > 0);
@@ -137,7 +139,8 @@ export async function getPublicAccessories({
     orderBy: { createdAt: "desc" },
     take: 100,
   });
-  return rows.map(serializeAccessory);
+  const context=await profitContext(prisma,rows);
+  return rows.map(row=>serializeAccessory(row,context));
 }
 export const getPublicAccessory = cache(async (category, slug) => {
   const row = await prisma.product.findFirst({
@@ -148,5 +151,5 @@ export const getPublicAccessory = cache(async (category, slug) => {
     },
     select: PUBLIC_ACCESSORY_SELECT,
   });
-  return row ? serializeAccessory(row) : null;
+  return row ? serializeAccessory(row,await profitContext(prisma,[row])) : null;
 });

@@ -126,7 +126,7 @@ test('Laptop payload keeps the existing JSON URL array and enforces the 12-image
   assert.match(schema, /images\s+Json\?/);
   assert.doesNotMatch(schema, /model LaptopImage/);
   assert.match(adminLaptops, /Array\.isArray\(value\) \|\| value\.length > 12/);
-  assert.match(laptopListRoute, /prisma\.laptop\.create/);
+  assert.match(laptopListRoute, /prisma\.\$transaction[\s\S]*await guardLaptop\(tx,[\s\S]*tx\.laptop\.create/);
   assert.match(laptopDetailRoute, /tx\.laptop\.update/);
 });
 

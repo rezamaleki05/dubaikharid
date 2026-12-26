@@ -1,4 +1,5 @@
 'use client';
+import {ProfitMonitor} from "@/components/pricing/ProfitPanel";
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
@@ -185,6 +186,7 @@ function SettingsContent() {
 
   return (
     <>
+      <ProfitMonitor settings/>
       {(() => {
             const SETTINGS_TABS = [
               { id: 'general', label: 'تنظیمات عمومی', icon: AdminIcons.settings(13) },

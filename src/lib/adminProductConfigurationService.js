@@ -1,3 +1,4 @@
+import { initialCost,guardProduct } from '@/lib/profitService';
 import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
@@ -418,7 +419,7 @@ export async function saveAdminProductConfiguration(
       await validateRelations(tx, productData);
       const current = productId ? await tx.product.findUnique({
         where: { id: productId },
-        select: { id: true, categoryId: true, supplyMode: true, originalLink: true, brandId: true, storeId: true, discountPolicy: true, priceAed: true, priceToman: true, variants:{select:{id:true,discountPolicy:true}} },
+        include:{variants:true},
       }) : null;
       if (productId && !current) throw configurationError('محصول پیدا نشد.', 'PRODUCT_NOT_FOUND', 404);
       if (current) await assertEditSafety(tx, current, productData);
@@ -528,6 +529,7 @@ export async function saveAdminProductConfiguration(
         }
       }
 
+      for (const [i,row] of resolvedVariants.entries()) if(row.initialCost&&!existingBySignature.has(row.optionSignature))await initialCost(tx,adminId,savedVariants[i],product,row.initialCost,AdminProductConfigurationError);
       for (const stale of existing.filter(variant => (
         variant.isActive && !selectedSignatures.has(variant.optionSignature)
       ))) {
@@ -580,6 +582,8 @@ export async function saveAdminProductConfiguration(
         where: { id: product.id },
         include: configurationInclude,
       });
+      const changes=await guardProduct(tx,current,configured.id,AdminProductConfigurationError);
+      if(adminId&&changes?.length)await tx.adminActivityLog.create({data:{adminId,action:'OFFER_PROFIT_REVIEWED',entityType:'Product',entityId:product.id,metadata:{changes}}});
       return {
         configuration: serializeAdminProductConfiguration(configured),
         removedBlobPathnames,

@@ -1,3 +1,4 @@
+import { initialCost,guardProduct } from '@/lib/profitService';
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { verifyAccessoryBlob } from "./laptopAccessoryUploadDomain";
@@ -207,6 +208,7 @@ export async function saveAccessory(
           create: { variantId: variant.id, ...offer.detail },
           update: offer.detail,
         });
+        if(!previous)await initialCost(tx,adminId,variant,product,offer.initialCost,AccessoryError);
         const inventory = previous?.inventory;
         if (!inventory)
           await initializeProductInventoryInTransaction(tx, {
@@ -238,6 +240,8 @@ export async function saveAccessory(
         where: { id: product.id },
         data: { status: data.product.status },
       });
+      const changes=await guardProduct(tx,current,product.id,AccessoryError);
+      if(adminId&&changes?.length)await tx.adminActivityLog.create({data:{adminId,action:'OFFER_PROFIT_REVIEWED',entityType:'Product',entityId:product.id,metadata:{changes}}});
       return tx.product.findUnique({
         where: { id: product.id },
         include: accessoryInclude,

@@ -23,11 +23,13 @@ export async function GET(request) {
       prisma.laptop.count({ where }),
       prisma.laptop.findMany({
         where: { ...where, reservedOrderId: null },
-        select: { brand: true, model: true, series: true, cpu: true, ram: true, storage: true, secondaryStorage: true, gpu: true, screen: true, condition: true, priceToman: true, status: true, archivedAt: true, reservedOrderId: true },
+        select: { id:true,brand: true, model: true, series: true, cpu: true, ram: true, storage: true, secondaryStorage: true, gpu: true, screen: true, condition: true, priceToman: true, status: true, archivedAt: true, reservedOrderId: true },
       }),
     ]);
     const canonicalGroups = await getPublicLaptopModelGroups();
-    const groupCounts = countAvailableLaptopGroups(availableUnits);
+    const safe=new Set(canonicalGroups.flatMap(g=>g.units.filter(u=>u.available).map(u=>u.id)));
+    for(const laptop of laptops)laptop.priceReview=!safe.has(laptop.id);
+    const groupCounts = countAvailableLaptopGroups(availableUnits.filter(l=>safe.has(l.id)));
     return NextResponse.json({
       data: laptops.map(laptop => ({ ...serializePublicLaptop(laptop), canonicalSlug: canonicalGroups.find(group => group.units.some(unit => unit.id === laptop.id))?.slug, image: canonicalGroups.find(group => group.units.some(unit => unit.id === laptop.id))?.image || serializePublicLaptop(laptop).image, availableCount: groupCounts.get(laptopSpecGroupKey(laptop)) || 0 })),
       pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },

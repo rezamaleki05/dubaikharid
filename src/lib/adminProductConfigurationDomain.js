@@ -43,12 +43,12 @@ export function normalizeAdminProductConfigurationPayload(body) {
     const variantShape = strictObject(candidate, new Set([
       'id', 'optionIds', 'sku', 'isActive', 'sortOrder',
       'priceAedOverride', 'priceTomanOverride', 'discountPercentOverride', 'weightOverride', 'discountPolicy',
-      'inventory',
+      'inventory','initialCost',
     ]), 'فیلد غیرمجاز در تنظیمات تنوع وجود دارد.');
     if (variantShape) return variantShape;
 
     const variantInput = Object.fromEntries(
-      Object.entries(candidate).filter(([key]) => !['id', 'inventory'].includes(key)),
+      Object.entries(candidate).filter(([key]) => !['id', 'inventory','initialCost'].includes(key)),
     );
     const parsed = validateCreateProductVariantPayload(variantInput);
     if (parsed.error) return parsed;
@@ -68,7 +68,7 @@ export function normalizeAdminProductConfigurationPayload(body) {
       if (parsedInventory.error) return parsedInventory;
       inventory = parsedInventory.data;
     }
-    variants.push({ ...parsed.data, id, inventory });
+    variants.push({ ...parsed.data, id, inventory,...(candidate.initialCost?{initialCost:candidate.initialCost}:{}) });
   }
 
   return {

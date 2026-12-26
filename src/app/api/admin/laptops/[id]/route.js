@@ -1,3 +1,4 @@
+import { guardLaptop } from '@/lib/profitService';
 import { validateDiscountPolicy, DiscountPricingError } from '@/lib/discountPricing';
 import { captureIndexNowState, scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleLaptopTelegramPublication } from '@/lib/telegram/laptopService';
@@ -71,6 +72,7 @@ export async function PATCH(request, { params }) {
       }
       if (next.discountPolicy) validateDiscountPolicy(next.discountPolicy, {currency:'TOMAN', originalPrice: next.priceToman});
       assertLaptopTransition(previous.status, nextStatus);
+      const profitStatus=await guardLaptop(tx,previous,next,LaptopDomainError);
       const data = {
         ...validated.data,
         ...(nextStatus === 'SOLD' && previous.status !== 'SOLD' ? { soldAt: new Date() } : {}),
@@ -85,7 +87,7 @@ export async function PATCH(request, { params }) {
       } else {
         await tx.laptop.update({ where: { id }, data });
       }
-      return { previous, laptop: await tx.laptop.findUnique({ where: { id } }) };
+      return { previous,profitStatus, laptop: await tx.laptop.findUnique({ where: { id } }) };
     }, { isolationLevel: 'Serializable' });
     scheduleIndexNowChange(indexNowBefore);
     scheduleLaptopTelegramPublication(id);
@@ -95,7 +97,8 @@ export async function PATCH(request, { params }) {
       action: statusChanged && result.laptop.status === 'SOLD' ? 'LAPTOP_SOLD' : statusChanged ? 'LAPTOP_STATUS_CHANGED' : 'LAPTOP_UPDATED',
       entityType: 'Laptop', entityId: id,
       metadata: {
-        changedFields: Object.keys(validated.data),
+        changedFields: Object.keys(validated.data),profitStatus:result.profitStatus??null,
+        previousPrice:String(result.previous.priceToman??''),nextPrice:String(result.laptop.priceToman??''),discount:result.laptop.discountPolicy,
         ...(statusChanged ? { previousStatus: result.previous.status, newStatus: result.laptop.status } : {}),
         serialNumber: result.laptop.serialNumber,
       },
@@ -107,6 +110,7 @@ export async function PATCH(request, { params }) {
     await deleteUnreferencedLaptopBlobs(prisma, removedPathnames);
     return NextResponse.json(serializeLaptop(result.laptop));
   } catch (error) {
+    if(error.code==='UNSAFE_PRICE')await logAdminActivity({adminId:admin.id,action:'UNSAFE_PRICE_REJECTED',entityType:'Laptop',entityId:id,metadata:{reason:error.message},request});
     return domainError(error, 'Error updating admin laptop:');
   }
 }

@@ -1,3 +1,4 @@
+import { guardProduct } from '@/lib/profitService';
 import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
@@ -213,7 +214,8 @@ export async function createProductVariant(client, { productId, data }) {
           );
         }
       }
-      return tx.productVariant.create({
+      const previous=await tx.product.findUnique({where:{id:productId},include:{variants:true}});
+      const created=await tx.productVariant.create({
         data: {
           productId,
           sku: data.sku,
@@ -237,6 +239,8 @@ export async function createProductVariant(client, { productId, data }) {
         },
         include: productVariantInclude,
       });
+      await guardProduct(tx,previous,productId,ProductVariantDomainError);
+      return created;
     }, { isolationLevel: 'Serializable' });
     return serializeProductVariant(variant);
   } catch (error) {
@@ -315,7 +319,10 @@ export async function updateProductVariant(client, id, data) {
           throw conflict('این SKU قبلاً برای تنوع دیگری ثبت شده است.', 'VARIANT_SKU_EXISTS');
         }
       }
-      return tx.productVariant.update({ where: { id }, data, include: productVariantInclude });
+      const previous=await tx.product.findFirst({where:{variants:{some:{id}}},include:{variants:true}});
+      const saved=await tx.productVariant.update({ where: { id }, data, include: productVariantInclude });
+      await guardProduct(tx,previous,saved.productId,ProductVariantDomainError);
+      return saved;
     }, { isolationLevel: 'Serializable' });
     return serializeProductVariant(variant);
   } catch (error) {

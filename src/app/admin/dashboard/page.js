@@ -1,4 +1,5 @@
 'use client';
+import {ProfitMonitor} from "@/components/pricing/ProfitPanel";
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -61,6 +62,7 @@ function DashboardContent() {
 
   return (
     <>
+      <ProfitMonitor />
       {(() => {
             const alertCounts = alertSummary?.counts || { orders: 0, purchaseRequests: 0, payments: 0, inventory: 0, shipments: 0, total: 0 };
             const pendingLeadsCount = alertCounts.purchaseRequests;

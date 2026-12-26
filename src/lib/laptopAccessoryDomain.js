@@ -231,6 +231,7 @@ export function validateAccessory(input) {
       fail("وضعیت فعال نامعتبر است.");
     return {
       key,
+      ...(offer.initialCost?{initialCost:offer.initialCost}:{}),
       ...(Object.hasOwn(offer, "discountPolicy") ? { discountPolicy: validateDiscountPolicy(offer.discountPolicy, {currency: "TOMAN", originalPrice: offer.price}) } : {}),
       sku,
       sortOrder,

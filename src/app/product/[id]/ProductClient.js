@@ -525,7 +525,7 @@ export default function ProductClient({ params, initialProduct, recommendations 
 
             {product.description?.trim() ? <div className={styles.productDescription} style={{ whiteSpace: 'pre-wrap' }}>{product.description}</div> : null}
 
-            {product.inStock === false || selectedProductVariant?.available === false ? <p className={styles.unavailableNotice} role="status">{product.inStock === false ? 'این محصول در حال حاضر ناموجود است.' : 'این تنوع در حال حاضر ناموجود است.'}</p> : null}
+            {product.inStock === false || selectedProductVariant?.available === false ? <p className={styles.unavailableNotice} role="status">{selectedProductVariant?.unavailableCode==='PRICE_REVIEW'?'قیمت در حال به‌روزرسانی است.':product.inStock === false ? 'این محصول در حال حاضر ناموجود است.' : 'این تنوع در حال حاضر ناموجود است.'}</p> : null}
             <div className={styles.priceSection}>
               {selectedProductVariant?.unavailableCode === 'PRICE_REVIEW_REQUIRED' ? <p role="status">تخفیف فروشگاه منقضی شده است؛ قیمت مبدا پیش از سفارش نیاز به بررسی مجدد دارد.</p> : null}
               {isCatalogProduct ? (

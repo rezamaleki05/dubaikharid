@@ -45,7 +45,7 @@ export function isPublicLaptopUnit(laptop) {
 
 export function isSellableLaptopUnit(laptop, now = new Date()) {
   let validPrice=false;try{validPrice=BigInt(resolveLaptopPrice(laptop, now).finalPriceToman)>0n}catch{}
-  return validPrice && laptop?.status === 'AVAILABLE'
+  return !laptop?.priceReview && validPrice && laptop?.status === 'AVAILABLE'
     && !laptop.archivedAt
     && !laptop.reservedOrderId
     && Number(laptop.priceToman) > 0

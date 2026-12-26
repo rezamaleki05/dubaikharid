@@ -1,3 +1,4 @@
+import {guardProduct} from './profitService';
 import { assertProductDiscountPolicies } from './discountPricing.js';
 import 'server-only';
 
@@ -94,7 +95,7 @@ export async function updateProductSupplyPricing(client, productId, data) {
       const current = await tx.product.findUnique({
         where: { id: productId },
         select: {
-          ...productPricingSelect,
+          ...productPricingSelect,categoryId:true,
           variants: { select: variantInventorySafetySelect },
         },
       });
@@ -113,7 +114,9 @@ export async function updateProductSupplyPricing(client, productId, data) {
         }
       }
       assertProductPricingState(next, current.variants);
-      return tx.product.update({ where: { id: productId }, data, select: productPricingSelect });
+      const updated=await tx.product.update({ where: { id: productId }, data, select: productPricingSelect });
+      await guardProduct(tx,current,productId,ProductSupplyPricingError);
+      return updated;
     }, { isolationLevel: 'Serializable' });
   } catch (error) {
     if (error instanceof ProductSupplyPricingError) throw error;

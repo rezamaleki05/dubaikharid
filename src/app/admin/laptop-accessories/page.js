@@ -1,4 +1,6 @@
 "use client";
+import ProfitPanel,{useProfit,quote} from "@/components/pricing/ProfitPanel";
+import {sellingChanged} from "@/lib/profitProtection";
 import AdminDiscountSummary from "@/components/pricing/AdminDiscountSummary";
 import DiscountEditor from "@/components/pricing/DiscountEditor";
 /* eslint-disable @next/next/no-img-element */
@@ -222,6 +224,15 @@ function Content() {
     [filters, setFilters] = useState({}),
     [page, setPage] = useState(1),
     [pagination, setPagination] = useState({ totalPages: 1, total: 0 });
+  const finance=useProfit(editing);
+  const original=rows.find(p=>p.id===editing);
+  const checkOffer=o=>{
+    const old=original?.variants.find(v=>v.accessoryOffer?.authenticity===o.authenticity&&v.accessoryOffer?.condition===o.condition);
+    const variant={id:old?.id,priceTomanOverride:o.price,discountPolicy:o.discountPolicy};
+    const result=quote(finance,{id:editing,categoryId:original?.categoryId,supplyMode:'IRAN_STOCK'},variant);
+    return {result,blocked:o.isActive&&result?.blocked&&!(result.state==='UNKNOWN'&&!form.published)&&(!old?.isActive||sellingChanged(old,variant)||form.published&&original?.status!=='active')};
+  };
+  const blocked=form?.offers.some(o=>checkOffer(o).blocked);
   const load = useCallback(async () => {
     try {
       const params = new URLSearchParams({
@@ -251,6 +262,7 @@ function Content() {
     }));
   async function save(e) {
     e.preventDefault();
+    if(blocked)return;
     setBusy(true);
     setError("");
     try {
@@ -490,7 +502,7 @@ function Content() {
             >
               بازگشت
             </button>
-            <button disabled={busy || uploads || !editable}>
+            <button disabled={busy || uploads || !editable || blocked}>
               {busy ? "در حال ثبت…" : "ذخیره قطعه"}
             </button>
           </div>
@@ -648,6 +660,7 @@ function Content() {
                     />
                     انتخاب پیش‌فرض در صورت موجودی
                   </label>
+                  <ProfitPanel title={o.sku||o.authenticity+' '+o.condition} result={checkOffer(o).result} onPolicy={p=>setOffer(i,'discountPolicy',p)} onPrice={price=>{setOffer(i,'price',price);setOffer(i,'discountPolicy',{version:1,mode:'NORMAL'})}}/>
                   <DiscountEditor originalPrice={o.price} value={o.discountPolicy} currency="TOMAN" onChange={value => setOffer(i, "discountPolicy", value)} />
                   <div className={styles.fields}>
                     {[
@@ -823,7 +836,7 @@ function Content() {
             </label>
             <p>ارسال خودکار تلگرام قطعات به‌صورت پیش‌فرض خاموش است.</p>
           </fieldset>
-          <button disabled={busy || uploads || !editable}>ذخیره</button>
+          <button disabled={busy || uploads || !editable || blocked}>ذخیره</button>
         </form>
       )}
     </div>

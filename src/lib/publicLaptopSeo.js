@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { profitContext } from '@/lib/profitService';
 import { getPricingClock } from './pricingClock';
 import 'server-only';
 
@@ -49,10 +51,14 @@ export const getPublicLaptopModelGroups = cache(async () => {
       brand: { not: null },
       model: { not: null },
     },
-    select: PUBLIC_LAPTOP_MODEL_SELECT,
+    select: {...PUBLIC_LAPTOP_MODEL_SELECT,purchasePriceAed:true,extraCostsAed:true},
     orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
   });
-  return buildLaptopModelGroups(laptops, getPricingClock());
+  const context=await profitContext(prisma,laptops);
+  return buildLaptopModelGroups(laptops.map(row=>{
+    const {purchasePriceAed,extraCostsAed,...safe}=row;
+    return {...safe,priceReview:assess({...safe,purchasePriceAed,extraCostsAed},null,context,getPricingClock()).blocked};
+  }), getPricingClock());
 });
 
 export const getPublicLaptopModelBySlug = cache(async slug => {

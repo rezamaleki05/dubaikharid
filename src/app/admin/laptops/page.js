@@ -1,4 +1,6 @@
 'use client';
+import ProfitPanel,{useProfit,quote} from "@/components/pricing/ProfitPanel";
+import {sellingChanged} from "@/lib/profitProtection";
 import AdminDiscountSummary from '@/components/pricing/AdminDiscountSummary';
 import DiscountEditor from '@/components/pricing/DiscountEditor';
 import {resolveLaptopPrice} from '@/lib/discountPricing';
@@ -177,7 +179,7 @@ function StockLaptopsContent() {
       const costDirhams = buyingVal + extraVal;
       const costToman = costDirhams * aedRate;
       const effectivePrice = Number(resolveLaptopPrice({priceToman:String(priceToman),discountPolicy:p.discountPolicy}).finalPriceToman);
-      const profitToman = effectivePrice - costToman;
+      const profitToman = buyingVal>0&&aedRate>0&&String(parsed.extraCosts??'').trim()!==''?effectivePrice-Math.ceil(costToman):null;
 
       const statusValue = p.stockStatus || 'available';
       let statusText = 'موجود';
@@ -197,7 +199,7 @@ function StockLaptopsContent() {
         Math.round(priceToman),
         Math.round(effectivePrice),
         Math.round(priceToman-effectivePrice),
-        Math.round(profitToman),
+        profitToman==null?'نامشخص':Math.round(profitToman),
         statusText
       ];
       csvRows.push(row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
@@ -220,7 +222,7 @@ function StockLaptopsContent() {
       alert('لطفاً تا پایان آپلود تصاویر صبر کنید.');
       return;
     }
-    if (isLaptopSaving) return;
+    if (isLaptopSaving || blockSave) return;
     const selectedBrand = brands.find(brand => brand.name.toLocaleLowerCase('en-US') === laptopForm.brand.trim().toLocaleLowerCase('en-US'));
     if (!selectedBrand) {
       setBrandError('یک برند معتبر از فهرست انتخاب کنید.');
@@ -342,12 +344,13 @@ function StockLaptopsContent() {
   const monthlyProfitLine = monthlyProfitPoints.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
   const monthlyProfitArea = monthlyProfitPoints.length ? `${monthlyProfitLine} L ${monthlyProfitPoints.at(-1).x} 130 L 40 130 Z` : '';
 
-  const buyingVal = parseFloat(laptopForm.buyingPrice) || 0;
-  const extraVal = parseFloat(laptopForm.extraCosts) || 0;
-  const sellingVal = parseFloat(laptopForm.sellingPrice) || 0;
-  const calculatedCostToman = (buyingVal + extraVal) * aedRate;
-  let effectiveSelling = sellingVal; try { effectiveSelling = Number(resolveLaptopPrice({priceToman: laptopForm.sellingPrice, discountPolicy: laptopForm.discountPolicy}).finalPriceToman); } catch {}
-  const calculatedProfit = effectiveSelling - calculatedCostToman;
+  const profitContext=useProfit(editingLaptopId);
+  const currentDevice={id:editingLaptopId,priceToman:laptopForm.sellingPrice,discountPolicy:laptopForm.discountPolicy,purchasePriceAed:laptopForm.buyingPrice,extraCostsAed:laptopForm.extraCosts};
+  const profit=quote(profitContext,currentDevice);
+  const oldDevice=uploadedProducts.find(p=>p.id===editingLaptopId);
+  const blockSave=profit?.blocked && (sellingChanged(oldDevice&&{priceToman:oldDevice.priceToman,discountPolicy:oldDevice.discountPolicy},currentDevice)||oldDevice?.stockStatus!==laptopForm.stockStatus) && !(profit.state==='UNKNOWN'&&laptopForm.stockStatus==='unavailable');
+  const setPolicy=discountPolicy=>setLaptopForm(prev=>({...prev,discountPolicy}));
+
 
   const fmtToman = (value) => Math.round(parseFloat(value)).toLocaleString('fa-IR');
 
@@ -714,7 +717,7 @@ function StockLaptopsContent() {
                 if ((selectedLaptop.stockStatus || 'available') === 'available') {
                   try { priceToman = Number(resolveLaptopPrice({ priceToman: String(priceToman), discountPolicy: selectedLaptop.discountPolicy }).finalPriceToman); } catch {}
                 }
-                const profitToman = priceToman - costToman;
+                const profitToman = buyingVal>0&&aedRate>0&&String(parsed.extraCosts??'').trim()!==''?priceToman-Math.ceil(costToman):null;
 
                 const statusValue = selectedLaptop.stockStatus || 'available';
 
@@ -795,8 +798,8 @@ function StockLaptopsContent() {
                       </div>
                       <div style={{ textAlign: 'center' }}>
                         <span style={{ fontSize: '9.5px', color: 'var(--admin-light-muted, #8b92a5)', display: 'block', marginBottom: '2px' }}>سود معامله</span>
-                        <strong style={{ fontSize: '11px', color: 'var(--admin-light-success, #2ecc71)', fontFamily: 'var(--font-vazirmatn)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {Math.round(profitToman).toLocaleString('fa-IR')}
+                        <strong style={{ fontSize: '11px', color: profitToman==null?'#64748b':profitToman<0?'#ce2035':profitToman===0?'#be5700':'var(--admin-light-success, #2ecc71)', fontFamily: 'var(--font-vazirmatn)', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {profitToman==null?'نامشخص':Math.round(profitToman).toLocaleString('fa-IR')}
                         </strong>
                       </div>
                     </div>
@@ -852,7 +855,7 @@ function StockLaptopsContent() {
                               { label: 'وزن', value: `${parsed.weight} kg` },
                               { label: 'قیمت خرید (درهم)', value: buyingVal.toLocaleString('fa-IR') },
                               { label: 'قیمت فروش (تومان)', value: Math.round(priceToman).toLocaleString('fa-IR') },
-                              { label: 'سود (تومان)', value: Math.round(profitToman).toLocaleString('fa-IR'), isProfit: true }
+                              { label: 'سود (تومان)', value: profitToman==null?'نامشخص':Math.round(profitToman).toLocaleString('fa-IR'), isProfit: true }
                             ].map((row, idx) => (
                               <tr key={idx} style={{ borderBottom: '1px dashed var(--admin-light-border, rgba(255,255,255,0.03))' }}>
                                 <td style={{ padding: '6px 0', color: 'var(--admin-light-muted, #8b92a5)' }}>{row.label}</td>
@@ -860,7 +863,7 @@ function StockLaptopsContent() {
                                   padding: '6px 0', 
                                   textAlign: 'left', 
                                   fontWeight: row.isProfit ? 'bold' : 'normal',
-                                  color: row.isProfit ? 'var(--admin-light-success, #2ecc71)' : 'var(--admin-white)'
+                                  color: row.isProfit ? (profitToman==null?'#64748b':profitToman<0?'#ce2035':profitToman===0?'#be5700':'var(--admin-light-success, #2ecc71)') : 'var(--admin-white)'
                                 }}>
                                   {row.value}
                                 </td>
@@ -1095,7 +1098,7 @@ function StockLaptopsContent() {
                   type="button"
                   onClick={handleSaveLaptop}
                   className={styles.saveFormBtn}
-                  disabled={isLaptopImageUploading || isLaptopSaving}
+                  disabled={blockSave || isLaptopImageUploading || isLaptopSaving}
                 >
                   <span>{AdminIcons.check(12)}</span>{' '}
                   {isLaptopSaving ? 'در حال ذخیره…' : editingLaptopId ? 'بروزرسانی لپ‌تاپ' : 'ذخیره لپ‌تاپ'}
@@ -1354,13 +1357,7 @@ function StockLaptopsContent() {
                 </div>
 
                 <DiscountEditor originalPrice={laptopForm.sellingPrice} currency="TOMAN" value={laptopForm.discountPolicy} onChange={value => setLaptopForm(prev => ({...prev, discountPolicy:value}))} />
-                {/* Margin preview uses the effective selling price; procurement stays intact. */}
-                <div className={styles.profitContainer}>
-                  <span className={styles.profitLabel}>سود (تومان)</span>
-                  <div className={styles.profitVal}>
-                    {fmtToman(calculatedProfit)} <span style={{ fontSize: '11px', fontWeight: 'normal' }}>تومان</span>
-                  </div>
-                </div>
+                <ProfitPanel device title="سودآوری دستگاه" result={profit} onPolicy={setPolicy} onPrice={sellingPrice=>setLaptopForm(prev=>({...prev,sellingPrice,discountPolicy:{version:1,mode:'NORMAL'}}))}/>
               </div>
             </div>
 

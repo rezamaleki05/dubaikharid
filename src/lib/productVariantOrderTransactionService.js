@@ -1,3 +1,4 @@
+import { guardOrder } from '@/lib/profitService';
 import { assertExpectedPrice } from './discountPricing.js';
 import 'server-only';
 
@@ -168,6 +169,7 @@ export async function createFutureIranStockVariantOrder(
       throw new ProductVariantOrderItemError('جمع مبلغ سفارش خارج از محدوده امن است.', 409, 'ORDER_TOTAL_OUT_OF_RANGE');
     }
 
+    await guardOrder(tx,itemSnapshots,totalToman,ProductVariantOrderItemError);
     assertExpectedPrice(expectedTotalToman, totalToman.toString());
     const resolvedCustomer = customerResolver ? await customerResolver(tx) : null;
     const resolvedCustomerId = resolvedCustomer?.id || customerId;

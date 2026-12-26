@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { guardOrder,profitContext,reviewMessage } from '@/lib/profitService';
 import { resolveCartPricing } from '@/lib/cartPricing';
 import { getPricingSettings } from '@/lib/settings';
 import { resolveLaptopPrice } from '@/lib/discountPricing';
@@ -72,7 +74,7 @@ export async function POST(request) {
         where: { id: { in: laptopIds } },
         select: {
           id: true, name: true, brand: true, model: true, cpu: true, ram: true, storage: true,
-          priceToman: true, discountPolicy: true, weightKg: true, image: true, status: true, archivedAt: true, reservedOrderId: true,
+          purchasePriceAed:true,extraCostsAed:true,priceToman: true, discountPolicy: true, weightKg: true, image: true, status: true, archivedAt: true, reservedOrderId: true,
         },
       }) : [],
       directProductLines.length ? resolvePublicProductCartLines(prisma, directProductLines, { forWishlist: body.purpose === 'wishlist' }) : [],
@@ -84,6 +86,7 @@ export async function POST(request) {
             : result.key,
         }));
     const productsByKey = new Map(normalizedProductResults.map(product => [product.requestKey, product]));
+    const ctx=laptops.length?await profitContext(prisma,laptops):null;
     const laptopsById = new Map(laptops.map(laptop => [laptop.id, laptop]));
     const resolved = items.map(item => {
       if (item.type === 'EXTERNAL_PRODUCT') {
@@ -95,6 +98,7 @@ export async function POST(request) {
       }
       const laptop = laptopsById.get(item.id);
       if (!laptop) return { ...item, available: false, authoritative: true, code: 'NOT_FOUND' };
+      if(laptop.status==='AVAILABLE'&&assess(laptop,null,ctx).blocked) return {...item,available:false,authoritative:true,code:'PRICE_REVIEW',message:reviewMessage};
       let pricing = null; try { pricing = resolveLaptopPrice(laptop); } catch {}
       const available = Boolean(pricing) && laptop.status === 'AVAILABLE' && !laptop.archivedAt && !laptop.reservedOrderId && Number(laptop.priceToman) > 0;
       return {
@@ -114,7 +118,18 @@ export async function POST(request) {
     });
 
     const pricingSettings = resolved.some(x=>x.supplyMode==='EXTERNAL_DUBAI' && x.available) ? await getPricingSettings() : null;
-    const groups = resolveCartPricing(resolved, pricingSettings);
+    let groups = resolveCartPricing(resolved, pricingSettings);
+    const external=groups.find(g=>g.key==='EXTERNAL_DUBAI');
+    if(external&&!body.purpose){
+      const lines=resolved.filter(item=>item.available&&item.supplyMode==='EXTERNAL_DUBAI');
+      try{
+        await guardOrder(prisma,lines.map(x=>({...x,finalUnitPriceTomanSnapshot:x.pricing.finalPriceToman})),external.totalToman,class extends Error{code='PRICE_REVIEW'});
+      }catch(error){
+        if(error.code!=='PRICE_REVIEW')throw error;
+        for(const line of lines)Object.assign(line,{available:false,message:reviewMessage,code:'PRICE_REVIEW'});
+        groups=groups.filter(g=>g!==external);
+      }
+    }
     return NextResponse.json({ data: { items: resolved, pricingGroups: groups } });
   } catch (error) {
     if (error?.message === 'INVALID_INPUT') return NextResponse.json({ error: 'اقلام درخواست معتبر نیستند.' }, { status: 400 });

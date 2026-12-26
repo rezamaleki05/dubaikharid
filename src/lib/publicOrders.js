@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { guardOrder,profitContext,reviewMessage } from '@/lib/profitService';
 import { resolveLaptopPrice, pricingSnapshot, assertExpectedPrice, sumDecimalLines } from './discountPricing.js';
 import 'server-only';
 
@@ -286,6 +288,8 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
           const found = new Set(laptopRows.map(item => item.id));
           throw new PublicOrderError('یکی از لپ‌تاپ‌ها پیدا نشد.', 404, 'ITEM_NOT_FOUND', { items: parsed.items.filter(item => !found.has(item.laptopId)).map(item => ({ id: item.laptopId, code: 'ITEM_NOT_FOUND', message: 'لپ‌تاپ پیدا نشد.' })) });
         }
+        const context=await profitContext(tx,laptopRows);
+        if(laptopRows.some(l=>l.status==='AVAILABLE'&&assess(l,null,context,pricingNow).blocked))throw new PublicOrderError(reviewMessage,409,'PRICE_REVIEW');
         const byId = new Map(laptopRows.map(item => [item.id, item]));
         orderItems = parsed.items.map(item => {
           const laptop = byId.get(item.laptopId);
@@ -325,6 +329,7 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         }
       }
 
+      if(parsed.type!=='LAPTOP_STOCK') await guardOrder(tx,orderItems,totalToman,PublicOrderError);
       assertExpectedPrice(parsed.expectedTotalToman, String(totalToman));
       orderItems=orderItems.map(item=>({...item,pricingSnapshot:{...item.pricingSnapshot,resolvedAt:pricingNow.toISOString(),couponDiscountToman:'0',orderPricing:{policy:parsed.type==='LAPTOP_STOCK'?'DEVICE_PRICE':'COMBINED_WEIGHT',finalToman:String(totalToman),finalAed:totalAed==null?null:String(totalAed),shippingToman:String(shippingCostToman)}}}));
       // Reject unavailable devices/variants before any customer/order write.

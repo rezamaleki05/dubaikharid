@@ -1,4 +1,6 @@
 'use client';
+import ProfitPanel,{useProfit,quote} from "@/components/pricing/ProfitPanel";
+import {sellingChanged} from "@/lib/profitProtection";
 import DiscountEditor from '@/components/pricing/DiscountEditor';
 import { exactProductSourceInput, productSourceLink, officialSourceDomainWarning } from '@/lib/productSourceDomain';
 
@@ -391,6 +393,7 @@ export default function AdminProductConfigurator({
   onClose,
   onSaved,
 }) {
+  const finance=useProfit(productId);
   const [form, setForm] = useState(() => initialForm(null, seed));
   const [images, setImages] = useState(() => createProductGalleryState(seed?.image ? [{ url: seed.image, isPrimary: true }] : []));
   const [colorGalleries, setColorGalleries] = useState([]);
@@ -651,6 +654,13 @@ export default function AdminProductConfigurator({
   }
 
   const tooMany = combinations.length > (categoryConfig?.hardLimit || 200);
+  const product={...form,id:productId,priceAed:form.supplyMode==='EXTERNAL_DUBAI'?form.priceAed:null,priceToman:form.supplyMode==='IRAN_STOCK'?form.priceToman:null,discountPercent:form.hasDiscount?form.discountPercent:0};
+  const blocked=!tooMany&&combinations.some(row=>{
+    if(axes.length&&!effectiveSelectedKeys.includes(row.key))return false;
+    const draft=ensureDraft(row.key),r=quote(finance,product,draft);
+    const old=detail?.variants.find(v=>v.id===draft.id);
+    return r?.blocked&&!(form.status==='hidden'&&r.state==='UNKNOWN')&&(sellingChanged(detail?.product,product)||sellingChanged(old,draft)||form.status==='active'&&detail?.product.status!=='active');
+  });
   const warning = combinations.length >= (categoryConfig?.warningThreshold || 50);
   return (
     <div className={styles.backdrop} role="presentation">
@@ -761,6 +771,7 @@ export default function AdminProductConfigurator({
                 return (
                   <div className={selected ? styles.variantSelected : styles.variantRow} key={row.key}>
                     {axes.length > 0 && <label className={styles.variantToggle}><input type="checkbox" checked={selected} onChange={() => setSelectedKeys(previous => selected ? previous.filter(key => key !== row.key) : [...previous, row.key])} /><span>{row.labels.join(' / ')}</span></label>}
+                    {selected && <ProfitPanel title={draft.sku||row.labels.join(' / ')||'سودآوری محصول'} result={quote(finance,product,draft)} onPolicy={discountPolicy=>setDrafts(prev=>({...prev,[row.key]:{...draft,discountPolicy}}))} onPrice={form.supplyMode==='IRAN_STOCK'?priceTomanOverride=>setDrafts(prev=>({...prev,[row.key]:{...draft,priceTomanOverride,discountPolicy:{version:1,mode:'NORMAL'}}})):null}/>}
                     {selected && <VariantEditor row={row} draft={draft} parentPrice={form.supplyMode === 'EXTERNAL_DUBAI' ? form.priceAed : form.priceToman} parentPolicy={form.discountPolicy} parentLegacyPercent={form.hasDiscount ? form.discountPercent : 0} parentWeight={form.weight} supplyMode={form.supplyMode} onChange={next => setDrafts(previous => ({ ...previous, [row.key]: next }))} />}
                   </div>
                 );
@@ -803,7 +814,7 @@ export default function AdminProductConfigurator({
 
           <footer className={styles.footer}>
             <button type="button" className={styles.cancel} onClick={onClose}>انصراف</button>
-            <button type="submit" className={styles.submit} disabled={saving || tooMany}>{saving ? 'در حال ذخیره کنترل‌شده…' : mode === 'edit' ? 'ذخیره تغییرات' : 'ثبت محصول و تنوع‌ها'}</button>
+            <button type="submit" className={styles.submit} disabled={saving || tooMany || blocked}>{saving ? 'در حال ذخیره کنترل‌شده…' : mode === 'edit' ? 'ذخیره تغییرات' : 'ثبت محصول و تنوع‌ها'}</button>
           </footer>
         </form>
       </section>

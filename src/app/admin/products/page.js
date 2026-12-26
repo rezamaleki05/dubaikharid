@@ -1,4 +1,5 @@
 'use client';
+import {ProfitMonitor} from '@/components/pricing/ProfitPanel';
 import AdminDiscountSummary from '@/components/pricing/AdminDiscountSummary';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -225,6 +226,7 @@ export default function AdminProductsPage() {
               const selectedBreakdown = getPriceBreakdown(selectedProduct);
   return (
     <AdminShell activeTab="products">
+      <ProfitMonitor/>
       <div style={{ fontFamily: 'var(--font-vazirmatn), sans-serif' }}>
           
           {/* Title */}

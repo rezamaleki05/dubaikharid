@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { profitContext,reviewMessage } from '@/lib/profitService';
 import 'server-only';
 
 import { getPricingSettings } from '@/lib/settings';
@@ -9,7 +11,7 @@ import {
 import { PUBLIC_PRODUCT_VISIBILITY } from '@/lib/publicCatalog';
 
 const productCartSelect = Object.freeze({
-  status: true,
+  categoryId:true,status: true,
   slug: true, accessoryProfile: {select:{categorySlug:true}},
   id: true,
   nameFa: true,
@@ -102,6 +104,7 @@ export async function resolvePublicProductCartLines(client, lines, { forWishlist
     where: { id: { in: [...new Set(lines.map(line => line.productId))] }, ...PUBLIC_PRODUCT_VISIBILITY },
     select: productCartSelect,
   });
+  const context=await profitContext(client,products);
   const normalizedProducts = products.map(withAxisCount);
   const byId = new Map(normalizedProducts.map(product => [product.id, product]));
   const settings = products.some(product => product.supplyMode === 'EXTERNAL_DUBAI')
@@ -111,7 +114,9 @@ export async function resolvePublicProductCartLines(client, lines, { forWishlist
     try {
       const product = byId.get(line.productId);
       if (!product) throw new ProductCartError('محصول پیدا نشد یا قابل سفارش نیست.', 404, 'PRODUCT_UNAVAILABLE');
-      return (forWishlist ? resolveProductWishlistLineFromData : resolveProductCartLineFromData)({ product, line, settings });
+      const result=(forWishlist ? resolveProductWishlistLineFromData : resolveProductCartLineFromData)({ product, line, settings });
+      if(result.available&&assess(product,product.variants.find(v=>v.id===result.productVariantId),context).blocked) return {...result,available:false,code:'PRICE_REVIEW',message:reviewMessage};
+      return result;
     } catch (error) {
       if (!(error instanceof ProductCartError) && !error?.code) throw error;
       return {

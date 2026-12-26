@@ -1,3 +1,4 @@
+import { guardProduct } from '@/lib/profitService';
 import { assertProductDiscountPolicies, validateDiscountPolicy, DiscountPricingError } from '@/lib/discountPricing';
 import { captureIndexNowState, scheduleIndexNowChange } from '@/lib/indexnow';
 import { scheduleTelegramPublication } from '@/lib/telegram/service';
@@ -58,7 +59,7 @@ export async function PATCH(request, { params }) {
     const indexNowBefore = await captureIndexNowState('product', id);
     const previous = await prisma.product.findUnique({
       where: { id },
-      select: { id: true, status: true, categoryId: true, brandId: true, storeId: true, originalLink: true },
+      select: { id: true, priceAed:true,priceToman:true, status: true, categoryId: true, brandId: true, storeId: true, originalLink: true },
     });
     if (!previous) return NextResponse.json({ error: 'محصول پیدا نشد.' }, { status: 404 });
 
@@ -83,12 +84,15 @@ export async function PATCH(request, { params }) {
     }
 
     await prepareProductSourceData(prisma, validated.data, previous);
+    let profitStatus;
     const product = await prisma.$transaction(async tx => {
       const current = await tx.product.findUnique({where: {id}, include: {variants: true}});
       if (!current) throw new DiscountPricingError('محصول پیدا نشد.', 'PRODUCT_NOT_FOUND', 404);
       if (Object.hasOwn(validated.data,'discountPolicy')) {const merged={...current,...validated.data};validated.data.discountPolicy=validateDiscountPolicy(validated.data.discountPolicy,{currency:merged.supplyMode==='IRAN_STOCK'?'TOMAN':'AED',originalPrice:merged.supplyMode==='IRAN_STOCK'?merged.priceToman:merged.priceAed});}
       assertProductDiscountPolicies({...current, ...validated.data}, current.variants);
-      return tx.product.update({ where: { id }, data: validated.data, include: adminProductInclude });
+      const saved=await tx.product.update({ where: { id }, data: validated.data, include: adminProductInclude });
+      profitStatus=await guardProduct(tx,current,id,class extends DiscountPricingError {constructor(message){super(message,'UNSAFE_PRICE',409)}});
+      return saved;
     }, {isolationLevel: 'Serializable'});
     const changedFields = Object.keys(validated.data).filter(key => key !== 'sourceUrlKey');
     const deactivated = validated.data.status === 'hidden' && previous.status !== 'hidden';
@@ -98,7 +102,8 @@ export async function PATCH(request, { params }) {
       entityType: 'Product',
       entityId: id,
       metadata: {
-        changedFields,
+        changedFields,profitStatus:profitStatus??null,
+        previousPrice:String(previous.priceToman??previous.priceAed??''),discount:product.discountPolicy,price:String(product.priceToman??product.priceAed??""),
         ...(Object.hasOwn(validated.data, 'status') ? { previousStatus: previous.status, newStatus: product.status } : {}),
       },
       request,
@@ -108,6 +113,7 @@ export async function PATCH(request, { params }) {
     if (product.status === 'active') scheduleTelegramPublication(product.id);
     return NextResponse.json(serializeAdminProduct(product));
   } catch (error) {
+    if(error.code==='UNSAFE_PRICE')await logAdminActivity({adminId:admin.id,action:'UNSAFE_PRICE_REJECTED',entityType:'Product',entityId:id,metadata:{reason:error.message},request});
     if (error instanceof DiscountPricingError) return NextResponse.json({error: error.message, code: error.code}, {status: error.status});
     if (error?.code === 'P2002') {
       return NextResponse.json({ error: 'محصولی با این لینک، اسلاگ یا کد قبلاً ثبت شده است.' }, { status: 409 });

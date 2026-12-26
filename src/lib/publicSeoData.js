@@ -1,3 +1,5 @@
+import { assess } from '@/lib/profitProtection';
+import { profitContext } from '@/lib/profitService';
 import { getPricingClock } from './pricingClock';
 import 'server-only';
 import { laptopDisplayName } from './laptopIdentity.js';
@@ -16,7 +18,7 @@ export const getSeoProduct = cache(async id => {
     where: { OR: [{ id }, { slug: id }], ...PUBLIC_PRODUCT_PAGE_VISIBILITY },
     select: {
       accessoryProfile: { select: { categorySlug: true } },
-      status: true, id: true, slug: true, nameFa: true, nameEn: true, description: true, image: true,
+      categoryId:true,status: true, id: true, slug: true, nameFa: true, nameEn: true, description: true, image: true,
       priceAed: true, priceToman: true, supplyMode: true, weight: true,
       discountPercent: true,
   discountPolicy: true, hasDiscount: true, updatedAt: true,
@@ -44,9 +46,10 @@ export const getSeoProduct = cache(async id => {
   });
   if (product) {
     const settings = product.supplyMode === 'EXTERNAL_DUBAI' ? await getPricingSettings() : null;
+    const context=await profitContext(prisma,[product]);
     const pricedVariants = product.variants.flatMap(variant => {
       try {
-        return [{ ...resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }), available: !resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }).requiresPriceReview && product.status === 'active' && (product.supplyMode === 'EXTERNAL_DUBAI' || Boolean(variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)) }];
+        return [{ ...resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }), available: !assess(product,variant,context,getPricingClock()).blocked && !resolveProductVariantPriceFromData({ product, variant, settings, now:getPricingClock() }).requiresPriceReview && product.status === 'active' && (product.supplyMode === 'EXTERNAL_DUBAI' || Boolean(variant.inventory && variant.inventory.stock - variant.inventory.reserved > 0)) }];
       } catch {
         return [];
       }
