@@ -101,6 +101,7 @@ function serializeUnit(laptop, now) {
     category: 'electronics',
     store: 'انبار ایران',
     status: laptop.status,
+    priceReview: laptop.status==='AVAILABLE' && Boolean(laptop.priceReview),
     inStock: isSellableLaptopUnit(laptop, now),
     available: isSellableLaptopUnit(laptop, now),
   };

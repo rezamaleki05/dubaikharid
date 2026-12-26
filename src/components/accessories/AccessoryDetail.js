@@ -39,7 +39,7 @@ export default function AccessoryDetail({ product: p }) {
           <p>{p.brand?.faName || p.brand?.name}</p>
           <h1>{p.nameFa}</h1>
           <p dir="ltr">{p.nameEn}</p>
-          {!p.variants.some(v => v.available > 0) ? <p role="status">این محصول در حال حاضر ناموجود است.</p> : null}
+          {!p.variants.some(v => v.available > 0) ? <p role="status">{p.variants.some(x=>x.priceReview)?'قیمت در حال به‌روزرسانی است.':'این محصول در حال حاضر ناموجود است.'}</p> : null}
           <p>
             شماره قطعه: <bdi>{p.accessoryProfile.partNumber || "ثبت نشده"}</bdi>
           </p>
@@ -60,7 +60,7 @@ export default function AccessoryDetail({ product: p }) {
               >
                 {ACCESSORY_AUTHENTICITY[offer.accessoryOffer.authenticity]} +{" "}
                 {ACCESSORY_CONDITION[offer.accessoryOffer.condition]} ·{" "}
-                {offer.available > 0 ? "موجود" : "ناموجود"}
+                {offer.available > 0 ? "موجود" : offer.priceReview?"در حال بررسی قیمت":"ناموجود"}
               </button>
             ))}
           </div>
@@ -70,7 +70,7 @@ export default function AccessoryDetail({ product: p }) {
                 <strong>
                   <PriceDisplay pricing={v.pricing} details available={v.available > 0} />
                 </strong>{" "}
-                · {v.available > 0 ? `${v.available} عدد موجود` : "ناموجود؛ آخرین قیمت ثبت‌شده و غیرقابل خرید"}
+                · {v.available > 0 ? `${v.available} عدد موجود` : v.priceReview?"قیمت در حال به‌روزرسانی است.":"ناموجود؛ آخرین قیمت ثبت‌شده و غیرقابل خرید"}
               </p>
               <p>
                 SKU: <bdi>{v.sku || "ثبت نشده"}</bdi>

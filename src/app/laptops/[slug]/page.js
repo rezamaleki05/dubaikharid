@@ -44,6 +44,7 @@ export default async function LaptopModelPage({ params }) {
   if (group.slug !== slug) permanentRedirect(laptopPath(group));
 
   const canonicalPath = laptopPath(group);
+  const reviewing=group.units.some(unit=>unit.priceReview);
   const similar = group.availableCount === 0 ? await similarLaptopCards(group) : [];
   const productSchema = {
     '@context': 'https://schema.org',
@@ -79,11 +80,11 @@ export default async function LaptopModelPage({ params }) {
             <p lang="en" dir="ltr">{group.nameEn}</p>
             <p>{descriptionFor(group)}</p>
             <dl className={styles.summaryFacts}>
-              <div><dt>موجودی</dt><dd>{group.availableCount > 0 ? 'موجود' : 'ناموجود'}</dd></div>
+              <div><dt>موجودی</dt><dd>{group.availableCount > 0 ? 'موجود' : reviewing?'در حال بررسی':'ناموجود'}</dd></div>
               <div><dt>تعداد دستگاه قابل انتخاب</dt><dd>{group.availableCount.toLocaleString('fa-IR')}</dd></div>
               <div>
                 <dt>{group.availableCount > 0 ? 'قیمت' : 'وضعیت خرید'}</dt>
-                <dd>{group.availableCount > 0 ? `${group.priceVaries ? 'از ' : ''}${Number(group.lowPriceToman).toLocaleString('fa-IR')} تومان` : 'این محصول در حال حاضر ناموجود است.'}</dd>
+                <dd>{group.availableCount > 0 ? `${group.priceVaries ? 'از ' : ''}${Number(group.lowPriceToman).toLocaleString('fa-IR')} تومان` : reviewing?'قیمت در حال به‌روزرسانی است.':'این محصول در حال حاضر ناموجود است.'}</dd>
               </div>
             </dl>
           </div>

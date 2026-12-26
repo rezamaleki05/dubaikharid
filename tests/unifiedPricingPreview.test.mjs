@@ -19,6 +19,9 @@ test('isolated pricing Preview: persistence, inheritance, SEO, schedules, checko
   await t.test('profit permissions, protected clone and unsafe device rejection',async()=>{
    await api('/api/admin/profit',{scope:'global',margin:'9'},{status:401});
    const badId='qa-discount-v1-laptop-b';
+   const monitor=(await api('/api/admin/profit',null,{auth:true})).data;
+   assert.equal(monitor.records.find(row=>row.id===badId).result.profit,'-28685000');
+   await api('/api/admin/profit',null,{status:401});
    const bad=await db.laptop.findUniqueOrThrow({where:{id:badId}});
    const rejection=await api('/api/admin/laptops/'+badId,{sellingPrice:'65000000',discountPolicy:{version:1,mode:'EXACT',exactPrice:'55000000',endsAt:'2099-01-01T00:00:00Z'}},{auth:true,method:'PATCH',status:409});
    assert.match(rejection.data.error,/ضرر/);
@@ -62,7 +65,7 @@ test('isolated pricing Preview: persistence, inheritance, SEO, schedules, checko
    try{for(const [policy,expected]of [[{version:1,mode:'NORMAL'},'65000000'],[{version:1,mode:'PERCENT',percent:'20'},'52000000'],[{version:1,mode:'EXACT',exactPrice:'55000000'},'55000000']]){await api('/api/admin/laptops/'+id,{discountPolicy:policy},{auth:true,method:'PATCH'});const stored=await db.laptop.findUniqueOrThrow({where:{id}});assert.equal(stored.discountPolicy.mode,policy.mode);const cart=(await api('/api/cart/resolve',{items:[{type:'LAPTOP',id,quantity:1}]})).data.data.items[0];assert.equal(cart.pricing.finalPriceToman,expected);assert.equal(stored.purchasePriceAed.toString(),original.purchasePriceAed.toString());assert.equal(stored.serialNumber,original.serialNumber);}}finally{await api('/api/admin/laptops/'+id,{discountPolicy:original.discountPolicy},{auth:true,method:'PATCH'});}checks.push('Laptop policy modes save/reopen, original identity/procurement intact');
   });
   await t.test('scheduled local promotion activates and expires through real uncached APIs',async()=>{
-   const id=state.local.id,startsAt=new Date(Date.now()+10000).toISOString(),endsAt=new Date(Date.now()+25000).toISOString();
+   const id=state.local.id,startsAt=new Date(Date.now()+20000).toISOString(),endsAt=new Date(Date.now()+45000).toISOString();
    const total=async()=>{const c=(await api('/api/cart/resolve',{items:[{type:'PRODUCT',id,productVariantId:state.local.variantIds[0],quantity:1}]})).data.data.items[0];return c.pricing;};
    try{await api('/api/admin/products/'+id,{discountPolicy:{version:1,mode:'PERCENT',percent:'20',startsAt,endsAt}},{auth:true,method:'PATCH'});const scheduled=await total();assert.equal(scheduled.discountStatus,'SCHEDULED');assert.equal(scheduled.finalPriceToman,'60000000');await new Promise(r=>setTimeout(r,Math.max(0,Date.parse(startsAt)-Date.now()+150)));assert.equal((await total()).finalPriceToman,'48000000');await new Promise(r=>setTimeout(r,Math.max(0,Date.parse(endsAt)-Date.now()+150)));const expired=await total();assert.equal(expired.discountStatus,'EXPIRED');assert.equal(expired.finalPriceToman,'60000000');const schema=productSchema(await html('/product/'+id));assert.equal(schema.offers.price,'600000000');assert.equal(Object.hasOwn(schema.offers,'priceValidUntil'),false);}finally{await api('/api/admin/products/'+id,{discountPolicy:{version:1,mode:'PERCENT',percent:'20'}},{auth:true,method:'PATCH'});}checks.push('real scheduled activation/expiration, SSR/schema and Cart revalidate without Cron');
   });

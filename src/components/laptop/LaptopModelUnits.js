@@ -6,7 +6,7 @@ import { useCart } from '@/context/CartContext';
 import { laptopConditionLabel } from '@/lib/laptopSeoDomain';
 import styles from '@/app/laptops/[slug]/LaptopModel.module.css';
 
-const statusLabel = unit => unit.available ? 'موجود و آماده ارسال' : ({ RESERVED: 'رزروشده', SOLD: 'فروخته‌شده', INACTIVE: 'ناموجود' }[unit.status] || 'ناموجود');
+const statusLabel = unit => unit.priceReview?'در حال بررسی قیمت':unit.available ? 'موجود و آماده ارسال' : ({ RESERVED: 'رزروشده', SOLD: 'فروخته‌شده', INACTIVE: 'ناموجود' }[unit.status] || 'ناموجود');
 const fmtToman = value => Number(value).toLocaleString('fa-IR');
 const TEST_LABELS = { keyboard: 'کیبورد', speaker: 'اسپیکر', display: 'نمایشگر', usb: 'USB', battery: 'باتری', wifi: 'Wi-Fi', camera: 'دوربین', charge: 'شارژ' };
 
@@ -32,11 +32,11 @@ export default function LaptopModelUnits({ units }) {
               {unit.description ? <p>{unit.description}</p> : null}
               <dl className={styles.specList}>{specs.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
               {passedTests.length ? <div className={styles.tests}><strong>تست‌شده:</strong> {passedTests.join('، ')}</div> : null}
-              {!unit.available ? <p role="status">این محصول در حال حاضر ناموجود است. {statusLabel(unit)}</p> : null}
+              {unit.priceReview?<p role="status">قیمت در حال به‌روزرسانی است.</p>:!unit.available ? <p role="status">این محصول در حال حاضر ناموجود است. {statusLabel(unit)}</p> : null}
               <div className={styles.unitFooter}>
                 <div><small>{unit.available ? 'قیمت قطعی' : 'آخرین قیمت ثبت‌شده؛ قیمت فعلی خرید نیست'}</small>{Number(unit.priceToman) > 0 ? <PriceDisplay pricing={unit.pricing || {finalPriceToman:unit.priceToman}} details available={unit.available} /> : <span>قیمت ثبت نشده است</span>}</div>
                 <button type="button" className={styles.buyButton} disabled={!unit.available} onClick={() => { if (unit.available) addToCart(unit); }}>
-                  {unit.available ? 'افزودن این دستگاه به سبد خرید' : 'ناموجود — خرید غیرفعال'}
+                  {unit.available ? 'افزودن این دستگاه به سبد خرید' : unit.priceReview?'خرید موقتاً غیرفعال':'ناموجود — خرید غیرفعال'}
                 </button>
               </div>
             </div>

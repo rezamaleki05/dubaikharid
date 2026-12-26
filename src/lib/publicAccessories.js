@@ -98,12 +98,14 @@ export function serializeAccessory(row,context) {
     .filter((x) => x.accessoryOffer)
     .map((v) => {
       let pricing = null; try { pricing = publicPricing(resolveProductVariantPriceFromData({product: row, variant: v, now:getPricingClock()})); } catch {}
+      const blocked=!context||assess(row,v,context,getPricingClock()).blocked;
       return ({
       ...v,
+      priceReview:blocked&&row.status==='active'&&accessoryAvailable(v)>0,
       originalPriceToman: v.priceTomanOverride == null ? null : String(v.priceTomanOverride),
       pricing,
       priceTomanOverride: pricing?.finalPriceToman ?? null,
-      available: context && !assess(row,v,context,getPricingClock()).blocked && Boolean(pricing) && row.status === "active" && Number(v.priceTomanOverride) > 0 ? accessoryAvailable(v) : 0,
+      available: !blocked && Boolean(pricing) && row.status === "active" && Number(v.priceTomanOverride) > 0 ? accessoryAvailable(v) : 0,
     }); });
   const available = variants.filter((v) => v.available > 0);
   const prices = (available.length ? available : variants).map(v => Number(v.priceTomanOverride)).filter(price => Number.isFinite(price) && price > 0);

@@ -212,27 +212,85 @@ test('reduced allocated revenue cannot cross cost', () =>
     assess(local, { id: 'b' }, ctx, new Date(), 39999999).blocked,
     true,
   ));
-test('negative profit cannot be permitted by a warning rule',()=>{
- assert.equal(calculate({sale:1,target:{margin:0,mode:'WARN'}}).blocked,true);
+test('negative profit cannot be permitted by a warning rule', () => {
+  assert.equal(
+    calculate({ sale: 1, target: { margin: 0, mode: 'WARN' } }).blocked,
+    true,
+  );
 });
-test('mandatory margin lowers the safe discount ceiling',()=>{
- const r=calculate({target:{margin:10,mode:'BLOCK'}});
- assert.equal(r.suggested,'58888889');assert.equal(r.maxPercent,'185');
- assert.equal(calculate({sale:58888888,target:{margin:10,mode:'BLOCK'}}).blocked,true);
+test('mandatory margin lowers the safe discount ceiling', () => {
+  const r = calculate({ target: { margin: 10, mode: 'BLOCK' } });
+  assert.equal(r.suggested, '58888889');
+  assert.equal(r.maxPercent, '185');
+  assert.equal(
+    calculate({ sale: 58888888, target: { margin: 10, mode: 'BLOCK' } })
+      .blocked,
+    true,
+  );
 });
-test('invalid acquisition or fee cannot silently produce a positive result',()=>{
- for(const x of [{shipping:''},{extras:undefined},{feePercent:100},{purchase:0},{purchase:'-5'}]){
-  const r=calculate(x);assert.equal(r.state,'UNKNOWN');assert.equal(r.profit,undefined);
- }
+test('invalid acquisition or fee cannot silently produce a positive result', () => {
+  for (const x of [
+    { shipping: '' },
+    { extras: undefined },
+    { feePercent: 100 },
+    { purchase: 0 },
+    { purchase: '-5' },
+  ]) {
+    const r = calculate(x);
+    assert.equal(r.state, 'UNKNOWN');
+    assert.equal(r.profit, undefined);
+  }
 });
-test('expired supplier evidence makes scheduled future offer unsafe',()=>{
- const product={supplyMode:'EXTERNAL_DUBAI',priceAed:'499',weight:1,discountPolicy:{version:1,mode:'EXACT',exactPrice:'99',startsAt:'2030-01-05T00:00:00Z'}};
- const context={...ctx,costs:{a:{...cost,currency:'AED',purchase:'99',until:'2030-01-04T00:00:00Z',weight:'1'}}};
- assert.equal(forecast(product,{id:'a'},context,new Date('2030-01-01')).blocked,true);
+test('expired supplier evidence makes scheduled future offer unsafe', () => {
+  const product = {
+    supplyMode: 'EXTERNAL_DUBAI',
+    priceAed: '499',
+    weight: 1,
+    discountPolicy: {
+      version: 1,
+      mode: 'EXACT',
+      exactPrice: '99',
+      startsAt: '2030-01-05T00:00:00Z',
+    },
+  };
+  const context = {
+    ...ctx,
+    costs: {
+      a: {
+        ...cost,
+        currency: 'AED',
+        purchase: '99',
+        until: '2030-01-04T00:00:00Z',
+        weight: '1',
+      },
+    },
+  };
+  assert.equal(
+    forecast(product, { id: 'a' }, context, new Date('2030-01-01')).blocked,
+    true,
+  );
 });
-test('exact supplier cost remains independent from additional customer reduction',()=>{
- const product={supplyMode:'EXTERNAL_DUBAI',priceAed:'499',weight:1,discountPolicy:{version:1,mode:'EXACT',exactPrice:'50'}};
- const context={...ctx,settings:{...ctx.settings,shippingPerKgAed:0},costs:{a:{...cost,currency:'AED',purchase:'99',until:'2030-01-04T00:00:00Z',weight:'1'}}};
- const r=assess(product,{id:'a'},context,new Date('2030-01-01'));
- assert.equal(r.state,'LOSS');assert.equal(r.purchase,String(99*55790));
+test('exact supplier cost remains independent from additional customer reduction', () => {
+  const product = {
+    supplyMode: 'EXTERNAL_DUBAI',
+    priceAed: '499',
+    weight: 1,
+    discountPolicy: { version: 1, mode: 'EXACT', exactPrice: '50' },
+  };
+  const context = {
+    ...ctx,
+    settings: { ...ctx.settings, shippingPerKgAed: 0 },
+    costs: {
+      a: {
+        ...cost,
+        currency: 'AED',
+        purchase: '99',
+        until: '2030-01-04T00:00:00Z',
+        weight: '1',
+      },
+    },
+  };
+  const r = assess(product, { id: 'a' }, context, new Date('2030-01-01'));
+  assert.equal(r.state, 'LOSS');
+  assert.equal(r.purchase, String(99 * 55790));
 });
