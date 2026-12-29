@@ -210,7 +210,6 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
     return {order:replay,created:false};
   }
   let resolvedProductLines = [];
-  let pricingSettings = null;
   if (productInputLines.length) {
     try {
       resolvedProductLines = await resolveAuthoritativeProductCartLines(prisma, productInputLines, {now:pricingNow});
@@ -254,7 +253,6 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
           customerResolver: tx => resolveCustomer(tx, parsed.customer, authenticatedCustomerId),
         });
       }
-      pricingSettings = await getPricingSettings();
     } catch (error) {
       if (error instanceof PublicOrderError) throw error;
       if (error?.code && error?.status) {
@@ -275,6 +273,11 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         return { order: prior, created: false };
       }
 
+      // Hold the rate through reservation and payment snapshot. A competing
+      // committed update must cause a retry, never a mixed-rate checkout.
+      await tx.$queryRaw`SELECT key FROM "Setting" WHERE key = 'aed_toman_rate' FOR SHARE`;
+      const pricingNow = new Date();
+      const pricingSettings = productInputLines.length ? await getPricingSettings(tx) : null;
       let totalAed = null;
       let totalToman = 0;
       let productSubtotalToman = 0;
@@ -380,7 +383,7 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
       }
       throw new PublicOrderError('شماره سفارش تکراری شد؛ دوباره تلاش کنید.', 409, 'ORDER_CODE_CONFLICT');
     }
-    if (error?.code === 'P2034') throw new PublicOrderError('موجودی هم‌زمان تغییر کرد؛ دوباره تلاش کنید.', 409, 'CONCURRENT_UPDATE');
+    if (error?.code === 'P2034' || error?.meta?.code === '40001' || error?.meta?.driverAdapterError?.cause?.originalCode === '40001') throw new PublicOrderError('موجودی هم‌زمان تغییر کرد؛ دوباره تلاش کنید.', 409, 'CONCURRENT_UPDATE');
     throw error;
   }
 }

@@ -85,6 +85,8 @@ export async function guardProduct(tx, before, id, ErrorType) {
   const changed = row.variants.filter(
     (v) => all || !old.get(v.id)?.isActive || sellingChanged(old.get(v.id), v),
   );
+  if (all && row.status === 'active' && !row.variants.length)
+    throw new ErrorType('فعال‌سازی به تنوع دارای بهای خرید تأییدشده نیاز دارد', 409, 'UNSAFE_PRICE');
   if (!changed.length && !(all && !row.variants.length)) return;
   const context = await profitContext(tx, [row]);
   const issues = [],states=[];

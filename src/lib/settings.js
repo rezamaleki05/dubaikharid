@@ -40,9 +40,9 @@ export function validateSettingsInput(body) {
   return { values };
 }
 
-export async function getSettings(keys = SETTING_KEYS, { requireFinancial = false } = {}) {
+export async function getSettings(keys = SETTING_KEYS, { requireFinancial = false, db = prisma } = {}) {
   const selectedKeys = [...new Set(keys)].filter(key => SETTING_DEFINITIONS[key]);
-  const rows = await prisma.setting.findMany({
+  const rows = await db.setting.findMany({
     where: { key: { in: selectedKeys.map(key => SETTING_DEFINITIONS[key].dbKey) } },
   });
   const rowByKey = new Map(rows.map(row => [row.key, row]));
@@ -64,8 +64,8 @@ export async function getPublicSettings() {
   return getSettings(PUBLIC_SETTING_KEYS);
 }
 
-export async function getPricingSettings() {
-  const { values } = await getSettings(FINANCIAL_SETTING_KEYS, { requireFinancial: true });
+export async function getPricingSettings(db = prisma) {
+  const { values } = await getSettings(FINANCIAL_SETTING_KEYS, { requireFinancial: true, db });
   return values;
 }
 

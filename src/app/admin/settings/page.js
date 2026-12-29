@@ -116,7 +116,9 @@ function SettingsContent() {
       if (!response.ok) throw new Error(payload.error || 'ذخیره تنظیمات با خطا مواجه شد.');
       setSiteSettings(previous => ({ ...previous, ...payload.data }));
       updateSiteCtxSettings(payload.data);
-      setSettingsMessage(successMessage);
+      if (payload.reviewed !== undefined) window.dispatchEvent(new Event('pricing-updated'));
+      if (payload.reviewed === false) setSettingsError('تنظیمات ذخیره شد، اما بررسی سود یا ارسال هشدار کامل نشد.');
+      else setSettingsMessage(successMessage);
       return payload.data;
     } catch (error) {
       setSettingsError(error.message);
@@ -514,7 +516,7 @@ function SettingsContent() {
                               setIsUpdatingAedRate(true);
                               try {
                                 const res = await updateAedRateAuto();
-                                if (res) { setSiteSettings(previous => ({ ...previous, ...res })); setSettingsMessage(`نرخ درهم آنلاین ذخیره شد: ${Number(res.aedRate).toLocaleString()} تومان`); }
+                                if (res) { window.dispatchEvent(new Event('pricing-updated')); setSiteSettings(previous => ({ ...previous, ...res })); setSettingsMessage(`نرخ درهم آنلاین ذخیره شد: ${Number(res.aedRate).toLocaleString()} تومان`); }
                               } catch (error) { setSettingsError(`${error.message} آخرین نرخ معتبر حفظ شد.`); }
                               finally { setIsUpdatingAedRate(false); }
                             }}

@@ -214,6 +214,8 @@ export function sellingChanged(before, after) {
       'discountPercentOverride',
       'supplyMode',
       'categoryId',
+      'weight',
+      'weightOverride',
     ].some((k) => String(before[k] ?? '') !== String(after[k] ?? '')) ||
     ['mode', 'exactPrice', 'percent', 'startsAt', 'endsAt'].some(
       (k) =>

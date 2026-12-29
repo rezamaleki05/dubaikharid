@@ -1,3 +1,4 @@
+import { reviewRateRisks } from '@/lib/lossAlerts';
 import { NextResponse } from 'next/server';
 import { refreshAedRate } from '@/lib/aedRateService';
 
@@ -9,5 +10,6 @@ export async function GET(request) {
   if (!secret) return NextResponse.json({ error: 'Cron is not configured.' }, { status: 503 });
   if (request.headers.get('authorization') !== `Bearer ${secret}`) return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
   const result = await refreshAedRate();
-  return NextResponse.json({ ok: result.ok, updated: result.updated, reason: result.reason || null }, { status: result.ok ? 200 : 502 });
+  const reviewed = await reviewRateRisks(result.updated);
+  return NextResponse.json({ reviewed, ok: result.ok && reviewed, updated: result.updated, reason: result.reason || null }, { status: result.ok && reviewed ? 200 : 502 });
 }

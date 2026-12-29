@@ -1,3 +1,4 @@
+import { reviewRateRisks } from '@/lib/lossAlerts';
 import { NextResponse } from 'next/server';
 import { authorizeAdminApiRequest } from '@/lib/adminApiAuth';
 import { logAdminActivity } from '@/lib/adminActivity';
@@ -65,7 +66,10 @@ export async function PATCH(request) {
       metadata: { changes },
       request,
     })));
-    return NextResponse.json({ data: result.current });
+    const reviewed = changes.some(({ key, previousValue, newValue }) =>
+      ['aedRate', 'shippingPerKgAed', 'commissionPercent', 'minWeightClass', 'roundingMethod'].includes(key) &&
+      previousValue !== newValue) ? await reviewRateRisks() : undefined;
+    return NextResponse.json({ data: result.current, reviewed });
   } catch (error) {
     console.error('Error updating admin settings:', error);
     return NextResponse.json({ error: 'ذخیره تنظیمات با خطا مواجه شد.' }, { status: 500 });

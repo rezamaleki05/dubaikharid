@@ -40,7 +40,15 @@ test('isolated pricing Preview: persistence, inheritance, SEO, schedules, checko
    assert.ok(p.slug.startsWith('qa-discount-v1-'));
    for(const v of p.variants){
     const cost=p.supplyMode==='EXTERNAL_DUBAI'?{...basis,currency:'AED',purchase:'99',until:new Date(Date.now()+86400000).toISOString()}:basis;
-    if(!await db.setting.findUnique({where:{key:'cost:'+v.id}}))await api('/api/admin/profit',{...cost,scope:'cost:'+v.id},{auth:true});
+    const saved=await db.setting.findUnique({where:{key:'cost:'+v.id}});
+    if(!saved) await api('/api/admin/profit',{...cost,scope:'cost:'+v.id},{auth:true});
+    else if (cost.currency==='AED' && Date.parse(JSON.parse(saved.value).until)<Date.now()+600000) {
+      // Renew only the expiry of the synthetic supplier quote, never catalog costs.
+      assert.ok(['qa-discount-v1-exact','qa-discount-v1-variants'].includes(p.slug));
+      const existing=JSON.parse(saved.value);
+      assert.equal(existing.currency,'AED');
+      await api('/api/admin/profit',{...existing,verified:true,until:cost.until,scope:'cost:'+v.id},{auth:true});
+    }
    }
   }
   await t.test('Admin exact-price save/reopen and protected mutation',async()=>{await api('/api/admin/products/'+state.exact.id,{discountPolicy:{version:1,mode:'EXACT',exactPrice:'99'}},{auth:true,method:'PATCH'});const x=await api('/api/admin/products/'+state.exact.id+'/configuration',null,{auth:true});assert.equal(x.data.product.discountPolicy.mode,'EXACT');assert.equal(x.data.product.discountPolicy.exactPrice,'99.00');await api('/api/admin/products/'+state.exact.id,{discountPolicy:{version:1,mode:'NORMAL'}},{method:'PATCH',status:401});checks.push('exact99 persisted; unauthenticated write rejected');});

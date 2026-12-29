@@ -1,4 +1,5 @@
 'use client';
+import { activeRisk } from '@/lib/lossAlertsDomain';
 import { useState, useEffect } from 'react';
 import { forecast } from '@/lib/profitProtection';
 const labels = {
@@ -158,17 +159,26 @@ export function ProfitMonitor({ settings = false }) {
     [version, refresh] = useState(0);
   useEffect(() => {
     const c = new AbortController();
-    fetch('/api/admin/profit', { signal: c.signal })
+    const load = () => fetch('/api/admin/profit', { signal: c.signal, cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then(set)
-      .catch(() => {});
-    return () => c.abort();
-  }, [version]);
+      .catch(() => { if (!c.signal.aborted) set(null); });
+    load();
+    window.addEventListener('focus', load);
+    window.addEventListener('pricing-updated', load);
+    const interval = setInterval(() => { if (!document.hidden && !settings) load(); }, 60000);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', load);
+      window.removeEventListener('pricing-updated', load);
+      c.abort();
+    };
+  }, [version, settings]);
   const ctx=useProfit(row?.id);
   if (!data) return null;
   const match = (r, k) =>
-    !k || (k === 'REVIEW' ? r.result.blocked : r.result.state === k);
-  const groups = { ...labels, REVIEW: 'نیازمند بازبینی قیمت' };
+    !k || (k.startsWith('ACTIVE_') ? activeRisk(r) === k.slice(7) : k === 'REVIEW' ? r.result.blocked : r.result.state === k);
+  const groups = { ACTIVE_UNKNOWN: 'فعال با هزینه یا قیمت نامشخص', ACTIVE_LOSS: 'فعال با زیان فعلی یا زمان‌بندی‌شده', ...labels, REVIEW: 'نیازمند بازبینی قیمت' };
   const rule = data.rules[scope] || {};
   const cost = scope.startsWith('cost:');
   const variant=ctx?.variants?.find(v=>v.id===row?.variant);
@@ -210,15 +220,21 @@ export function ProfitMonitor({ settings = false }) {
           data.records.filter((x) => x.result.blocked).map((x) => x.id),
         ).size.toLocaleString('fa-IR')}{' '}
         مورد نیازمند بازبینی
+        {['UNKNOWN', 'LOSS'].map(state => {
+          const count = new Set(data.records.filter(x => activeRisk(x) === state).map(x => x.id)).size;
+          return count ? <span key={state} style={{display:'block',color:colors[state]}}>
+            {count.toLocaleString('fa-IR')} محصول فعال · {state === 'LOSS' ? 'زیان فعلی یا زمان‌بندی‌شده' : 'بهای خرید یا قیمت نیازمند بررسی'}
+          </span> : null;
+        })}
       </summary>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
         {Object.entries(groups).map(([k, label]) => (
           <button
             type="button"
             key={k}
-            onClick={() => select(filter === k ? '' : k)}
+            onClick={() => { select(filter === k ? '' : k); if (!settings) choose(null); }}
             aria-pressed={filter === k}
-            style={{ color: colors[k], padding: 8 }}
+            style={{ color: colors[k.replace(/^ACTIVE_/, '')], padding: 8, outline: filter === k ? '2px solid currentColor' : undefined }}
           >
             {label} ·{' '}
             {new Set(
@@ -241,7 +257,7 @@ export function ProfitMonitor({ settings = false }) {
                 }}
               >
                 {x.name} · {x.sku || x.variant || x.id} ·{' '}
-                {labels[x.result.state]} · {fmt(x.result.profit)}
+                {labels[x.result.state]}{x.result.scheduled ? " (زمان‌بندی‌شده)" : ""} · {fmt(x.result.profit)}
               </button>
             </div>
           ))}

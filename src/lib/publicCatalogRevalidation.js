@@ -12,6 +12,9 @@ const PUBLIC_CATALOG_PATHS = Object.freeze([
 export function revalidatePublicCatalog(productId = null) {
   try {
     for (const path of PUBLIC_CATALOG_PATHS) revalidatePath(path);
+    revalidatePath('/laptops', 'layout');
+    revalidatePath('/laptops/[slug]', 'page');
+    revalidatePath('/laptop-accessories', 'layout');
     revalidatePath('/brands/[slug]', 'page');
     revalidatePath('/stores/[slug]', 'page');
     revalidatePath('/product/[id]', 'page');
