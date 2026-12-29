@@ -301,7 +301,7 @@ async function main() {
       orderId: order.id,
       recipient: 'رضا ملکی',
       method: 'پست پیشتاز',
-      status: 'shipped',
+      status: 'SHIPPED',
       trackingCode: '123456789012345678901'
     }
   });
