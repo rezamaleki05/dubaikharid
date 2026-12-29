@@ -18,27 +18,8 @@ const colors = {
 const fmt = (n) => (n == null ? '—' : BigInt(n).toLocaleString('fa-IR'));
 const pct = (x) =>
   x == null ? '—' : (Number(x) / 100).toLocaleString('fa-IR') + '٪';
-export function useProfit(id) {
-  const [entry, set] = useState(null);
-  useEffect(() => {
-    const c = new AbortController();
-    const load = () =>
-      fetch('/api/admin/profit?id=' + encodeURIComponent(id || ''), {
-        signal: c.signal,
-        cache: 'no-store',
-      })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data) => set({ id, data }))
-        .catch(() => {});
-    load();
-    window.addEventListener('focus', load);
-    return () => {
-      c.abort();
-      window.removeEventListener('focus', load);
-    };
-  }, [id]);
-  return entry?.id === id ? entry.data : null;
-}
+import { useProfit } from './useProfit.js';
+export { useProfit };
 export function quote(context, p, v) {
   if (!context) return null;
   const variant = v
