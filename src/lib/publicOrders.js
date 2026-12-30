@@ -1,3 +1,4 @@
+import { isTransactionConflict } from '@/lib/productInventoryService';
 import { lockCatalogPrices } from './checkoutPriceLocks.js';
 import { assess } from '@/lib/profitProtection';
 import { guardOrder,profitContext,reviewMessage } from '@/lib/profitService';
@@ -259,8 +260,8 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
       if (error?.code && error?.status) {
         throw new PublicOrderError(error.message, error.status, error.code, error.details || null);
       }
-      if (error?.code === 'P2034') {
-        throw new PublicOrderError('موجودی هم‌زمان تغییر کرد؛ دوباره تلاش کنید.', 409, 'CONCURRENT_UPDATE');
+      if (isTransactionConflict(error)) {
+        throw new PublicOrderError('قیمت یا موجودی هم‌زمان تغییر کرد. صفحه را تازه و مبلغ سفارش را دوباره بررسی کنید.', 409, 'CONCURRENT_UPDATE');
       }
       throw error;
     }
@@ -390,7 +391,7 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
       }
       throw new PublicOrderError('شماره سفارش تکراری شد؛ دوباره تلاش کنید.', 409, 'ORDER_CODE_CONFLICT');
     }
-    if (error?.code === 'P2034' || error?.meta?.code === '40001' || error?.meta?.driverAdapterError?.cause?.originalCode === '40001') throw new PublicOrderError('موجودی هم‌زمان تغییر کرد؛ دوباره تلاش کنید.', 409, 'CONCURRENT_UPDATE');
+    if (isTransactionConflict(error)) throw new PublicOrderError('قیمت یا موجودی هم‌زمان تغییر کرد. صفحه را تازه و مبلغ سفارش را دوباره بررسی کنید.', 409, 'CONCURRENT_UPDATE');
     throw error;
   }
 }

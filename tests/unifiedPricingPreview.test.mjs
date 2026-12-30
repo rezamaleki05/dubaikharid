@@ -82,6 +82,37 @@ test('isolated pricing Preview: persistence, inheritance, SEO, schedules, checko
    let phone;do{phone='0999'+String(randomInt(1000000,9999999));}while(await db.customer.findUnique({where:{normalizedPhone:'+98'+phone.slice(1)}}));
    const customer={name:'QA pricing isolated only '+suffix,phone,address:'Isolated Preview fixture; never deliver'};const body={customer,items:[{productId:id,productVariantId:variantId,quantity:1}],paymentMethod:'CARD',expectedTotalToman:'48000000'};
    const orderCount=await db.order.count(),customerCount=await db.customer.count();await api('/api/orders',{...body,expectedTotalToman:'1'},{status:409});assert.equal(await db.order.count(),orderCount);assert.equal(await db.customer.count(),customerCount);
+   await t.test('an overlapping committed price edit forces review before any reservation persists', async () => {
+     const {Client} = require('pg');
+     const writer = new Client({connectionString: connection});
+     await writer.connect();
+     const original = (await db.product.findUniqueOrThrow({where:{id}})).discountPolicy;
+     let pending, locked = false, committed = false;
+     try {
+       await writer.query('BEGIN');
+       await writer.query("SET LOCAL idle_in_transaction_session_timeout='15s'");
+       await writer.query('UPDATE "Product" SET "discountPolicy"=$1::jsonb WHERE id=$2',
+         [JSON.stringify({version:1,mode:'EXACT',exactPrice:'49000000'}), id]);
+       pending = api('/api/orders', body, {status:409}).then(x=>x.data, e=>({error:e}));
+       const end = Date.now()+6000;
+       while (!locked && Date.now()<end) {
+         await writer.query('SELECT pg_stat_clear_snapshot()');
+         locked = (await writer.query(`SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid()=ANY(pg_blocking_pids(pid)) AND query ILIKE '%FOR SHARE%'`)).rowCount > 0;
+       }
+       await writer.query('COMMIT');
+       committed = true;
+       const result = await pending;
+       assert.equal(locked, true);
+       assert.equal(result.code, 'PRICE_CHANGED', String(result.error));
+       assert.equal(result.details.totalToman, '49000000');
+       assert.equal(await db.order.count(),orderCount);
+       assert.equal((await db.productInventory.findUniqueOrThrow({where:{variantId}})).reserved,0);
+     } finally {
+       if (!committed) await writer.query('ROLLBACK');
+       await writer.end();
+       if (committed) await db.product.update({where:{id},data:{discountPolicy:original}});
+     }
+   });
    const keys=[0,1].map(()=> 'qa_pricing_'+randomUUID().replaceAll('-',''));
    const results=await Promise.all(keys.map(async key=>{const r=await request(origin+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json',Origin:origin,'Idempotency-Key':key},body:JSON.stringify(body)});return{status:r.status,data:await r.json(),key}}));assert.deepEqual(results.map(x=>x.status).sort(),[201,409]);const winner=results.find(x=>x.status===201);const order=await db.order.findUniqueOrThrow({where:{id:winner.data.data.id},include:{items:true,payments:true}});assert.equal(order.items[0].finalUnitPriceTomanSnapshot.toFixed(0),'48000000');assert.equal(order.items[0].unitPriceTomanSnapshot.toFixed(0),'60000000');assert.equal(order.payments[0].amount.toFixed(0),'48000000');assert.equal(order.items[0].pricingSnapshot.discountMode,'PERCENT');const frozen=JSON.stringify(order.items[0].pricingSnapshot);const financialBefore=JSON.stringify(await financialSnapshot());
    await api('/api/admin/products/'+id,{discountPolicy:{version:1,mode:'NORMAL'}},{auth:true,method:'PATCH'});const replay=(await api('/api/orders',body,{key:winner.key})).data;assert.equal(replay.data.id,order.id);assert.equal(replay.data.totalToman,48000000);const after=await db.order.findUniqueOrThrow({where:{id:order.id},include:{items:true,payments:true}});assert.equal(JSON.stringify(after.items[0].pricingSnapshot),frozen);assert.equal(after.payments[0].amount.toFixed(0),'48000000');const invoice=(await api('/api/admin/orders/'+order.id,null,{auth:true})).data;assert.equal(invoice.totalToman,48000000);assert.equal(invoice.items[0].priceToman,48000000);assert.equal(invoice.items[0].finalUnitPriceTomanSnapshot,'48000000');assert.equal(JSON.stringify(await financialSnapshot()),financialBefore,'Financial reports cannot reprice a pending order from current catalog price');assert.equal(await db.order.count(),orderCount+1);assert.equal(await db.customer.count(),customerCount+1);checks.push('price tampering rejected before writes; concurrency1success; frozen snapshot/payment; idempotent retry');

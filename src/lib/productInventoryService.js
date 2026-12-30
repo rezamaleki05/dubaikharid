@@ -27,11 +27,19 @@ function concurrentUpdate() {
   return conflict('موجودی هم‌زمان تغییر کرد؛ دوباره تلاش کنید.', 'PRODUCT_INVENTORY_CONCURRENT_UPDATE');
 }
 
-function isRetryable(error, retryUnique) {
+export function isTransactionConflict(error) {
+  const adapter = error?.meta?.driverAdapterError?.cause;
   return error?.code === 'P2034'
-    || error?.code === 'PRODUCT_INVENTORY_CONCURRENT_UPDATE'
+    || error?.meta?.code === '40001'
+    || adapter?.originalCode === '40001'
+    || adapter?.kind === 'TransactionWriteConflict'
     || error?.cause?.kind === 'TransactionWriteConflict'
-    || error?.cause?.originalCode === '40001'
+    || error?.cause?.originalCode === '40001';
+}
+
+function isRetryable(error, retryUnique) {
+  return isTransactionConflict(error)
+    || error?.code === 'PRODUCT_INVENTORY_CONCURRENT_UPDATE'
     || (retryUnique && error?.code === 'P2002');
 }
 
