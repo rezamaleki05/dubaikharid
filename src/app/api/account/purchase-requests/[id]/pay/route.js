@@ -1,3 +1,4 @@
+import { maintenanceResponse } from '@/lib/checkoutMaintenance';
 import { NextResponse } from 'next/server';
 import { getCurrentCustomer } from '@/lib/customerAuth';
 import { logAdminActivity } from '@/lib/adminActivity';
@@ -26,6 +27,8 @@ export async function POST(request, { params }) {
     await logAdminActivity({ action: 'PURCHASE_REQUEST_PAYMENT_STARTED', entityType: 'PurchaseRequest', entityId: id, metadata: { orderId: result.order.id, orderCode: result.order.orderCode, customerId: customer.id }, request });
     return NextResponse.json({ data: { requestId: id, orderId: result.order.id, orderCode: result.order.orderCode, totalToman: Number(result.order.totalToman), manualPayment: access } }, { status: 201 });
   } catch (error) {
+    const blocked = maintenanceResponse(error);
+    if (blocked) return blocked;
     if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'درخواست خرید پیدا نشد.' }, { status: 404 });
     if (error.message === 'FINAL_PRICE_REQUIRED' || error.message === 'REQUEST_NOT_PAYABLE') return NextResponse.json({ error: 'این درخواست هنوز قیمت نهایی معتبر ندارد.' }, { status: 409 });
     if (error?.code === 'P2002') {

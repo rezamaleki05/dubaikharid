@@ -1,3 +1,4 @@
+import { requireAdmission } from './checkoutMaintenance.js';
 import 'server-only';
 
 import { prisma } from '@/lib/prisma';
@@ -46,6 +47,12 @@ async function saveRows(tx, values) {
 
 export async function refreshAedRate({ force = false, now = new Date(), fetchImpl = fetch } = {}) {
   return prisma.$transaction(async tx => {
+    try {
+      await requireAdmission(tx, true);
+    } catch (error) {
+      if (error.code === 'PRICING_MAINTENANCE') return { ok: true, updated: false, reason: 'maintenance' };
+      throw error;
+    }
     const lock = await tx.$queryRaw`SELECT pg_try_advisory_xact_lock(${LOCK_ID})::text AS "acquired"`;
     if (lock[0]?.acquired !== 'true') return { ok: true, updated: false, reason: 'concurrent' };
     const rows = await tx.setting.findMany({ where: { key: { in: ['aed_toman_rate', 'aedUpdateMode', 'aedUpdateIntervalHours', 'aedLastSuccessfulUpdate'] } } });

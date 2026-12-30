@@ -1,3 +1,4 @@
+import { maintenanceResponse } from '@/lib/checkoutMaintenance';
 import { NextResponse } from 'next/server';
 import { logAdminActivity } from '@/lib/adminActivity';
 import { getCurrentCustomer } from '@/lib/customerAuth';
@@ -26,6 +27,8 @@ export async function POST(request) {
       : null;
     return NextResponse.json({ success: true, orderId: data.id, orderNumber: data.orderCode, data: { ...data, manualPayment } }, { status: result.created ? 201 : 200 });
   } catch (error) {
+    const blocked = maintenanceResponse(error);
+    if (blocked) return blocked;
     if (error instanceof PublicOrderError) return NextResponse.json({ error: error.message, code: error.code, ...(error.details ? { details: error.details } : {}) }, { status: error.status });
     console.error('Error creating public order:', error);
     return NextResponse.json({ error: 'ثبت سفارش با خطا مواجه شد.' }, { status: 500 });

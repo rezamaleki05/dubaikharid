@@ -1,3 +1,4 @@
+import { maintenanceResponse, requireAdmission } from '@/lib/checkoutMaintenance';
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { authorizeAdminApiRequest } from '@/lib/adminApiAuth';
@@ -117,6 +118,7 @@ export async function POST(request) {
   }
   try {
     const order = await prisma.$transaction(async tx => {
+      await requireAdmission(tx);
       const customer = await tx.customer.findUnique({ where: { id: customerId } });
       if (!customer) throw new Error('CUSTOMER_NOT_FOUND');
       return tx.order.create({ data: { orderCode: `DK-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomUUID().replaceAll('-', '').slice(0, 8).toUpperCase()}`, type: 'MANUAL_ADMIN', pricingStatus: 'CONFIRMED', customerId, customerNameSnapshot: customer.name, customerPhoneSnapshot: customer.normalizedPhone, customerEmailSnapshot: customer.email, status: 'pending', totalAed, totalToman, notes: notes || null, items: { create: items } }, include: adminOrderInclude });
@@ -124,6 +126,8 @@ export async function POST(request) {
     await logAdminActivity({ adminId: admin.id, action: 'ORDER_CREATED', entityType: 'Order', entityId: order.id, metadata: { orderCode: order.orderCode, type: order.type, customerId }, request });
     return NextResponse.json(serializeAdminOrder(order), { status: 201 });
   } catch (error) {
+    const blocked = maintenanceResponse(error);
+    if (blocked) return blocked;
     if (error.message === 'CUSTOMER_NOT_FOUND') return NextResponse.json({ error: 'مشتری پیدا نشد.' }, { status: 404 });
     console.error('Error creating manual admin order:', error);
     return NextResponse.json({ error: 'ثبت سفارش دستی با خطا مواجه شد.' }, { status: 500 });

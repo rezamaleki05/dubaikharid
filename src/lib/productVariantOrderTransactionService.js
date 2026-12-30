@@ -1,3 +1,4 @@
+import { requireAdmission } from './checkoutMaintenance.js';
 import { lockCatalogPrices } from './checkoutPriceLocks.js';
 import { guardOrder } from '@/lib/profitService';
 import { assertExpectedPrice } from './discountPricing.js';
@@ -138,6 +139,7 @@ export async function createFutureIranStockVariantOrder(
       return { order: prior, reservations: prior.productInventoryReservations, created: false };
     }
 
+    await requireAdmission(tx);
     await lockCatalogPrices(tx, normalizedLines.map(line => line.productId));
     const pricingNow = new Date();
     const itemSnapshots = [];

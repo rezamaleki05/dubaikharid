@@ -1,3 +1,4 @@
+import { maintenanceResponse, requireAdmission } from '@/lib/checkoutMaintenance';
 import { NextResponse } from 'next/server';
 import { authorizeAdminApiRequest } from '@/lib/adminApiAuth';
 import { logAdminActivity } from '@/lib/adminActivity';
@@ -54,6 +55,7 @@ export async function PATCH(request, { params }) {
         return convertPurchaseRequestInTransaction(tx, current, { markPaid: body.markPaid === true, confirmedById: admin.id });
       }
       if (body.action === 'price') {
+        await requireAdmission(tx, true);
         if (current.order || ['converted', 'cancelled'].includes(current.status)) throw new Error('REQUEST_NOT_PRICEABLE');
         await tx.purchaseRequest.update({
           where: { id },
@@ -67,6 +69,8 @@ export async function PATCH(request, { params }) {
     await logAdminActivity({ adminId: admin.id, action: body.action === 'convert' ? 'PURCHASE_REQUEST_CONVERTED' : body.action === 'price' ? 'PURCHASE_REQUEST_PRICED' : data.status === 'cancelled' ? 'PURCHASE_REQUEST_CANCELLED' : 'PURCHASE_REQUEST_UPDATED', entityType: 'PurchaseRequest', entityId: id, metadata: { status: result.status, orderCode: result.order?.orderCode || null }, request });
     return NextResponse.json(serializeAdminPurchaseRequest(result, pricing));
   } catch (error) {
+    const blocked = maintenanceResponse(error);
+    if (blocked) return blocked;
     if (error.message === 'NOT_FOUND') return NextResponse.json({ error: 'درخواست خرید پیدا نشد.' }, { status: 404 });
     if (error.message === 'FINAL_PRICE_REQUIRED') return NextResponse.json({ error: 'پیش از تبدیل، قیمت نهایی معتبر ثبت کنید.' }, { status: 409 });
     if (error.message === 'REQUEST_NOT_PAYABLE') return NextResponse.json({ error: 'این درخواست هنوز آماده پرداخت نیست.' }, { status: 409 });

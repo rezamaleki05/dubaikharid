@@ -1,3 +1,4 @@
+import { requireAdmission } from './checkoutMaintenance.js';
 import 'server-only';
 
 import { randomUUID } from 'node:crypto';
@@ -10,6 +11,7 @@ function orderCode() {
 export async function convertPurchaseRequestInTransaction(tx, current, { overrides = {}, markPaid = false, confirmedById = null } = {}) {
   const requestData = overrides;
   if (current.order) return current;
+  await requireAdmission(tx);
   const finalToman = Number(requestData.finalToman ?? current.finalToman);
   const priceAed = Number(requestData.priceAed ?? current.priceAed ?? 0);
   const weight = Number(requestData.weight ?? current.weight ?? 0);

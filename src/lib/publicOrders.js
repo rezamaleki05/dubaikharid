@@ -1,3 +1,4 @@
+import { requireAdmission } from './checkoutMaintenance.js';
 import { isTransactionConflict } from '@/lib/productInventoryService';
 import { lockCatalogPrices } from './checkoutPriceLocks.js';
 import { assess } from '@/lib/profitProtection';
@@ -275,6 +276,7 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
         return { order: prior, created: false };
       }
 
+      await requireAdmission(tx);
       // Hold the rate through reservation and payment snapshot. A competing
       // committed update must cause a retry, never a mixed-rate checkout.
       await tx.$queryRaw`SELECT key FROM "Setting" WHERE key = 'aed_toman_rate' FOR SHARE`;

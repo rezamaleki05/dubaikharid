@@ -174,6 +174,7 @@ for(const type of ['order','purchase_request']) test(`${type} actual customer ha
   if(type==='order') {
     const order={id:'order-1',orderCode:'ORD-1',type:'CATALOG',paymentMethod:'ONLINE',totalToman:100};
     route=await routeWithDependencies('src/app/api/orders/route.js',{...common,
+      '@/lib/checkoutMaintenance':await import('../src/lib/checkoutMaintenance.js'),
       '@/lib/publicOrders':{createPublicOrder:async()=>({order,created}),serializePublicOrder:x=>x,PublicOrderError:class extends Error{}},
       '@/lib/manualPayments':{buildManualPaymentAccess:async()=>null}});body={};
   } else {
