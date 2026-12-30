@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import MinimalIcon from '@/components/ui/MinimalIcon';
 import ManualPaymentPanel from '@/components/payment/ManualPaymentPanel';
 import { markPurchasePending, trackBeginCheckout, trackLeadCreated } from '@/lib/analytics';
+import { isCheckoutTotal } from '@/lib/discountPricing';
 import styles from './CheckoutModal.module.css';
 
 export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrement }) {
@@ -116,10 +117,15 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
 
     try {
       const endpoint = isLaptopOrder || isCatalogOrder ? '/api/orders' : '/api/purchase-requests';
+      const displayedTotal = authoritativeTotal ?? orderData.totalToman;
+      if (endpoint === '/api/orders' && !isCheckoutTotal(displayedTotal)) {
+        window.dispatchEvent(new Event('pricing-expired'));
+        throw new Error('مبلغ سفارش معتبر نیست. صفحه را تازه و قیمت را دوباره بررسی کنید.');
+      }
       const payload = endpoint === '/api/orders'
         ? {
             customer,
-            ...(orderData.totalToman != null ? {expectedTotalToman:String(Math.round(authoritativeTotal ?? orderData.totalToman))} : {}),
+            expectedTotalToman: String(displayedTotal),
             paymentMethod: paymentMethod === 'card' ? 'CARD' : 'ONLINE',
             notes: formData.notes.trim(),
             items: sourceItems.map(item => ({
@@ -153,7 +159,11 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
       });
       const result = await response.json();
       if (!response.ok) {
-        if(result.code==='PRICE_CHANGED'){setSubmitError(result.error);if(result.details?.totalToman)setAuthoritativeTotal(Number(result.details.totalToman));window.dispatchEvent(new Event('pricing-expired'));}
+        if (result.code === 'PRICE_CHANGED') {
+          const updated = result.details?.totalToman;
+          if (isCheckoutTotal(updated)) setAuthoritativeTotal(updated);
+          window.dispatchEvent(new Event('pricing-expired'));
+        }
         const itemMessage = result.details?.items?.map(item => item.message).filter(Boolean).join('، ');
         throw new Error(itemMessage || result.error || 'ثبت اطلاعات با خطا مواجه شد.');
       }
@@ -198,7 +208,7 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
   };
 
   const formatPrice = (price) => {
-    return Math.round(price).toLocaleString('fa-IR');
+    return (isCheckoutTotal(price) ? BigInt(price) : Math.round(price)).toLocaleString('fa-IR');
   };
 
   return (
@@ -362,9 +372,9 @@ export default function CheckoutModal({ isOpen, orderData, onClose, onCartIncrem
 
             {/* Actions */}
             <div className={styles.actions}>
-              {submitError && <div className={styles.errorText}>{submitError}</div>}
+              {submitError && <div role="alert" className={styles.errorText}>{submitError}</div>}
               <button type="button" onClick={handlePaymentSubmit} className={styles.submitBtn} disabled={step === 3 || (paymentMethod === 'gateway' ? settings.onlinePaymentEnabled !== true : settings.cardPaymentEnabled === false)}>
-                تأیید و پرداخت نهایی سفارش
+                {authoritativeTotal !== null ? 'تأیید مبلغ به‌روز و پرداخت سفارش' : 'تأیید و پرداخت نهایی سفارش'}
               </button>
               <button type="button" onClick={() => setStep(1)} className={styles.cancelBtn}>
                 مرحله قبل

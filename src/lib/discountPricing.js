@@ -119,7 +119,18 @@ export function sumDecimalLines(lines) {
   const numerator=lines.reduce((sum,{value,quantity=1})=>{const f=decimalFraction(value);if(!Number.isSafeInteger(quantity)||quantity<1)fail('تعداد معتبر نیست.');return sum+f.n*(denominator/f.d)*BigInt(quantity)},0n);
   return fractionString(numerator,denominator,12).replace(/\.?0+$/,'')||'0';
 }
+export function isCheckoutTotal(value) {
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value > 0;
+  return typeof value === 'string' && /^[1-9][0-9]{0,17}$/.test(value);
+}
+
 export function assertExpectedPrice(expected, actual) {
-  if(expected==null)return;
-  if(!/^\d+$/.test(String(expected))||BigInt(expected)!==BigInt(actual)){const e=new DiscountPricingError('قیمت تغییر کرده است؛ مبلغ تازه را بررسی و دوباره تأیید کنید.', 'PRICE_CHANGED',409);e.details={totalToman:String(actual)};throw e;}
+  if (isCheckoutTotal(expected) && String(expected) === String(actual)) return;
+  const error = new DiscountPricingError(
+    'مبلغ سفارش تأیید نشد. صفحه را تازه کنید یا مبلغ به‌روز را بررسی و دوباره تأیید کنید.',
+    'PRICE_CHANGED',
+    409,
+  );
+  error.details = { totalToman: String(actual) };
+  throw error;
 }

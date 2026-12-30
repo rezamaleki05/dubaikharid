@@ -29,3 +29,18 @@ test('normal and legacy adapters retain existing external/local selling rules',(
  assert.equal(price({product:{...local,discountPolicy:{version:1,mode:'NORMAL'}}}).finalPriceToman,'60000000');
  assert.equal(price({product:local,variant:{id:'v',discountPercentOverride:0}}).finalPriceToman,'60000000');
 });
+
+test('older tabs and malformed totals must review the exact amount before checkout', async () => {
+  const {assertExpectedPrice} = await import('../src/lib/discountPricing.js');
+  for (const actual of [78922000, 36745000, 13800000, 9120000]) {
+    for (const expected of [undefined, null, false, '', ' ', 0, -1, NaN, Infinity,
+      Number.MAX_SAFE_INTEGER + 1, actual + 0.1, [actual], {amount: actual},
+      '0' + actual, actual + '.0', actual + 'e0', String(actual - 1000000)]) {
+      assert.throws(() => assertExpectedPrice(expected, String(actual)),
+        e => e.status === 409 && e.code === 'PRICE_CHANGED' &&
+          e.details.totalToman === String(actual) && e.message.includes('تازه'));
+    }
+    assert.doesNotThrow(() => assertExpectedPrice(actual, String(actual)));
+    assert.doesNotThrow(() => assertExpectedPrice(String(actual), String(actual)));
+  }
+});

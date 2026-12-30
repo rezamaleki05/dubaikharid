@@ -1,0 +1,16 @@
+# Checkout cutover and rollback
+
+The baseline 4f267e79 ignores EXACT and scheduled policies and omits expectedTotalToman. Migration 32 only adds nullable JSON columns and shape checks. Never serve the baseline against populated new policies. A stale browser is safe only when requests reach the new server.
+
+1. Verify live SHA, direct Neon endpoint and ledger (31 successful, no failures), active offers, stock, four receipt IDs and old amounts. Back up and verify a restored clone. Record current aliases, order/payment identifiers and transaction boundary. Stop on drift.
+2. Freeze pricing/admin writes, stop checkout admission at the edge for every origin including prior deployments, drain pending creates, keep existing payment callbacks operational. Verify the block externally. Stop if isolation or draining is unavailable.
+3. Apply only 20261222000000_unified_discount_policies. Verify 32 migrations, old rows and null new columns. Stage a fresh production build from the reviewed Git SHA with production settings. Never promote a Preview carrying isolated credentials.
+4. Route all traffic to the new build while checkout remains paused. Verify version and readiness. Protect old deployment URLs and verify no fallback, pinned or cached route can still write orders through old code. Do not activate EXACT until then.
+5. In one serializable transaction recheck product and variant identifiers, inventory, publication, old prices and absent costs. Use the reviewed fixed Toman receipts and separate shipping, no global rate change. Apply EXACT, validate margin and compare retail, inventory and history. Abort on drift. Invalidate product/cart caches, check schema, availability and totals. Confirm legacy or stale requests return 409 without writes. Reopen checkout only on the new code. No test payments or notifications.
+6. On failure pause admissions and drain again. Prefer a forward fix on policy-aware code. Before reverting to baseline, reconcile all new orders, payments, reservations, snapshots and subsequent policy edits. Restore only unchanged rollout-owned prices and cost records from before-images under lock. Check every product, variant and laptop for remaining EXACT, inherited or scheduled policies. If any cannot be safely represented, stay on compatible code. Retain additive columns and financial history. Never restore the full database over intervening transactions.
+
+## QA boundaries
+
+The isolated integration suite uses synthetic records only. Replay returns an already committed order after identity checks, without a new reservation. New submissions require canonical positive integer Toman totals. A mismatch returns PRICE_CHANGED with a server amount for explicit confirmation. The old UI must reload.
+
+The 13 optional checks require dedicated fixtures or separate HTTP targets. They cover accessory outbox/constraints and catalog replay (2), laptop 5530/7510 metadata, redirects and unknown-model noindex (4), laptop publication persistence (1), out-of-stock storefront and inventory concurrency (2), admin source round trip (1), and landing, shoe and guide SSR (3). Related coverage in the isolated pricing suite does not replace these checks. No migration replay on shared production data, live gateway payment or Telegram send belongs to this QA.

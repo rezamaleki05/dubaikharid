@@ -1,3 +1,4 @@
+import { lockCatalogPrices } from './checkoutPriceLocks.js';
 import { assess } from '@/lib/profitProtection';
 import { guardOrder,profitContext,reviewMessage } from '@/lib/profitService';
 import { resolveLaptopPrice, pricingSnapshot, assertExpectedPrice, sumDecimalLines } from './discountPricing.js';
@@ -276,6 +277,12 @@ export async function createPublicOrder(input, idempotencyKey, { authenticatedCu
       // Hold the rate through reservation and payment snapshot. A competing
       // committed update must cause a retry, never a mixed-rate checkout.
       await tx.$queryRaw`SELECT key FROM "Setting" WHERE key = 'aed_toman_rate' FOR SHARE`;
+      if (productInputLines.length) {
+        await lockCatalogPrices(tx, productInputLines.map(line => line.productId));
+      } else {
+        const ids = Prisma.join(parsed.items.map(item => item.laptopId));
+        await tx.$queryRaw`SELECT id FROM "Laptop" WHERE id IN (${ids}) ORDER BY id FOR UPDATE`;
+      }
       const pricingNow = new Date();
       const pricingSettings = productInputLines.length ? await getPricingSettings(tx) : null;
       let totalAed = null;
